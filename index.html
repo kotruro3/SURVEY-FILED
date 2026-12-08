@@ -619,6 +619,11 @@ function calc(r){const a=parseSta(r.sta1);let b=parseSta(r.sta2);const has2=Stri
   if(w!=null)f.push(w);if(l!=null)f.push(l);else if(dist!=null)f.push(dist);
   if(d!=null)f.push(d);if(qn!=null)f.push(qn);if(m1!=null)f.push(m1);if(m2!=null)f.push(m2);
   return{a,b,dist,qty:f.length?f.reduce((x,y)=>x*y,1):0}}
+// หน่วยปริมาณตามช่องที่กรอก: กว้าง+ยาว → ตร.ม. · กว้าง+ยาว+ลึก/หนา → ลบ.ม. (ใช้เมื่อหน่วยรายการเป็น ตร.ม./ลบ.ม./ว่าง และไม่มีช่องจำนวน/ตัวคูณ)
+function qUnit(r,it){const u=(it&&it.unit)||'';if(u&&u!=='ตร.ม.'&&u!=='ลบ.ม.')return u;
+  if(!r||num(r.w)==null||num(r.qn)!=null||num(r.m1)!=null||num(r.m2)!=null)return u;
+  if(num(r.l)==null&&calc(r).dist==null)return u;
+  return num(r.d)!=null?'ลบ.ม.':'ตร.ม.'}
 const nf=(n,d=2)=>n==null?'':n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 // ---- coordinates ----
@@ -701,7 +706,7 @@ function update(el,r,quiet){
   el.style.setProperty('--c',it?it.cat.color:'#999');el.classList.toggle('flag',!!r.flag);applyBg(el,it?it.code:'');
   el.querySelector('[data-nm]').innerHTML=r.code?(it?esc(it.name):'<span class="warn">! ไม่พบรหัสนี้ในรายการงาน</span>'):'';
   el.querySelector('[data-dist]').textContent=c.dist==null?'':nf(c.dist);
-  el.querySelector('[data-qty]').textContent=c.qty==null?'':nf(c.qty)+(it&&it.unit?' '+it.unit:'');
+  el.querySelector('[data-qty]').textContent=c.qty==null?'':nf(c.qty)+(qUnit(r,it)?' '+qUnit(r,it):'');
   el.querySelector('[data-chips]').innerHTML=(r.flag?'<span class="chip fl">⚑ ตรวจสอบภายหลัง</span>':'')+issues(r).map(x=>`<span class="chip">${esc(x)}</span>`).join('');
   const g1=parseLL(r.g1),g2=parseLL(r.g2);
   el.querySelector('[data-utm]').innerHTML=(r.g1&&!g1?'<span class="warn">รูปแบบพิกัดเริ่มไม่ถูกต้อง (ตัวอย่าง 13.7563, 100.5018)</span> ':'')+(g1?'เริ่ม: '+utmTxt(g1)+(r.a1?` (±${r.a1} ม.)`:''):'')+(g2?(g1?' · ':'')+'สิ้นสุด: '+utmTxt(g2)+(r.a2?` (±${r.a2} ม.)`:''):'')+(r.g2&&!g2?' <span class="warn">รูปแบบพิกัดสิ้นสุดไม่ถูกต้อง</span>':'');
@@ -721,10 +726,10 @@ function sugKey(e,el,r,inp){const box=el.querySelector('.sug');if(box.hidden||!b
   else if(e.key==='Escape')box.hidden=true}
 // ---- summary ----
 function summary(){const m=new Map();
-  S.rows.forEach(r=>{if(!r.code)return;const c=calc(r),k=r.code.toUpperCase();
-    const o=m.get(k)||{code:k,qty:0,n:0,min:null,max:null};o.qty+=c.qty||0;o.n++;
+  S.rows.forEach(r=>{if(!r.code)return;const c=calc(r),cd=r.code.toUpperCase(),un=qUnit(r,BYCODE[cd]),k=cd+'|'+un;
+    const o=m.get(k)||{code:cd,qty:0,n:0,min:null,max:null,un};o.qty+=c.qty||0;o.n++;
     if(c.a!=null)o.min=o.min==null?c.a:Math.min(o.min,c.a);if(c.b!=null)o.max=o.max==null?c.b:Math.max(o.max,c.b);m.set(k,o)});
-  return[...m.values()].map(o=>{const it=BYCODE[o.code];return{...o,name:it?it.name:'! ไม่พบรหัสนี้',unit:it?it.unit:'',cat:it?it.cat:null,ord:it?ITEMS.indexOf(it):9999}}).sort((a,b)=>a.ord-b.ord||a.code.localeCompare(b.code))}
+  return[...m.values()].map(o=>{const it=BYCODE[o.code];return{...o,name:it?it.name:'! ไม่พบรหัสนี้',unit:o.un!=null?o.un:(it?it.unit:''),cat:it?it.cat:null,ord:it?ITEMS.indexOf(it):9999}}).sort((a,b)=>a.ord-b.ord||a.code.localeCompare(b.code))}
 function renderSummary(){const s=summary();
   let h='<tr><th>ลำดับ</th><th>รหัสงาน</th><th>ชื่อรายการงาน</th><th class="r">ปริมาณงานรวม</th><th>หน่วย</th><th>หมวดงาน</th><th class="r">จำนวนที่สำรวจ</th><th>ช่วง STA</th></tr>';
   s.forEach((o,i)=>h+=`<tr><td>${i+1}</td><td>${esc(o.code)}</td><td>${esc(o.name)}</td><td class="r"><b>${nf(o.qty)}</b></td><td>${esc(o.unit)}</td><td>${o.cat?`<span class="sw" style="background:${o.cat.color}"></span>${esc(o.cat.name)}`:''}</td><td class="r">${o.n}</td><td>${o.min==null?'-':fmtSta(o.min)+' – '+fmtSta(o.max)}</td></tr>`);
@@ -788,7 +793,7 @@ async function renderMap(fit){
   const phh=o=>(o.ph||[]).length?'<div>'+o.ph.map(id=>URLC[id]?`<img src="${URLC[id]}" style="width:64px;height:64px;object-fit:cover;border-radius:4px;margin:2px 2px 0 0">`:'').join('')+'</div>':'';
   MLAYER.clearLayers();const bs=[];
   S.rows.forEach((r,i)=>{const g1=parseLL(r.g1),g2=parseLL(r.g2);if(!g1&&!g2)return;const it=BYCODE[(r.code||'').toUpperCase()],col=it?it.cat.color:'#e08e0b',c=calc(r);
-    const info=`<b>${i+1}. ${esc(r.code||'(ยังไม่ระบุรหัส)')}</b><br>${esc(it?it.name:'')}<br>STA ${fmtSta(c.a)}${r.sta2?' – '+fmtSta(c.b):''}${c.qty?`<br>ปริมาณ ${nf(c.qty)} ${esc(it?it.unit:'')}`:''}${r.note?'<br>'+esc(r.note):''}${r.flag?'<br>⚑ ตรวจสอบภายหลัง':''}${phh(r)}`;
+    const info=`<b>${i+1}. ${esc(r.code||'(ยังไม่ระบุรหัส)')}</b><br>${esc(it?it.name:'')}<br>STA ${fmtSta(c.a)}${r.sta2?' – '+fmtSta(c.b):''}${c.qty?`<br>ปริมาณ ${nf(c.qty)} ${esc(qUnit(r,it))}`:''}${r.note?'<br>'+esc(r.note):''}${r.flag?'<br>⚑ ตรวจสอบภายหลัง':''}${phh(r)}`;
     if(g1&&g2)L.polyline([[g1.lat,g1.lon],[g2.lat,g2.lon]],{color:col,weight:5,opacity:.8}).bindPopup(info).addTo(MLAYER);
     [[g1,'เริ่ม'],[g2,'สิ้นสุด']].forEach(([g,t])=>{if(!g)return;bs.push([g.lat,g.lon]);L.circleMarker([g.lat,g.lon],{radius:9,color:'#fff',weight:2,fillColor:col,fillOpacity:1}).bindPopup(info+`<br><i>จุด${t}</i><br>${utmTxt(g)}`).addTo(MLAYER)})});
   S.pts.forEach(p=>{const g=parseLL(p.ll);if(!g)return;bs.push([g.lat,g.lon]);L.marker([g.lat,g.lon],{icon:pointIcon(p)}).bindPopup(`<b>${esc(p.name||p.type)}</b><br>${esc(p.type)}<br>${esc(p.note||'')}<br>${utmTxt(g)}${phh(p)}`).addTo(MLAYER)});
@@ -944,7 +949,7 @@ async function makePdf(){
     (s.map((x,i)=>`<tr><td class="c">${i+1}</td><td><b>${esc(x.code)}</b></td><td class="wrap">${esc(x.name)}</td><td class="r"><b>${nf(x.qty)}</b></td><td>${esc(x.unit)}</td><td>${x.cat?`<span class="sw2" style="background:${x.cat.color}"></span>${esc(x.cat.name)}`:''}</td><td class="r">${x.n}</td><td>${x.min==null?'-':fmtSta(x.min)+' – '+fmtSta(x.max)}</td></tr>`).join('')||'<tr><td colspan="8">ยังไม่มีรายการ</td></tr>')+'</tbody></table>')}
   if(o.survey){secs.push(sh('ตารางบันทึกข้อมูลการสำรวจภาคสนาม')+`<table class="pt2"><thead><tr><th class="c">#</th><th>STA เริ่ม</th><th>STA สิ้นสุด</th><th class="r">ระยะ (ม.)</th><th>รหัส</th><th class="wrap">ชื่อรายการงาน</th><th class="r">กว้าง</th><th class="r">ยาว/จำนวน</th><th class="r">ลึก/หนา</th><th class="c">จำนวน/ตัวคูณ</th><th class="r">ปริมาณ</th><th>หน่วย</th><th class="c">L C R</th>${o.coords?'<th>พิกัด</th>':''}<th class="wrap">หมายเหตุ</th></tr></thead><tbody>`+
     rows.map(({r,i,c,it})=>{const lcr=['L','C','R'].map(k=>r[k]?k:'·').join(' ');const mm=[r.qn,r.m1,r.m2].filter(x=>String(x).trim()!=='').join(' × ');const rkt=[r.rk1,r.rk2].filter(x=>String(x||'').trim()!=='').join(' / ');
-      return`<tr><td class="c cb" style="--cc:${it?it.cat.color:'#999'}">${i+1}${r.flag?' ⚑':''}</td><td>${c.a==null?'':fmtSta(c.a)}</td><td>${String(r.sta2).trim()===''?'':fmtSta(c.b)}</td><td class="r">${dnum(c.dist)}</td><td><b>${esc(r.code||'')}</b></td><td class="wrap">${esc(it?it.name:(r.code?'! ไม่พบรหัสงาน':''))}</td><td class="r">${esc(r.w)}</td><td class="r">${esc(r.l)}</td><td class="r">${esc(r.d)}</td><td class="c">${esc([mm,rkt].filter(Boolean).join(' · '))}</td><td class="r"><b>${c.qty==null?'':nf(c.qty)}</b></td><td>${esc(it?it.unit:'')}</td><td class="c">${lcr}</td>${o.coords?`<td>${esc([r.g1,r.g2].filter(Boolean).join(' → '))}</td>`:''}<td class="wrap">${esc(r.note)}</td></tr>`}).join('')+'</tbody></table>')}
+      return`<tr><td class="c cb" style="--cc:${it?it.cat.color:'#999'}">${i+1}${r.flag?' ⚑':''}</td><td>${c.a==null?'':fmtSta(c.a)}</td><td>${String(r.sta2).trim()===''?'':fmtSta(c.b)}</td><td class="r">${dnum(c.dist)}</td><td><b>${esc(r.code||'')}</b></td><td class="wrap">${esc(it?it.name:(r.code?'! ไม่พบรหัสงาน':''))}</td><td class="r">${esc(r.w)}</td><td class="r">${esc(r.l)}</td><td class="r">${esc(r.d)}</td><td class="c">${esc([mm,rkt].filter(Boolean).join(' · '))}</td><td class="r"><b>${c.qty==null?'':nf(c.qty)}</b></td><td>${esc(qUnit(r,it))}</td><td class="c">${lcr}</td>${o.coords?`<td>${esc([r.g1,r.g2].filter(Boolean).join(' → '))}</td>`:''}<td class="wrap">${esc(r.note)}</td></tr>`}).join('')+'</tbody></table>')}
   if(o.plan){renderPlan();const svs=planSvgs(),strip=G().mode==='strip';
     if(!svs.length)secs.push(`<div class="brk"></div>`+sh('ภาพ PLAN')+'<div class="planw">ยังไม่มีข้อมูลสำหรับสร้างภาพ PLAN</div>');
     else svs.forEach((sv,i)=>secs.push(`<div class="brk"></div>`+(strip?sh('ภาพ PLAN (มองจาก STA เริ่มต้นขึ้นไป · ซ้าย | กลาง | ขวา)'):(i===0?sh('ภาพ PLAN (แปลนผัง) '+svs.length+' แผ่น'):''))+`<div class="planw${strip?'':' sheetw'}">${sv.outerHTML}</div>`))}
@@ -1040,7 +1045,7 @@ function buildXlsx(){
   const a=[['ตารางบันทึกข้อมูลการสำรวจภาคสนามและการคิดปริมาณงาน'],['รหัสโครงการ',S.code,'','โครงการ',S.proj.name,'สายทาง/ตอน',S.proj.route],['หน่วยงาน/สถานที่',S.proj.agency,'','ผู้สำรวจ',S.proj.who,'วันที่',S.proj.date],[],
    ['ลำดับ','STA เริ่มต้น','STA สิ้นสุด','ระยะทาง (ม.)','รหัสงาน','ชื่อรายการงาน','กว้าง','ยาว','ลึก/หนา','จำนวน (each) / ตัวคูณ 1','ตัวคูณ 2','ปริมาณงาน','หน่วย','LEFT','CENTER','RIGHT','หมายเหตุ','Lat เริ่ม','Lon เริ่ม','Lat สิ้นสุด','Lon สิ้นสุด','UTM โซน','E เริ่ม','N เริ่ม','ติดธงตรวจสอบ','จำนวนรูป']];
   S.rows.forEach((r,i)=>{if(isBlank(r))return;const c=calc(r),it=BYCODE[(r.code||'').toUpperCase()],g1=parseLL(r.g1),g2=parseLL(r.g2),u=g1?utm(g1.lat,g1.lon):null;
-    a.push([i+1,c.a==null?'':fmtSta(c.a),String(r.sta2).trim()===''?'':fmtSta(c.b),c.dist==null?'':c.dist,r.code,it?it.name:'',num(r.w)??'',num(r.l)??'',num(r.d)??'',(num(r.qn)!=null?num(r.qn):num(r.m1))??'',num(r.m2)??'',c.qty==null?'':c.qty,it?it.unit:'',r.L?'●':'',r.C?'●':'',r.R?'●':'',[r.note,r.rk1,r.rk2].filter(x=>String(x||'').trim()!=='').join(' | '),g1?g1.lat:'',g1?g1.lon:'',g2?g2.lat:'',g2?g2.lon:'',u?u.zone+'N':'',u?Math.round(u.e):'',u?Math.round(u.n):'',r.flag?'⚑':'',(r.ph||[]).length||''])});
+    a.push([i+1,c.a==null?'':fmtSta(c.a),String(r.sta2).trim()===''?'':fmtSta(c.b),c.dist==null?'':c.dist,r.code,it?it.name:'',num(r.w)??'',num(r.l)??'',num(r.d)??'',(num(r.qn)!=null?num(r.qn):num(r.m1))??'',num(r.m2)??'',c.qty==null?'':c.qty,qUnit(r,it),r.L?'●':'',r.C?'●':'',r.R?'●':'',[r.note,r.rk1,r.rk2].filter(x=>String(x||'').trim()!=='').join(' | '),g1?g1.lat:'',g1?g1.lon:'',g2?g2.lat:'',g2?g2.lon:'',u?u.zone+'N':'',u?Math.round(u.e):'',u?Math.round(u.n):'',r.flag?'⚑':'',(r.ph||[]).length||''])});
   const ws1=XLSX.utils.aoa_to_sheet(a);ws1['!cols']=[6,11,11,11,9,50,8,10,8,8,8,12,9,6,8,7,24,11,11,11,11,8,10,11,8].map(w=>({wch:w}));XLSX.utils.book_append_sheet(wb,ws1,'Survey Field');
   const s=summary();const b=[['สรุปปริมาณงานก่อสร้าง (BOQ Summary)'],[],['ลำดับ','รหัสงาน','ชื่อรายการงาน','ปริมาณงานรวม','หน่วย','หมวดงาน','จำนวนที่สำรวจ','ช่วง STA']];
   s.forEach((o,i)=>b.push([i+1,o.code,o.name,Math.round(o.qty*1e4)/1e4,o.unit,o.cat?o.cat.name:'',o.n,o.min==null?'-':fmtSta(o.min)+' – '+fmtSta(o.max)]));
@@ -1055,7 +1060,7 @@ function csv(){const s=summary();const q=v=>'"'+String(v).replace(/"/g,'""')+'"'
   dl(new Blob(['﻿'+t],{type:'text/csv;charset=utf-8'}),fname()+'_BOQ.csv')}
 function features(){const f=[];
   S.rows.forEach((r,i)=>{const g1=parseLL(r.g1),g2=parseLL(r.g2);if(!g1&&!g2)return;const it=BYCODE[(r.code||'').toUpperCase()],c=calc(r);
-    const pr={no:i+1,code:r.code,name:it?it.name:'',sta:c.a==null?'':fmtSta(c.a)+(r.sta2?' - '+fmtSta(c.b):''),qty:c.qty==null?'':c.qty,unit:it?it.unit:'',note:r.note,color:it?it.cat.color:'#e08e0b',flag:r.flag?1:0};
+    const pr={no:i+1,code:r.code,name:it?it.name:'',sta:c.a==null?'':fmtSta(c.a)+(r.sta2?' - '+fmtSta(c.b):''),qty:c.qty==null?'':c.qty,unit:qUnit(r,it),note:r.note,color:it?it.cat.color:'#e08e0b',flag:r.flag?1:0};
     if(g1&&g2)f.push({type:'Feature',properties:{...pr,kind:'line'},geometry:{type:'LineString',coordinates:[[g1.lon,g1.lat],[g2.lon,g2.lat]]}});
     if(g1)f.push({type:'Feature',properties:{...pr,kind:'start'},geometry:{type:'Point',coordinates:[g1.lon,g1.lat]}});
     if(g2)f.push({type:'Feature',properties:{...pr,kind:'end'},geometry:{type:'Point',coordinates:[g2.lon,g2.lat]}})});
@@ -1231,7 +1236,7 @@ const STD_LAYERS=()=>[{n:'ผิวทางแอสฟัลต์คอนก
 function geoBars(){const bars=[];let un=0;
   S.rows.forEach((r,i)=>{if(!r.code)return;const c=calc(r),it=BYCODE[r.code.toUpperCase()];const z=['L','C','R'].filter(k=>r[k]);
     if(c.a==null||!z.length){un++;return}
-    z.forEach(k=>bars.push({z:k,a:Math.min(c.a,c.b),b:Math.max(c.a,c.b),code:r.code.toUpperCase(),it,i:i+1,w:gnum(r.w,0),qty:c.qty,unit:it?it.unit:''}))});
+    z.forEach(k=>bars.push({z:k,a:Math.min(c.a,c.b),b:Math.max(c.a,c.b),code:r.code.toUpperCase(),it,i:i+1,w:gnum(r.w,0),qty:c.qty,unit:qUnit(r,it)}))});
   return{bars,un}}
 // ---- compute sheets ----
 function planModel(){
@@ -1889,7 +1894,7 @@ function plMarks(g,p){const a=p._a,b=p._b;if(a==null||b==null)return'';const las
 const plSta=p=>(p.lead?'ช่วงนำ (ไม่สำรวจ) · ':'')+'STA '+fmtSta(p._a)+' – '+fmtSta(p._b)+' · ยาว '+Math.round((p._b-p._a||0)*100)/100+' ม.';
 const plWi=p=>'ผิวทางรวม ≈ '+Math.round(((p._wl||0)+(p._wr||0))*100)/100+' ม.';
 const plTot=g=>{const s=parseSta(g.sta0)||0,e=g._end!=null?g._end:s;return 'รวม '+Math.round((e-s)*100)/100+' ม. · สิ้นสุด STA '+fmtSta(e)};
-function jobInfo(r){const it=BYCODE[String(r.code||'').toUpperCase()],c=calc(r);return r.code?(it?'<span class="jname">'+esc(it.code)+' · '+esc(it.name)+' · ปริมาณ <b>'+nf(c.qty||0)+'</b> '+esc(it.unit||'')+'</span>':'<span style="color:#b3261e">ไม่พบรหัสงานนี้ใน JOB LIST</span>'):'พิมพ์รหัส หรือแตะช่องเพื่อเลือกจากรายการ'}
+function jobInfo(r){const it=BYCODE[String(r.code||'').toUpperCase()],c=calc(r);return r.code?(it?'<span class="jname">'+esc(it.code)+' · '+esc(it.name)+' · ปริมาณ <b>'+nf(c.qty||0)+'</b> '+esc(qUnit(r,it))+'</span>':'<span style="color:#b3261e">ไม่พบรหัสงานนี้ใน JOB LIST</span>'):'พิมพ์รหัส หรือแตะช่องเพื่อเลือกจากรายการ'}
 function plLabels(){const g=G();document.querySelectorAll('#geoCard .plseg[data-pi]').forEach(el=>{const p=g.pl[+el.dataset.pi];if(!p)return;const a=el.querySelector('.plsta');if(a)a.textContent=el.querySelector('.plwi')?plSta(p):plSta(p)+' · '+plWi(p);const w=el.querySelector('.plwi');if(w)w.textContent=plWi(p)+' · ช่องที่เว้นว่าง = ใช้ค่าเดียวกับช่วงก่อน'});
   const t=$('plTot');if(t)t.textContent=plTot(g);document.querySelectorAll('#geoCard [data-ji]').forEach(el=>{const r=S.rows[+el.dataset.ji];if(r)el.innerHTML=jobInfo(r)})}
 
