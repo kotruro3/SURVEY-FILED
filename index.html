@@ -37,7 +37,7 @@ button.b.sm{padding:4px 9px;font-size:13px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
 .row{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c,#999);border-radius:10px;padding:10px 12px;margin-bottom:10px}
 .row.flag{box-shadow:0 0 0 2px #e08e0b inset}
-.row.jobc{border-left-width:9px}.row.seg{border-left-width:4px;padding:8px 10px;margin:0 0 8px 10px}.jsegs{margin-top:10px}.jtot{font-weight:700;color:var(--brand)}
+.row.jobc{border-left-width:9px}.row.seg{border-left-width:4px;padding:8px 10px;margin:0 0 8px 10px}.jsegs{margin-top:10px}.jtot{font-weight:700;color:var(--brand)}.row.seg input.ovr{border-color:#e08e0b;background:#fff4e0;color:#000}.row.seg input[data-sf]:not(.ovr){color:var(--mute)}
 .botrow{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
 .botrow .phwrap{flex:1 1 230px;min-width:0}
 .illus{display:none;flex:0 1 46%;max-width:560px;min-width:240px;aspect-ratio:5/1;border-radius:8px;background-size:cover;background-position:center;background-repeat:no-repeat;opacity:var(--bgo,.7);margin-left:auto;border:1px solid var(--line)}
@@ -555,7 +555,7 @@ const KEY1='surveyfield.v1',KEY='surveyfield.lib.v2';
 const $=id=>document.getElementById(id);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const newProj=()=>({code:'',id:uid(),created:Date.now(),updated:Date.now(),proj:{name:'',agency:'',route:'',who:'',date:new Date().toISOString().slice(0,10)},rows:[newRow()],pts:[]});
-const newRow=()=>({jb:'',sta1:'',sta2:'',code:'',w:'',l:'',d:'',m1:'',m2:'',qn:'',rk1:'',rk2:'',L:false,C:false,R:false,note:'',g1:'',g2:'',a1:'',a2:'',flag:false,ph:[]});
+const newRow=()=>({jb:'',ov:{},sta1:'',sta2:'',code:'',w:'',l:'',d:'',m1:'',m2:'',qn:'',rk1:'',rk2:'',L:false,C:false,R:false,note:'',g1:'',g2:'',a1:'',a2:'',flag:false,ph:[]});
 let LIB={cur:null,list:{},seq:0},S=null,FILTER='all';
 const UPKEY='surveyfield.uprefix';
 function getPre(){try{return (localStorage.getItem(UPKEY)||'A').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,3)||'A'}catch(e){return 'A'}}
@@ -665,14 +665,20 @@ function jbNorm(){S.rows.forEach(r=>{if(r.jb)return;const c=String(r.code||'').t
 const JBF=['code','w','l','d','qn','m1','m2'];
 function jbVal(rs,f){const v=rs.map(x=>String(x[f]==null?'':x[f]));return v.every(x=>x===v[0])?v[0]:null}
 function jbRows(jb){return S.rows.filter(x=>x.jb===jb)}
+// ค่าของ JOB = ค่าของช่วงที่ไม่ได้แก้เอง (ov) · null = ช่วงที่ไม่ได้แก้เองมีค่าต่างกัน (ข้อมูลเดิม)
+const jbOv=(r,f)=>!!(r.ov&&r.ov[f]);
+function jbBase(rs,f){const a=rs.filter(r=>!jbOv(r,f));if(!a.length)return'';return jbVal(a,f)}
 function jobTot(jel){const rs=jbRows(jel.dataset.jb);let q=0,u='',any=false;
   rs.forEach(r=>{const c=calc(r);if(c.qty!=null){q+=c.qty;any=true;if(!u)u=qUnit(r,BYCODE[(r.code||'').toUpperCase()])}});
   const t=jel.querySelector('[data-jtot]');if(t)t.textContent=any?nf(q)+(u?' '+u:'')+' ('+rs.length+' ช่วง)':''}
 function jobRefresh(jel,quiet){const rs=jbRows(jel.dataset.jb),code=(rs[0]&&rs[0].code||'').toUpperCase(),it=BYCODE[code];
   jel.style.setProperty('--c',it?it.cat.color:'#999');
   const nm=jel.querySelector('[data-jnm]');if(nm)nm.innerHTML=code?(it?esc(it.name):'<span class="warn">! ไม่พบรหัสนี้ในรายการงาน</span>'):'<span class="mute">ยังไม่ได้เลือกรหัสงาน</span>';
-  jel.querySelectorAll('.seg').forEach(sg=>update(sg,sg._r,true));jobTot(jel);applyBg(jel,it?it.code:'');if(!quiet)refresh(true)}
-function jobSet(jel,f,v){S.rows.forEach(x=>{if(x.jb===jel.dataset.jb)x[f]=v});save();jobRefresh(jel)}
+  jel.querySelectorAll('.seg').forEach(sg=>{segSync(sg);update(sg,sg._r,true)});jobTot(jel);applyBg(jel,it?it.code:'');if(!quiet)refresh(true)}
+function jobSet(jel,f,v){const rs=jbRows(jel.dataset.jb),dim=['w','l','d','qn'].includes(f);
+  const nonOv=rs.filter(x=>!jbOv(x,f)),all=dim&&(!nonOv.length||jbVal(nonOv,f)===null);
+  rs.forEach(x=>{if(all||!dim||!jbOv(x,f)){x[f]=v;if(x.ov)delete x.ov[f]}});save();jobRefresh(jel)}
+function segSync(sg){const r=sg._r,rs=jbRows(r.jb);sg.querySelectorAll('[data-sf]').forEach(inp=>{const f=inp.dataset.sf,ov=jbOv(r,f);inp.classList.toggle('ovr',ov);inp.placeholder=ov?'ว่าง = ใช้ค่า JOB ('+(jbBase(rs,f)||'-')+')':(f==='l'?'ตาม STA':'');if(document.activeElement!==inp)inp.value=r[f]||''})}
 function segCard(r,k){
   const el=document.createElement('div');el._r=r;el.className='row seg';
   el.innerHTML=`<div class="rowtop"><span class="n" style="min-width:60px">ช่วงที่ ${k}</span><span style="flex:1"></span><button class="b ghost sm" data-flag title="ติดธง ตรวจสอบภายหลัง">⚑</button><button class="b ghost sm" data-dup title="ทำซ้ำช่วงนี้">⧉</button><button class="b red sm" data-del title="ลบช่วงนี้">✕</button></div>
@@ -681,6 +687,11 @@ function segCard(r,k){
     <div><label>STA เริ่มต้น</label><input data-f="sta1" placeholder="0+000"></div>
     <div><label>STA สิ้นสุด</label><input data-f="sta2" placeholder="0+500"></div>
     <div><label>ระยะทาง (ม.)</label><div data-dist class="qty" style="font-size:15px;padding-top:6px"></div></div>
+    <div class="full mute" style="font-size:12px;margin-top:-2px">ขนาดช่วงนี้ — ใช้ค่าจาก JOB (ช่องจาง) · พิมพ์ทับเพื่อแก้เฉพาะช่วงนี้ (ช่องสีส้ม) · ลบให้ว่างเพื่อกลับไปใช้ค่า JOB</div>
+    <div><label>กว้าง (ม.)</label><input data-sf="w" inputmode="decimal"></div>
+    <div><label>ยาว (ม.)</label><input data-sf="l" inputmode="decimal"></div>
+    <div><label>ลึก/หนา (ม.)</label><input data-sf="d" inputmode="decimal"></div>
+    <div><label>จำนวน (each)</label><input data-sf="qn" inputmode="decimal"></div>
     <div><label>ปริมาณงานช่วงนี้</label><div class="qty" data-qty></div></div>
     <div class="pos"><label><input type="checkbox" data-f="L">L</label><label><input type="checkbox" data-f="C">C</label><label><input type="checkbox" data-f="R">R</label></div>
     <div class="wide"><label>หมายเหตุ</label><input data-f="note"></div>
@@ -690,8 +701,14 @@ function segCard(r,k){
   el.querySelectorAll('[data-f]').forEach(inp=>{const f=inp.dataset.f;
     if(inp.type==='checkbox'){inp.checked=!!r[f];inp.onchange=()=>{r[f]=inp.checked;save();update(el,r);const j=el.closest('.jobc');j&&jobTot(j)}}
     else{inp.value=r[f]||'';inp.oninput=()=>{r[f]=inp.value;save();update(el,r);const j=el.closest('.jobc');j&&jobTot(j)}}});
+  el.querySelectorAll('[data-sf]').forEach(inp=>{const f=inp.dataset.sf;
+    inp.oninput=()=>{const v=inp.value.trim();r.ov=r.ov||{};
+      if(v===''){delete r.ov[f];r[f]=jbBase(jbRows(r.jb).filter(x=>x!==r),f)}else{r.ov[f]=true;r[f]=inp.value}
+      save();const j=el.closest('.jobc');if(j)jobRefresh(j);else update(el,r)};
+    inp.onchange=()=>segSync(el)});
+  segSync(el);
   el.querySelector('[data-del]').onclick=()=>{const n=jbRows(r.jb).length;if(!isBlank(r)&&!confirm('ลบช่วงที่ '+k+' ของ JOB นี้ ?'+(n===1?'\n\n(เป็นช่วงสุดท้าย JOB นี้จะหายไปด้วย)':'')))return;(r.ph||[]).forEach(pDel);S.rows.splice(S.rows.indexOf(r),1);if(!S.rows.length)S.rows.push({...newRow(),jb:uid()});save();renderRows();refresh()};
-  el.querySelector('[data-dup]').onclick=()=>{S.rows.splice(S.rows.indexOf(r)+1,0,{...r,a1:'',a2:'',ph:[]});save();renderRows();refresh()};
+  el.querySelector('[data-dup]').onclick=()=>{S.rows.splice(S.rows.indexOf(r)+1,0,{...r,ov:{...(r.ov||{})},a1:'',a2:'',ph:[]});save();renderRows();refresh()};
   el.querySelector('[data-flag]').onclick=()=>{r.flag=!r.flag;save();update(el,r)};
   el.querySelector('[data-ph]').appendChild(buildStrip(r,()=>{}));
   return el}
@@ -701,6 +718,7 @@ function jobCard(g,gi,vis){
   jel.innerHTML=`<div class="rowtop"><span class="n" style="min-width:52px">JOB ${gi+1}</span><span class="nm" data-jnm></span><button class="b ghost sm" data-jdup title="ทำสำเนา JOB นี้ทั้งหมด (ไม่รวมรูป)">⧉</button><button class="b red sm" data-jdel title="ลบ JOB นี้ทั้งหมด">✕</button></div>
    <div class="rg">
     <div class="full rel"><label>รหัสงาน / พิมพ์ค้นหา (เลือกรหัสงานก่อน แล้วเพิ่มช่วง STA ด้านล่าง)</label><input data-jf="code" placeholder="พิมพ์รหัส หรือคำ เช่น ท่อ 0.60" autocomplete="off"><div class="sug" hidden></div></div>
+    <div class="full mute" style="font-size:12px">ขนาดมาตรฐานของ JOB (ใช้กับทุกช่วง ยกเว้นช่วงที่แก้ขนาดเอง)</div>
     <div><label>กว้าง (ม.)</label><input data-jf="w" inputmode="decimal"></div>
     <div><label>ยาว (ม.)</label><input data-jf="l" inputmode="decimal" placeholder="ว่าง=ตาม STA"></div>
     <div><label>ลึก/หนา (ม.)</label><input data-jf="d" inputmode="decimal"></div>
@@ -711,17 +729,17 @@ function jobCard(g,gi,vis){
    </div>
    <div class="jsegs"></div>
    <div class="bar"><button class="b sm" data-addseg>＋ เพิ่มช่วงงาน (STA)</button></div>`;
-  jel.querySelectorAll('[data-jf]').forEach(inp=>{const f=inp.dataset.jf,v=jbVal(rs,f);inp.value=v==null?'':v;if(v==null)inp.placeholder='หลายค่า';
+  jel.querySelectorAll('[data-jf]').forEach(inp=>{const f=inp.dataset.jf,dim=['w','l','d','qn'].includes(f),v=dim?jbBase(rs,f):jbVal(rs,f);inp.value=v==null?'':v;if(v==null)inp.placeholder='หลายค่า';else if(dim&&rs.every(x=>jbOv(x,f))&&rs.length)inp.placeholder='แต่ละช่วงกำหนดเอง';
     inp.oninput=()=>{jobSet(jel,f,inp.value);if(f==='code')showSug(jel,null,inp)};
     if(f==='code'){inp.onfocus=()=>{if(inp.value&&!BYCODE[inp.value.toUpperCase()])showSug(jel,null,inp)};inp.onblur=()=>setTimeout(()=>{jel.querySelector('.sug').hidden=true},180);inp.onkeydown=e=>sugKey(e,jel,null,inp)}});
   const segs=jel.querySelector('.jsegs');
   g.items.forEach((x,k)=>{if(vis.includes(x))segs.appendChild(segCard(x.r,k+1))});
   jel.querySelector('[data-addseg]').onclick=()=>{const last=rs[rs.length-1],at=S.rows.indexOf(last)+1;
-    S.rows.splice(at,0,{...newRow(),jb:g.jb,code:last.code||'',w:last.w,l:last.l,d:last.d,qn:last.qn,m1:last.m1,m2:last.m2,sta1:last.sta2||'',L:!!last.L,C:!!last.C,R:!!last.R});
+    {const B=f=>jbBase(rs,f);S.rows.splice(at,0,{...newRow(),jb:g.jb,code:last.code||'',w:B('w'),l:B('l'),d:B('d'),qn:B('qn'),m1:last.m1,m2:last.m2,sta1:last.sta2||'',L:!!last.L,C:!!last.C,R:!!last.R})}
     save();FILTER='all';$('flt').value='all';renderRows();refresh();
     const j=[...document.querySelectorAll('#rows .jobc')].find(e=>e.dataset.jb===g.jb),sg=j&&j.querySelectorAll('.seg');if(sg&&sg.length){const t=sg[sg.length-1];t.scrollIntoView({block:'center'});const i2=t.querySelector('[data-f=sta2]');i2&&i2.focus()}};
   jel.querySelector('[data-jdel]').onclick=()=>{const n=rs.length,anyData=rs.some(r=>!isBlank(r));if(anyData&&!confirm('ลบ JOB '+(rs[0].code||'')+' และทุกช่วง ('+n+' ช่วง รวมรูปที่แนบ) ?'))return;rs.forEach(r=>(r.ph||[]).forEach(pDel));S.rows=S.rows.filter(r=>r.jb!==g.jb);if(!S.rows.length)S.rows.push({...newRow(),jb:uid()});save();renderRows();refresh()};
-  jel.querySelector('[data-jdup]').onclick=()=>{const nj=uid(),at=S.rows.indexOf(rs[rs.length-1])+1;S.rows.splice(at,0,...rs.map(r=>({...r,jb:nj,a1:'',a2:'',ph:[]})));save();renderRows();refresh()};
+  jel.querySelector('[data-jdup]').onclick=()=>{const nj=uid(),at=S.rows.indexOf(rs[rs.length-1])+1;S.rows.splice(at,0,...rs.map(r=>({...r,jb:nj,ov:{...(r.ov||{})},a1:'',a2:'',ph:[]})));save();renderRows();refresh()};
   jobRefresh(jel,true);
   return jel}
 function renderRows(){
