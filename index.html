@@ -37,6 +37,7 @@ button.b.sm{padding:4px 9px;font-size:13px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
 .row{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c,#999);border-radius:10px;padding:10px 12px;margin-bottom:10px}
 .row.flag{box-shadow:0 0 0 2px #e08e0b inset}
+.row.jobc{border-left-width:9px}.row.seg{border-left-width:4px;padding:8px 10px;margin:0 0 8px 10px}.jsegs{margin-top:10px}.jtot{font-weight:700;color:var(--brand)}
 .botrow{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
 .botrow .phwrap{flex:1 1 230px;min-width:0}
 .illus{display:none;flex:0 1 46%;max-width:560px;min-width:240px;aspect-ratio:5/1;border-radius:8px;background-size:cover;background-position:center;background-repeat:no-repeat;opacity:var(--bgo,.7);margin-left:auto;border:1px solid var(--line)}
@@ -271,15 +272,15 @@ input.ovr{border-color:#e08a00!important;background:#fff6e0!important}.mjtop{mar
   
   <div class="bar">
     <button class="b amber" id="quick" title="บันทึกพิกัดตำแหน่งปัจจุบันเป็นรายการใหม่ทันที แล้วกรอกรายละเอียดทีหลัง">⚡ จุดด่วน (จับพิกัด)</button>
-    <button class="b" id="add">＋ เพิ่มรายการ</button>
+    <button class="b" id="add">＋ เพิ่ม JOB</button>
     <button class="b red" id="clearJob" title="ล้างรายการงานทั้งหมดในแท็บ MAKE JOB">🧹 CLEAR JOB</button><button class="b ghost" id="clearUndo" hidden>↩ กู้คืน</button>
     <select id="flt" style="width:auto"><option value="all">แสดงทั้งหมด</option><option value="inc">เฉพาะที่ยังไม่ครบ</option><option value="flag">เฉพาะที่ติดธง ⚑</option><option value="ovr">เฉพาะที่แก้ต่างจากสำรวจ ✎</option></select>
     <select id="bgo" style="width:auto" title="ความชัดของรูปประกอบงานมุมขวาล่างของการ์ด"><option value="0">รูปประกอบงาน: ปิด</option><option value="0.4">รูปประกอบงาน: จาง</option><option value="0.7">รูปประกอบงาน: ปานกลาง</option><option value="1">รูปประกอบงาน: ชัด</option></select>
   </div>
-  <div class="mute" style="margin:0 2px 8px">STA กรอกเป็นเมตร (150 = 0+150) หรือ 0+150 · รหัสงานพิมพ์บางคำได้ เช่น <i>ท่อ 0.60</i> · ปริมาณ = กว้าง × ยาว × ลึก/หนา × จำนวน (each) (ไม่ใส่ "ยาว" = ใช้ระยะจาก STA) · ติดธง ⚑ ไว้ที่รายการที่ต้องกลับมาตรวจทีหลัง</div>
+  <div class="mute" style="margin:0 2px 8px">สร้าง JOB (รหัสงาน + ขนาด) ก่อน แล้วกด ＋ เพิ่มช่วงงาน เพื่อระบุ STA เริ่ม–สิ้นสุด และ L/C/R ได้หลายช่วง · STA กรอกเป็นเมตร (150 = 0+150) หรือ 0+150 · รหัสงานพิมพ์บางคำได้ เช่น <i>ท่อ 0.60</i> · ปริมาณ = กว้าง × ยาว × ลึก/หนา × จำนวน (each) (ไม่ใส่ "ยาว" = ใช้ระยะจาก STA) · ติดธง ⚑ ไว้ที่รายการที่ต้องกลับมาตรวจทีหลัง</div>
   <div class="card" id="mjBase" style="margin-bottom:10px"></div>
   <div id="rows"></div>
-  <div class="bar"><button class="b" id="add2">＋ เพิ่มรายการ</button><button class="b ghost" id="clearAll">ล้างรายการทั้งหมด</button><button class="b ghost" id="sample">ใส่ข้อมูลตัวอย่าง</button></div>
+  <div class="bar"><button class="b" id="add2">＋ เพิ่ม JOB</button><button class="b ghost" id="clearAll">ล้างรายการทั้งหมด</button><button class="b ghost" id="sample">ใส่ข้อมูลตัวอย่าง</button></div>
 </section>
 
 <section class="tab" id="t2"><div class="card"><div style="overflow:auto"><table id="sumT"></table></div></div></section>
@@ -554,7 +555,7 @@ const KEY1='surveyfield.v1',KEY='surveyfield.lib.v2';
 const $=id=>document.getElementById(id);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const newProj=()=>({code:'',id:uid(),created:Date.now(),updated:Date.now(),proj:{name:'',agency:'',route:'',who:'',date:new Date().toISOString().slice(0,10)},rows:[newRow()],pts:[]});
-const newRow=()=>({sta1:'',sta2:'',code:'',w:'',l:'',d:'',m1:'',m2:'',qn:'',rk1:'',rk2:'',L:false,C:false,R:false,note:'',g1:'',g2:'',a1:'',a2:'',flag:false,ph:[]});
+const newRow=()=>({jb:'',sta1:'',sta2:'',code:'',w:'',l:'',d:'',m1:'',m2:'',qn:'',rk1:'',rk2:'',L:false,C:false,R:false,note:'',g1:'',g2:'',a1:'',a2:'',flag:false,ph:[]});
 let LIB={cur:null,list:{},seq:0},S=null,FILTER='all';
 const UPKEY='surveyfield.uprefix';
 function getPre(){try{return (localStorage.getItem(UPKEY)||'A').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,3)||'A'}catch(e){return 'A'}}
@@ -659,52 +660,84 @@ const incomplete=r=>issues(r).length>0||r.flag;
 // ---- search ----
 function search(q){q=q.trim().toLowerCase();if(!q)return[];const ws=q.split(/\s+/);return ITEMS.filter(i=>{const h=(i.code+' '+i.name).toLowerCase();return ws.every(w=>h.includes(w))}).slice(0,40)}
 // ---- rows UI ----
+// ---- v123: JOB (รหัสงาน+ขนาด) → หลายช่วง STA · ข้อมูลยังเก็บเป็นแถว (1 แถว = 1 ช่วง) ใช้ฟิลด์ jb จัดกลุ่ม ----
+function jbNorm(){S.rows.forEach(r=>{if(r.jb)return;const c=String(r.code||'').trim().toUpperCase();r.jb=c?'J_'+c:uid()})}
+const JBF=['code','w','l','d','qn','m1','m2'];
+function jbVal(rs,f){const v=rs.map(x=>String(x[f]==null?'':x[f]));return v.every(x=>x===v[0])?v[0]:null}
+function jbRows(jb){return S.rows.filter(x=>x.jb===jb)}
+function jobTot(jel){const rs=jbRows(jel.dataset.jb);let q=0,u='',any=false;
+  rs.forEach(r=>{const c=calc(r);if(c.qty!=null){q+=c.qty;any=true;if(!u)u=qUnit(r,BYCODE[(r.code||'').toUpperCase()])}});
+  const t=jel.querySelector('[data-jtot]');if(t)t.textContent=any?nf(q)+(u?' '+u:'')+' ('+rs.length+' ช่วง)':''}
+function jobRefresh(jel,quiet){const rs=jbRows(jel.dataset.jb),code=(rs[0]&&rs[0].code||'').toUpperCase(),it=BYCODE[code];
+  jel.style.setProperty('--c',it?it.cat.color:'#999');
+  const nm=jel.querySelector('[data-jnm]');if(nm)nm.innerHTML=code?(it?esc(it.name):'<span class="warn">! ไม่พบรหัสนี้ในรายการงาน</span>'):'<span class="mute">ยังไม่ได้เลือกรหัสงาน</span>';
+  jel.querySelectorAll('.seg').forEach(sg=>update(sg,sg._r,true));jobTot(jel);applyBg(jel,it?it.code:'');if(!quiet)refresh(true)}
+function jobSet(jel,f,v){S.rows.forEach(x=>{if(x.jb===jel.dataset.jb)x[f]=v});save();jobRefresh(jel)}
+function segCard(r,k){
+  const el=document.createElement('div');el._r=r;el.className='row seg';
+  el.innerHTML=`<div class="rowtop"><span class="n" style="min-width:60px">ช่วงที่ ${k}</span><span style="flex:1"></span><button class="b ghost sm" data-flag title="ติดธง ตรวจสอบภายหลัง">⚑</button><button class="b ghost sm" data-dup title="ทำซ้ำช่วงนี้">⧉</button><button class="b red sm" data-del title="ลบช่วงนี้">✕</button></div>
+   <div class="chips" data-chips></div>
+   <div class="rg">
+    <div><label>STA เริ่มต้น</label><input data-f="sta1" placeholder="0+000"></div>
+    <div><label>STA สิ้นสุด</label><input data-f="sta2" placeholder="0+500"></div>
+    <div><label>ระยะทาง (ม.)</label><div data-dist class="qty" style="font-size:15px;padding-top:6px"></div></div>
+    <div><label>ปริมาณงานช่วงนี้</label><div class="qty" data-qty></div></div>
+    <div class="pos"><label><input type="checkbox" data-f="L">L</label><label><input type="checkbox" data-f="C">C</label><label><input type="checkbox" data-f="R">R</label></div>
+    <div class="wide"><label>หมายเหตุ</label><input data-f="note"></div>
+    <div class="full mute" data-utm></div>
+    <div class="full botrow"><div class="phwrap" data-ph></div></div>
+   </div>`;
+  el.querySelectorAll('[data-f]').forEach(inp=>{const f=inp.dataset.f;
+    if(inp.type==='checkbox'){inp.checked=!!r[f];inp.onchange=()=>{r[f]=inp.checked;save();update(el,r);const j=el.closest('.jobc');j&&jobTot(j)}}
+    else{inp.value=r[f]||'';inp.oninput=()=>{r[f]=inp.value;save();update(el,r);const j=el.closest('.jobc');j&&jobTot(j)}}});
+  el.querySelector('[data-del]').onclick=()=>{const n=jbRows(r.jb).length;if(!isBlank(r)&&!confirm('ลบช่วงที่ '+k+' ของ JOB นี้ ?'+(n===1?'\n\n(เป็นช่วงสุดท้าย JOB นี้จะหายไปด้วย)':'')))return;(r.ph||[]).forEach(pDel);S.rows.splice(S.rows.indexOf(r),1);if(!S.rows.length)S.rows.push({...newRow(),jb:uid()});save();renderRows();refresh()};
+  el.querySelector('[data-dup]').onclick=()=>{S.rows.splice(S.rows.indexOf(r)+1,0,{...r,a1:'',a2:'',ph:[]});save();renderRows();refresh()};
+  el.querySelector('[data-flag]').onclick=()=>{r.flag=!r.flag;save();update(el,r)};
+  el.querySelector('[data-ph]').appendChild(buildStrip(r,()=>{}));
+  return el}
+function jobCard(g,gi,vis){
+  const rs=g.items.map(x=>x.r),jel=document.createElement('div');jel.className='row jobc';jel.dataset.jb=g.jb;
+  const mlg=rs.some(r=>String(r.m1||'').trim()||String(r.m2||'').trim());
+  jel.innerHTML=`<div class="rowtop"><span class="n" style="min-width:52px">JOB ${gi+1}</span><span class="nm" data-jnm></span><button class="b ghost sm" data-jdup title="ทำสำเนา JOB นี้ทั้งหมด (ไม่รวมรูป)">⧉</button><button class="b red sm" data-jdel title="ลบ JOB นี้ทั้งหมด">✕</button></div>
+   <div class="rg">
+    <div class="full rel"><label>รหัสงาน / พิมพ์ค้นหา (เลือกรหัสงานก่อน แล้วเพิ่มช่วง STA ด้านล่าง)</label><input data-jf="code" placeholder="พิมพ์รหัส หรือคำ เช่น ท่อ 0.60" autocomplete="off"><div class="sug" hidden></div></div>
+    <div><label>กว้าง (ม.)</label><input data-jf="w" inputmode="decimal"></div>
+    <div><label>ยาว (ม.)</label><input data-jf="l" inputmode="decimal" placeholder="ว่าง=ตาม STA"></div>
+    <div><label>ลึก/หนา (ม.)</label><input data-jf="d" inputmode="decimal"></div>
+    <div><label>จำนวน (each)</label><input data-jf="qn" inputmode="decimal" placeholder="เช่น 4"></div>
+    <div class="wide mjlg" ${mlg?'':'hidden'}><label>ตัวคูณเดิม 1 / 2 (ข้อมูลเก่า — ยังนำมาคูณปริมาณ)</label><div style="display:flex;gap:6px"><input data-jf="m1" inputmode="decimal"><input data-jf="m2" inputmode="decimal"></div></div>
+    <div><label>ปริมาณรวมทุกช่วง</label><div class="jtot" data-jtot></div></div>
+    <div class="full botrow"><div class="illus"></div></div>
+   </div>
+   <div class="jsegs"></div>
+   <div class="bar"><button class="b sm" data-addseg>＋ เพิ่มช่วงงาน (STA)</button></div>`;
+  jel.querySelectorAll('[data-jf]').forEach(inp=>{const f=inp.dataset.jf,v=jbVal(rs,f);inp.value=v==null?'':v;if(v==null)inp.placeholder='หลายค่า';
+    inp.oninput=()=>{jobSet(jel,f,inp.value);if(f==='code')showSug(jel,null,inp)};
+    if(f==='code'){inp.onfocus=()=>{if(inp.value&&!BYCODE[inp.value.toUpperCase()])showSug(jel,null,inp)};inp.onblur=()=>setTimeout(()=>{jel.querySelector('.sug').hidden=true},180);inp.onkeydown=e=>sugKey(e,jel,null,inp)}});
+  const segs=jel.querySelector('.jsegs');
+  g.items.forEach((x,k)=>{if(vis.includes(x))segs.appendChild(segCard(x.r,k+1))});
+  jel.querySelector('[data-addseg]').onclick=()=>{const last=rs[rs.length-1],at=S.rows.indexOf(last)+1;
+    S.rows.splice(at,0,{...newRow(),jb:g.jb,code:last.code||'',w:last.w,l:last.l,d:last.d,qn:last.qn,m1:last.m1,m2:last.m2,sta1:last.sta2||'',L:!!last.L,C:!!last.C,R:!!last.R});
+    save();FILTER='all';$('flt').value='all';renderRows();refresh();
+    const j=[...document.querySelectorAll('#rows .jobc')].find(e=>e.dataset.jb===g.jb),sg=j&&j.querySelectorAll('.seg');if(sg&&sg.length){const t=sg[sg.length-1];t.scrollIntoView({block:'center'});const i2=t.querySelector('[data-f=sta2]');i2&&i2.focus()}};
+  jel.querySelector('[data-jdel]').onclick=()=>{const n=rs.length,anyData=rs.some(r=>!isBlank(r));if(anyData&&!confirm('ลบ JOB '+(rs[0].code||'')+' และทุกช่วง ('+n+' ช่วง รวมรูปที่แนบ) ?'))return;rs.forEach(r=>(r.ph||[]).forEach(pDel));S.rows=S.rows.filter(r=>r.jb!==g.jb);if(!S.rows.length)S.rows.push({...newRow(),jb:uid()});save();renderRows();refresh()};
+  jel.querySelector('[data-jdup]').onclick=()=>{const nj=uid(),at=S.rows.indexOf(rs[rs.length-1])+1;S.rows.splice(at,0,...rs.map(r=>({...r,jb:nj,a1:'',a2:'',ph:[]})));save();renderRows();refresh()};
+  jobRefresh(jel,true);
+  return jel}
 function renderRows(){
+  jbNorm();
   const box=$('rows');box.innerHTML='';let shown=0;
-  S.rows.forEach((r,i)=>{
-    if(FILTER==='inc'&&!incomplete(r))return;if(FILTER==='flag'&&!r.flag)return;if(FILTER==='ovr'&&!(typeof mjOvList==='function'&&mjOvList(r).length))return;shown++;
-    const el=document.createElement('div');el.className='row';
-    el.innerHTML=`<div class="rowtop"><span class="n">${i+1}</span><span class="nm" data-nm></span><button class="b ghost sm" data-flag title="ติดธง ตรวจสอบภายหลัง">⚑</button><button class="b ghost sm" data-dup title="ทำซ้ำ">⧉</button><button class="b red sm" data-del title="ลบ">✕</button></div>
-    <div class="chips" data-chips></div>
-    <div class="rg">
-     <div><label>STA เริ่มต้น</label><input data-f="sta1" placeholder="0+000"></div>
-     <div><label>STA สิ้นสุด</label><input data-f="sta2" placeholder="0+500"></div>
-     <div><label>ระยะทาง (ม.)</label><div data-dist class="qty" style="font-size:15px;padding-top:6px"></div></div>
-     <div class="full rel"><label>รหัสงาน / พิมพ์ค้นหา (เลือกแล้วชื่อรายการงานแสดงที่หัวการ์ด)</label><input data-f="code" placeholder="พิมพ์รหัส หรือคำ เช่น ท่อ 0.60" autocomplete="off"><div class="sug" hidden></div></div>
-     <div><label>กว้าง (ม.)</label><input data-f="w" inputmode="decimal"></div>
-     <div><label>ยาว (ม.)</label><input data-f="l" inputmode="decimal"></div>
-     <div><label>ลึก/หนา (ม.)</label><input data-f="d" inputmode="decimal"></div>
-     <div><label>จำนวน (each)</label><input data-f="qn" inputmode="decimal" placeholder="เช่น 4"></div>
-     <div class="wide mjlg" ${(String(r.m1||'').trim()||String(r.m2||'').trim())?'':'hidden'}><label>ตัวคูณเดิม 1 / 2 (ข้อมูลเก่า — ยังนำมาคูณปริมาณ)</label><div style="display:flex;gap:6px"><input data-f="m1" inputmode="decimal"><input data-f="m2" inputmode="decimal"></div></div>
-     <div><label>ปริมาณงาน</label><div class="qty" data-qty></div></div>
-     <div class="pos"><label><input type="checkbox" data-f="L">L</label><label><input type="checkbox" data-f="C">C</label><label><input type="checkbox" data-f="R">R</label></div>
-     <div class="wide"><label>หมายเหตุ</label><input data-f="note"></div>
-     <div class="full mute" data-utm></div>
-     <div class="full botrow"><div class="phwrap" data-ph></div><div class="illus"></div></div>
-    </div>`;
-    box.appendChild(el);
-    el.querySelectorAll('[data-f]').forEach(inp=>{
-      const f=inp.dataset.f;
-      if(inp.type==='checkbox'){inp.checked=!!r[f];inp.onchange=()=>{r[f]=inp.checked;save();update(el,r)}}
-      else{inp.value=r[f]||'';inp.oninput=()=>{r[f]=inp.value;if(f==='code')showSug(el,r,inp);save();update(el,r)};
-        if(f==='code'){inp.onfocus=()=>{if(inp.value&&!BYCODE[inp.value.toUpperCase()])showSug(el,r,inp)};inp.onblur=()=>setTimeout(()=>{el.querySelector('.sug').hidden=true},180);inp.onkeydown=e=>sugKey(e,el,r,inp)}}
-    });
-    el.querySelector('[data-del]').onclick=()=>{if(!isBlank(r)&&!confirm('ลบรายการที่ '+(i+1)+' ?'))return;(r.ph||[]).forEach(pDel);S.rows.splice(i,1);if(!S.rows.length)S.rows.push(newRow());save();renderRows();refresh()};
-    el.querySelector('[data-dup]').onclick=()=>{S.rows.splice(i+1,0,{...r,a1:'',a2:'',ph:[]});save();renderRows();refresh()};
-    el.querySelector('[data-flag]').onclick=()=>{r.flag=!r.flag;save();update(el,r)};
-    el.querySelectorAll('[data-gps]').forEach(bt=>bt.onclick=async()=>{const k=bt.dataset.gps,old=bt.textContent;
-      const done=(lat,lon,acc)=>{r['g'+k]=fmtLL(lat,lon);r['a'+k]=acc!=null?Math.round(acc):'';el.querySelector(`[data-f=g${k}]`).value=r['g'+k];save();update(el,r)};
-      if(openPicker({title:'เลือก/ยืนยันตำแหน่ง'+(k==='1'?'จุดเริ่มต้น':'จุดสิ้นสุด')+' · รายการที่ '+(i+1)+(r.code?' ('+r.code+')':''),init:parseLL(r['g'+k]),onConfirm:c=>done(c.lat,c.lon,c.acc)}))return;
-      bt.textContent='…';bt.disabled=true;try{const p=await getPos();done(p.coords.latitude,p.coords.longitude,p.coords.accuracy)}catch(e){problem(/ไม่รองรับ/.test(e.message)?'GPS_UNSUPPORTED':'GPS_FAIL',e.message)}bt.textContent=old;bt.disabled=false});
-    el.querySelector('[data-ph]').appendChild(buildStrip(r,()=>{}));
-    update(el,r,true);
-  });
+  const groups=[],gm={};
+  S.rows.forEach((r,i)=>{let g=gm[r.jb];if(!g){g=gm[r.jb]={jb:r.jb,items:[]};groups.push(g)}g.items.push({r,i})});
+  groups.forEach((g,gi)=>{
+    const vis=g.items.filter(({r})=>!((FILTER==='inc'&&!incomplete(r))||(FILTER==='flag'&&!r.flag)||(FILTER==='ovr'&&!(typeof mjOvList==='function'&&mjOvList(r).length))));
+    if(!vis.length)return;shown++;box.appendChild(jobCard(g,gi,vis))});
   if(!shown)box.innerHTML='<div class="card mute">ไม่มีรายการตามตัวกรองนี้</div>';
 }
 function update(el,r,quiet){
   const c=calc(r),it=BYCODE[(r.code||'').toUpperCase()];
   el.style.setProperty('--c',it?it.cat.color:'#999');el.classList.toggle('flag',!!r.flag);applyBg(el,it?it.code:'');
-  el.querySelector('[data-nm]').innerHTML=r.code?(it?esc(it.name):'<span class="warn">! ไม่พบรหัสนี้ในรายการงาน</span>'):'';
+  {const nm=el.querySelector('[data-nm]');if(nm)nm.innerHTML=r.code?(it?esc(it.name):'<span class="warn">! ไม่พบรหัสนี้ในรายการงาน</span>'):''}
   el.querySelector('[data-dist]').textContent=c.dist==null?'':nf(c.dist);
   el.querySelector('[data-qty]').textContent=c.qty==null?'':nf(c.qty)+(qUnit(r,it)?' '+qUnit(r,it):'');
   el.querySelector('[data-chips]').innerHTML=(r.flag?'<span class="chip fl">⚑ ตรวจสอบภายหลัง</span>':'')+issues(r).map(x=>`<span class="chip">${esc(x)}</span>`).join('');
@@ -712,7 +745,7 @@ function update(el,r,quiet){
   el.querySelector('[data-utm]').innerHTML=(r.g1&&!g1?'<span class="warn">รูปแบบพิกัดเริ่มไม่ถูกต้อง (ตัวอย่าง 13.7563, 100.5018)</span> ':'')+(g1?'เริ่ม: '+utmTxt(g1)+(r.a1?` (±${r.a1} ม.)`:''):'')+(g2?(g1?' · ':'')+'สิ้นสุด: '+utmTxt(g2)+(r.a2?` (±${r.a2} ม.)`:''):'')+(r.g2&&!g2?' <span class="warn">รูปแบบพิกัดสิ้นสุดไม่ถูกต้อง</span>':'');
   if(!quiet)refresh(true);
 }
-function pick(el,r,it){r.code=it.code;el.querySelector('[data-f=code]').value=it.code;el.querySelector('.sug').hidden=true;save();update(el,r)}
+function pick(el,r,it){const jc=el.classList.contains('jobc');el.querySelector(jc?'[data-jf=code]':'[data-f=code]').value=it.code;el.querySelector('.sug').hidden=true;if(jc)jobSet(el,'code',it.code);else{r.code=it.code;save();update(el,r)}}
 function showSug(el,r,inp){const box=el.querySelector('.sug');const q=inp.value;
   if(BYCODE[q.trim().toUpperCase()]){box.hidden=true;return}
   const res=search(q);if(!res.length){box.hidden=true;return}
@@ -741,7 +774,7 @@ function renderPlanStrip(){
   const bars=[];let un=0;
   S.rows.forEach((r,i)=>{if(!r.code)return;const c=calc(r),it=BYCODE[r.code.toUpperCase()];
     const z=['L','C','R'].filter(k=>r[k]);if(c.a==null||!z.length){un++;return}
-    z.forEach(k=>bars.push({z:k,a:Math.min(c.a,c.b),b:Math.max(c.a,c.b),code:r.code.toUpperCase(),it,i:i+1}))});
+    z.forEach(k=>bars.push({z:k,a:Math.min(c.a,c.b),b:Math.max(c.a,c.b),code:r.code.toUpperCase(),it,i:i+1,jb:r.jb,lab:(()=>{const gr=jbRows(r.jb);return r.code.toUpperCase()+(gr.length>1?'-'+(gr.indexOf(r)+1):'')})()}))});
   const box=$('planbox');
   if(!bars.length){box.innerHTML='<div class="mute" style="padding:30px">ยังไม่มีรายการที่ระบุ STA และตำแหน่ง (L/C/R) — กรอกในตารางสำรวจ</div>';$('legend').innerHTML='';return}
   let lo=Math.min(...bars.map(b=>b.a)),hi=Math.max(...bars.map(b=>b.b));if(hi-lo<1)hi=lo+10;
@@ -749,8 +782,8 @@ function renderPlanStrip(){
   const step=steps.find(s=>(hi-lo)/s<=12)||50000;lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;
   const W=760,top=94,H=Math.max(520,Math.min(1100,(hi-lo)/step*60)),bot=top+H;
   const zx={L:[70,270],C:[270,490],R:[490,690]};const y=m=>bot-(m-lo)/(hi-lo)*H;const minH=16;
-  const lc=legendCats(bars);
-  let svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${bot+60+Math.ceil(lc.length/2)*18}" font-family="Sarabun,Tahoma,sans-serif"><rect width="100%" height="100%" fill="#fff"/>
+  const jobs=[];{const m=new Map();bars.forEach(b=>{let o=m.get(b.jb);if(!o){o={jb:b.jb,code:b.code,it:b.it,segs:new Map(),z:new Set()};m.set(b.jb,o);jobs.push(o)}o.z.add(b.z);o.segs.set(b.lab,fmtSta(b.a)+'–'+fmtSta(b.b))})}
+  let svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${bot+50+jobs.length*18}" font-family="Sarabun,Tahoma,sans-serif"><rect width="100%" height="100%" fill="#fff"/>
   <text x="20" y="26" font-size="20" font-weight="700" fill="#1f4e79">PLAN ${esc(S.proj.name||'โครงการ')}</text>
   <text x="20" y="46" font-size="12" fill="#555">${esc([S.proj.route,S.proj.agency].filter(Boolean).join(' · '))}</text>`;
   [['L','ซ้าย (LEFT)','#2e75b6'],['C','กลางทาง (CENTER)','#1f4e79'],['R','ขวา (RIGHT)','#555']].forEach(([k,t,c])=>{const[x1,x2]=zx[k];svg+=`<rect x="${x1+2}" y="54" width="${x2-x1-4}" height="20" rx="4" fill="${c}"/><text x="${(x1+x2)/2}" y="68" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">${t}</text>`});
@@ -762,12 +795,12 @@ function renderPlanStrip(){
     const lanes=[];zb.forEach(b=>{let l=lanes.findIndex(e=>e<=b.yt+.5);if(l<0){l=lanes.length;lanes.push(0)}lanes[l]=b.yt+b.h;b.l=l});
     const n=Math.max(1,lanes.length),[x1,x2]=zx[k],w=(x2-x1-8)/n;
     zb.forEach(b=>{const x=x1+4+b.l*w,col=b.it?b.it.cat.color:'#8e8e8e';
-      svg+=`<rect x="${x+1}" y="${b.yt}" width="${w-2}" height="${b.h}" fill="${col}" rx="2" stroke="#fff" stroke-width=".8"><title>${esc(b.code)} ${esc(b.it?b.it.name:'')} (${fmtSta(b.a)}–${fmtSta(b.b)})</title></rect>`;
+      svg+=`<rect x="${x+1}" y="${b.yt}" width="${w-2}" height="${b.h}" fill="${col}" rx="2" stroke="#fff" stroke-width=".8"><title>${esc(b.lab)} ${esc(b.it?b.it.name:'')} (${fmtSta(b.a)}–${fmtSta(b.b)})</title></rect>`;
       const fs=Math.min(12,Math.max(8,w-6));
-      if(b.h>=34)svg+=`<text transform="translate(${x+w/2+fs/3},${b.yt+b.h/2}) rotate(-90)" font-size="${fs}" font-weight="700" fill="#fff" text-anchor="middle">${esc(b.code)}</text>`;
+      if(b.h>=34)svg+=`<text transform="translate(${x+w/2+fs/3},${b.yt+b.h/2}) rotate(-90)" font-size="${fs}" font-weight="700" fill="#fff" text-anchor="middle">${esc(b.lab)}</text>`;
       else if(w>=26)svg+=`<text x="${x+w/2}" y="${b.yt+b.h/2+4}" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">${esc(b.code)}</text>`})});
-  const ly=bot+30;svg+=`<text x="20" y="${ly-4}" font-size="12" font-weight="700" fill="#1f4e79">คำอธิบายสัญลักษณ์</text>`;
-  lc.forEach((c,i)=>{const x=20+(i%2)*360,yy=ly+Math.floor(i/2)*18+10;svg+=`<rect x="${x}" y="${yy-9}" width="12" height="12" fill="${c.color}" rx="2"/><text x="${x+18}" y="${yy+1}" font-size="12" fill="#222">${esc(c.name)} (${c.n})</text>`});
+  const ly=bot+30;svg+=`<text x="20" y="${ly-4}" font-size="12" font-weight="700" fill="#1f4e79">JOB ที่แสดงใน PLAN</text>`;
+  jobs.forEach((o,i)=>{const yy=ly+i*18+10,col=o.it?o.it.cat.color:'#8e8e8e',sg=[...o.segs.entries()],multi=sg.length>1;let t=o.code+'  '+(o.it?o.it.name:'')+' — '+(multi?sg.map(([l,r])=>l.replace(o.code+'-','ช่วง ')+' '+r).join(' · '):sg[0][1])+'  ['+['L','C','R'].filter(k=>o.z.has(k)).join(',')+']';if(t.length>112)t=t.slice(0,111)+'…';svg+=`<rect x="20" y="${yy-9}" width="12" height="12" fill="${col}" rx="2"/><text x="38" y="${yy+1}" font-size="12" fill="#222">${esc(t)}</text>`});
   box.innerHTML=svg+'</svg>';
   $('legend').innerHTML=un?`<span class="warn">ไม่แสดงใน PLAN ${un} รายการ (ยังไม่ระบุ STA หรือ L/C/R)</span>`:'';
 }
@@ -1129,7 +1162,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.datas
 $('u_pre').oninput=()=>{const v=$('u_pre').value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,3);$('u_pre').value=v;try{localStorage.setItem(UPKEY,v||'A')}catch(e){}showCodeEx()};
 $('p_code').oninput=()=>{S.code=$('p_code').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g,'');save();curLabel();$('pkgName').textContent=folderName()};
 $('p_code').onchange=()=>{if(!S.code){S.code=nextCode();$('p_code').value=S.code;save();curLabel()}else if(Object.values(LIB.list).some(x=>x.code===S.code&&x.id!==S.id)){problem('DUP_CODE','รหัส '+S.code+' ซ้ำกับโครงการอื่น');S.code=nextCode();$('p_code').value=S.code;save();curLabel()}};
-const addRow=()=>{S.rows.push(newRow());save();FILTER='all';$('flt').value='all';renderRows();refresh();const l=$('rows').lastElementChild;l&&l.querySelector('[data-f=sta1]').focus()};
+const addRow=()=>{S.rows.push({...newRow(),jb:uid()});save();FILTER='all';$('flt').value='all';renderRows();refresh();const l=$('rows').lastElementChild;l&&l.querySelector('[data-jf=code]').focus()};
 $('add').onclick=addRow;$('add2').onclick=addRow;
 let MJ_UNDO=null;
 function mjClear(){const n=S.rows.filter(r=>!isBlank(r)).length;if(!n){toast('ยังไม่มีรายการงานให้ล้าง');return}
