@@ -4368,6 +4368,9 @@ function drProfSheets(){
     const pl=drPlen(Lm),Nh=pl.N,kx=5000/Nh,ky=100,nPart=Math.max(1,Math.ceil(Lm/pl.len-1e-9));
     const Q=drQty(r,Lm,sdk),dia=Math.max(.05,drN(r.dia,.6)),wall=drN(r.wall,.15),bl=drN(r.bl,1.1),tl=drN(r.tl,1.5),RT=.15,LF=drLift(r);
     const mhD=e=>drDepth(r,e.i,sdk);
+    // บ่อพัก: ขยายความกว้างให้สมดุลกับความลึก/ท่อ (ความลึกและท่อใช้ 1:50) แต่ไม่ให้เกิน ~45% ของท่อช่วงที่สั้นที่สุด
+    const pmin=Math.min(1e9,...Q.el.filter(x=>x.t==='P'&&x.b-x.a>.05).map(x=>(x.b-x.a)*kx)),mhOut=Math.max(.3,bl+2*wall,tl);
+    const mhk=Math.max(kx,Math.min(ky,pmin<1e9?.45*pmin/mhOut:ky));
     for(let pi=0;pi<nPart;pi++){
       const ps=pi*pl.len,pe=Math.min(Lm,ps+pl.len);sheetNo++;
       const X0=90,Y0=260,X=s=>X0+(s-ps)*kx,Y=d=>Y0+d*ky;const o=[],T=(x,y,t,sz,ex)=>o.push(`<text x="${x.toFixed?x.toFixed(1):x}" y="${y.toFixed?y.toFixed(1):y}" font-size="${sz}" ${ex||''}>${esc(t)}</text>`);
@@ -4381,29 +4384,30 @@ function drProfSheets(){
       const xa=X(ps),xb=X(pe);
       o.push(`<clipPath id="k${id}"><rect x="${(xa-4).toFixed(1)}" y="110" width="${(xb-xa+8).toFixed(1)}" height="700"/></clipPath><g clip-path="url(#k${id})">`);
       o.push(`<rect x="${xa}" y="${Y0}" width="${xb-xa}" height="330" fill="url(#e${id})"/>`);
-      Q.el.filter(e=>e.t==='MH').forEach(e=>{if(e.b<ps||e.a>pe)return;const D=mhD(e),cm=(e.a+e.b)/2,x1=X(e.a),x2=X(e.b),yb=Y(D);
+      const mhX=e=>X((e.a+e.b)/2),hO=(bl/2+wall)*mhk,hI=bl/2*mhk,hS=Math.max(tl,bl+2*wall)/2*mhk,hOp=Math.min(.30,bl/2-.05)*mhk;
+      Q.el.filter(e=>e.t==='MH').forEach(e=>{const cm=(e.a+e.b)/2;if(cm+hS/kx<ps||cm-hS/kx>pe)return;const D=mhD(e),cx=mhX(e),yb=Y(D),x1=cx-hO,x2=cx+hO;
         o.push(`<rect x="${x1.toFixed(1)}" y="${Y0}" width="${(x2-x1).toFixed(1)}" height="${(yb-Y0).toFixed(1)}" fill="url(#c${id})" stroke="#222" stroke-width="1.6"/>`);
-        o.push(`<rect x="${X(e.a+wall).toFixed(1)}" y="${Y0}" width="${Math.max(1,(x2-x1)-2*wall*kx).toFixed(1)}" height="${(yb-Y0-wall*ky).toFixed(1)}" fill="#fff" stroke="#222" stroke-width="1"/>`);
-        const ex=(tl-bl)/2,rx1=X(e.a-ex),rx2=X(e.b+ex),ix1=X(e.a+wall),ix2=X(e.b-wall);
-        o.push(`<path d="M${rx1.toFixed(1)} ${Y0-RT*ky} H${ix1.toFixed(1)} V${Y0} H${x1.toFixed(1)} V${Y0+RT*ky} H${rx1.toFixed(1)} Z M${rx2.toFixed(1)} ${Y0-RT*ky} H${ix2.toFixed(1)} V${Y0} H${x2.toFixed(1)} V${Y0+RT*ky} H${rx2.toFixed(1)} Z" fill="#cfd5dc" stroke="#222" stroke-width="1.4"/>`);
-        if(cm>=ps&&cm<=pe){T((x1+x2)/2,Y0-RT*ky-34,'MH-'+(e.i+1),14,'text-anchor="middle" font-weight="700" fill="#0d47a1"');
-          const cn=drConn(r,e.i,sdk);T((x1+x2)/2,Y0-RT*ky-18,{'2':'2 ทาง','3L':'3 ทาง (ซ้าย)','3R':'3 ทาง (ขวา)','4':'4 ทาง'}[cn]||'',11,'text-anchor="middle" fill="#333"')}});
+        o.push(`<rect x="${(cx-hI).toFixed(1)}" y="${Y0}" width="${(2*hI).toFixed(1)}" height="${Math.max(1,yb-Y0-wall*ky).toFixed(1)}" fill="#fff" stroke="#222" stroke-width="1"/>`);
+        o.push(`<path d="M${(cx-hS).toFixed(1)} ${Y0-RT*ky} H${(cx-hOp).toFixed(1)} V${Y0} H${(cx-hS).toFixed(1)} Z M${(cx+hS).toFixed(1)} ${Y0-RT*ky} H${(cx+hOp).toFixed(1)} V${Y0} H${(cx+hS).toFixed(1)} Z" fill="#cfd5dc" stroke="#222" stroke-width="1.4"/>`);
+        o.push(`<rect x="${(cx-hOp).toFixed(1)}" y="${Y0-RT*ky}" width="${(2*hOp).toFixed(1)}" height="${(.06*ky).toFixed(1)}" fill="#555" stroke="#222" stroke-width="1"><title>ฝาบ่อพัก Ø${f2(2*hOp/mhk)} ม.</title></rect>`);
+        if(cm>=ps&&cm<=pe){T(cx,Y0-RT*ky-34,'MH-'+(e.i+1),14,'text-anchor="middle" font-weight="700" fill="#0d47a1"');
+          const cn=drConn(r,e.i,sdk);T(cx,Y0-RT*ky-18,{'2':'2 ทาง','3L':'3 ทาง (ซ้าย)','3R':'3 ทาง (ขวา)','4':'4 ทาง'}[cn]||'',11,'text-anchor="middle" fill="#333"')}});
       Q.el.forEach((e,i)=>{if(e.t!=='P'||e.b<ps||e.a>pe)return;
         const prev=Q.el[i-1],next=Q.el[i+1];const dl=prev&&prev.t==='MH'?mhD(prev):(next&&next.t==='MH'?mhD(next):drDep0(r)),dr=next&&next.t==='MH'?mhD(next):dl;
-        const xl=X(e.a)-(prev&&prev.t==='MH'?wall*kx:0),xr=X(e.b)+(next&&next.t==='MH'?wall*kx:0);
+        const xl=prev&&prev.t==='MH'?mhX(prev)+hO:X(e.a),xr=next&&next.t==='MH'?mhX(next)-hO:X(e.b);
         const bl_=Y(dl-wall-LF),br_=Y(dr-wall-LF);
         o.push(`<polygon points="${xl.toFixed(1)},${(bl_-dia*ky).toFixed(1)} ${xr.toFixed(1)},${(br_-dia*ky).toFixed(1)} ${xr.toFixed(1)},${br_.toFixed(1)} ${xl.toFixed(1)},${bl_.toFixed(1)}" fill="#d6e9f8" stroke="#1565c0" stroke-width="1.6"/>`);
         const n=Math.ceil((e.b-e.a)/Math.max(.01,drN(r.unit,1))-1e-6);
         for(let j=1;j<n;j++){const s=e.a+j*(e.b-e.a)/n,f=(s-e.a)/((e.b-e.a)||1),yy=bl_+(br_-bl_)*f;o.push(`<line x1="${X(s).toFixed(1)}" y1="${(yy-dia*ky).toFixed(1)}" x2="${X(s).toFixed(1)}" y2="${yy.toFixed(1)}" stroke="#1565c0" stroke-width=".7"/>`)}
-        const ov=Math.max(0,(tl-bl)/2),sa=e.a+(e.mL?ov:0),sb=e.b-(e.mR?ov:0);
-        if(sb>sa&&sb>ps&&sa<pe)o.push(`<rect x="${X(Math.max(sa,ps)).toFixed(1)}" y="${Y0-RT*ky}" width="${(X(Math.min(sb,pe))-X(Math.max(sa,ps))).toFixed(1)}" height="${RT*ky}" fill="#f3d9bf" stroke="#b4601d" stroke-width="1.2"/>`);
+        const bxa=Math.max(prev&&prev.t==='MH'?mhX(prev)+hS:X(e.a),xa),bxb=Math.min(next&&next.t==='MH'?mhX(next)-hS:X(e.b),xb);
+        if(bxb>bxa)o.push(`<rect x="${bxa.toFixed(1)}" y="${Y0-RT*ky}" width="${(bxb-bxa).toFixed(1)}" height="${RT*ky}" fill="#f3d9bf" stroke="#b4601d" stroke-width="1.2"/>`);
         const m=(Math.max(e.a,ps)+Math.min(e.b,pe))/2,pxw=(Math.min(e.b,pe)-Math.max(e.a,ps))*kx;
         if(pxw>=60)T(X(m),Y0-RT*ky-34,pxw>=170?'ท่อ Ø'+f2(dia)+' ม. L='+f2(e.b-e.a)+' ม.':'L='+f2(e.b-e.a),12,'text-anchor="middle" fill="#1565c0" font-weight="600"');
         if(pxw>=170)T(X(m),Y0-RT*ky-18,'คืนผิวกว้าง '+f2(drN(r.rw,0))+' ม.'+(r.surf?' · '+r.surf:''),11,'text-anchor="middle" fill="#8a4b0f"')});
       o.push(`<line x1="${xa}" y1="${Y0}" x2="${xb}" y2="${Y0}" stroke="#222" stroke-width="2"/>`);T(xa+4,Y0+16,'ระดับดินเดิม',11,'fill="#666" paint-order="stroke" stroke="#fff" stroke-width="3"');
       const yA=Y0+365;o.push(`<line x1="${xa}" y1="${yA}" x2="${xb}" y2="${yA}" stroke="#222"/>`);
       const stp=Nh<=250?5:10;for(let s=Math.ceil(ps/stp)*stp;s<=pe+1e-6;s+=stp){const x=X(s);o.push(`<line x1="${x.toFixed(1)}" y1="${yA}" x2="${x.toFixed(1)}" y2="${yA+8}" stroke="#c0392b" stroke-width="1.4"/>`);T(x,yA+24,f2(s),11,'text-anchor="middle"')}
-      o.push('</g>');T(X0,yA+56,'หมายเหตุ: แกนนอนคือระยะตามแนวท่อ (ม.) นับจากจุดเริ่มที่ผู้ใช้ระบุ · ระยะทั้งหมดวัดขอบถึงขอบ · ความลึกบ่อพักวัดจากระดับดินเดิม (ไม่ระบุ = 1.00 ม.) · ท่อ Ø'+f2(dia)+' ม. วาดตามขนาดจริง ท้องท่อยกสูงจากพื้นบ่อพัก '+f2(LF)+' ม. · ลาดตามความลึกบ่อแต่ละใบ · ท่อสาขาไม่แสดงในแผ่นนี้',11,'fill="#555"');
+      o.push('</g>');T(X0,yA+56,'หมายเหตุ: แกนนอนคือระยะตามแนวท่อ (ม.) นับจากจุดเริ่มที่ผู้ใช้ระบุ · ระยะทั้งหมดวัดขอบถึงขอบ · ความลึกบ่อพักวัดจากระดับดินเดิม (ไม่ระบุ = 1.00 ม.) · ท่อ Ø'+f2(dia)+' ม. วาดตามขนาดจริง ท้องท่อยกสูงจากพื้นบ่อพัก '+f2(LF)+' ม. · ลาดตามความลึกบ่อแต่ละใบ · บ่อพักวาดกว้างขยายเพื่อให้สัดส่วนสมดุล (ความลึก/ท่อ 1:50) ขนาดบ่อในรูปกว้างใน '+f2(bl)+' ม. ผนัง '+f2(wall)+' ม. ปากบ่อ Ø'+f2(2*hOp/mhk)+' ม. · ท่อสาขาไม่แสดงในแผ่นนี้',11,'fill="#555"');
       {const need=wall+LF+dia,bad=Q.el.filter(e=>e.t==='MH'&&e.b>=ps&&e.a<=pe&&mhD(e)<need-1e-9);
        if(bad.length)T(X0,yA+76,'⚠ '+bad.map(e=>'MH-'+(e.i+1)).join(', ')+' ลึกไม่พอสำหรับท่อ Ø'+f2(dia)+' ม. (ต้องลึกอย่างน้อย '+f2(need)+' ม. จากระดับดิน) — ระบุความลึกบ่อเพิ่ม',12,'fill="#b3261e" font-weight="700"')}
       o.push('</svg>');out.push(o.join(''))}});
