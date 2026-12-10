@@ -4610,7 +4610,9 @@ const ihDelDb=code=>ihTx('readwrite',s=>s.delete(code));
 const IH_INJ='<script>(function(){function snap(){try{var P=(typeof params!=="undefined")?params:null,B=(typeof boqItems!=="undefined")?boqItems:null;if(!P||!B||!isFinite(+P.length))return null;return{params:{length:+P.length,factorF:+P.factorF||1,waste:+P.waste||0},items:B.map(function(i){return{name:String(i.name),unit:String(i.unit||""),qty:+i.qty||0,mat:+i.matPrice||0,lab:+i.labPrice||0}})}}catch(e){return null}}window.addEventListener("message",function(e){if(e.data&&e.data.sf==="snap")parent.postMessage({sf:"snap",id:e.data.id,data:snap()},"*")});window.addEventListener("load",function(){setTimeout(function(){parent.postMessage({sf:"ready",data:snap()},"*")},500)})})();<\/script>';
 function ihPrep(html){const i=html.lastIndexOf('</body>');return i>=0?html.slice(0,i)+IH_INJ+html.slice(i):html+IH_INJ}
 function ihRows(S,it){const P=S.params,L=Math.max(1e-4,+P.length||1),rows=[],g=x=>String(+Number(x).toPrecision(10));
-  S.items.forEach(i=>{const q=(+i.qty||0)/L,m=+i.mat||0,l=+i.lab||0;let f;if(!(m||l)||!q)f='0';else f='=ROUND('+g(q)+'*'+((m&&l)?'('+g(m)+'+'+g(l)+')':g(m+l))+',2)';rows.push({label:String(i.name).replace(/\s+/g,' ').trim(),f,unit:'บาท'})});
+  S.items.forEach(i=>{const q=(+i.qty||0)/L,m=+i.mat||0,l=+i.lab||0;let f;if(!(m||l)||!q)f='0';else{f='=ROUND('+g(q)+'*'+((m&&l)?'('+g(m)+'+'+g(l)+')':g(m+l))+',2)';
+    const mm=/\(\s*([0-9]+(?:\.[0-9]+)?)\s*(?:ลบ\.?ม\.?|ตร\.?ม\.?|ม\.?|กก\.?|ตัน)\s*\/\s*(?:ม\.?|ตร\.?ม\.?|ลบ\.?ม\.?)[^@)]*@\s*([0-9][0-9,]*(?:\.[0-9]+)?)/.exec(String(i.name));
+    if(mm){const qq=+mm[1],pp=+mm[2].replace(/,/g,'');if(qq>0&&pp>0&&Math.abs(qq*pp-q*(m+l))<=0.02+0.001*q*(m+l))f='=ROUND('+g(qq)+'*'+g(pp)+',2)'}}rows.push({label:String(i.name).replace(/\s+/g,' ').trim(),f,unit:'บาท'})});
   const n=rows.length;rows.push({label:'รวมค่างานต้นทุน (Direct Cost)',f:'=SUM(r1:r'+n+')',unit:'บาท',nm:'dc'});
   const F=+P.factorF||1;rows.push({label:F===1?'ค่างานต้นทุน':'ค่างานต้นทุน × Factor F '+g(F),f:F===1?'=dc':'=ROUND(dc*'+g(F)+',2)',unit:'บาท/'+(it?it.unit:'หน่วย'),fin:1});return rows}
 // อ่านค่าจากไฟล์ผ่าน iframe ที่ซ่อนไว้ (sandbox — ไม่เข้าถึงข้อมูลของแอปนี้)
@@ -4655,7 +4657,7 @@ async function ihOpen(code){let rec;try{rec=await ihGet(code)}catch(e){}if(!rec)
 // ===== v109: ผูกราคาของแถวใน ITEM UNIT กับตารางกลาง (วัสดุ / เครื่องจักร+ค่าเสื่อม / ขนส่งตามราคาน้ำมัน) =====
 const LN_ELIG=r=>{const f=String(r.f==null?'':r.f).trim();return !r.fin&&!r.nm&&(/^=ROUND\(\s*[0-9.eE+\-]+\s*\*/.test(f)||/^[-+]?\d+(\.\d+)?$/.test(f)||(r.ln&&true))&&!/SUM\(|\bdc\b/.test(f)}
 function lnInit(r){if(r.ln)return Object.assign({},r.ln);const f=String(r.f||''),m=/^=ROUND\(\s*([0-9.eE+\-]+)\s*\*/.exec(f),lab=String(r.label||'');
-  let k='C';if(/ขนทิ้ง|ขนส่ง|ขนย้าย/.test(lab))k='TRN';else if(/ค่าเสื่อม|เครื่องจักร|ดัน|ตัก|ดำเนินการ/.test(lab))k='MCH';
+  let k='C';if(/ขนส่งท่อ/.test(lab))k='C';else if(/ขนทิ้ง|ขนส่ง|ขนย้าย/.test(lab))k='TRN';else if(/ค่าเสื่อม|เครื่องจักร|ดัน|ตัก|ดำเนินการ|ขุด|บดทับ/.test(lab)&&!/วัสดุ/.test(lab))k='MCH';else if(/ทราย|คอนกรีต|หินคลุก|ลูกรัง|ท่อระบายน้ำ|เหล็ก|วัสดุ/.test(lab))k='MAT';
   const km=/([0-9]+(?:\.[0-9]+)?)\s*กม/.exec(lab);return{k,c:'',q:m?+m[1]:1,car:'6 ล้อ',unit:'ลบ.ม.',km:km?+km[1]:10,f0:f}}
 function lnF(l){const q=String(+Number(l.q||0).toPrecision(10));
   if(l.k==='MAT'&&ucMatFind(l.c))return'=ROUND('+q+'*MAT("'+l.c+'"),2)';
