@@ -4607,7 +4607,7 @@ const ihPut=(code,name,html)=>ihTx('readwrite',s=>s.put({code,name,html,t:Date.n
 const ihGet=code=>ihTx('readonly',s=>s.get(code));
 const ihDelDb=code=>ihTx('readwrite',s=>s.delete(code));
 (function(){ihTx('readonly',s=>s.getAllKeys()).then(k=>{IH_SET=new Set(k||[])}).catch(()=>{})})();
-const IH_INJ='<script>(function(){function snap(){try{var P=(typeof params!=="undefined")?params:null,B=(typeof boqItems!=="undefined")?boqItems:null;if(!P||!B||!isFinite(+P.length))return null;return{params:{length:+P.length,factorF:+P.factorF||1,waste:+P.waste||0},items:B.map(function(i){return{name:String(i.name),unit:String(i.unit||""),qty:+i.qty||0,mat:+i.matPrice||0,lab:+i.labPrice||0}})}}catch(e){return null}}window.addEventListener("message",function(e){if(e.data&&e.data.sf==="snap")parent.postMessage({sf:"snap",id:e.data.id,data:snap()},"*")});window.addEventListener("load",function(){setTimeout(function(){parent.postMessage({sf:"ready",data:snap()},"*")},500)})})();<\/script>';
+const IH_INJ='<script>(function(){function snap(){try{var P=(typeof params!=="undefined")?params:null,B=(typeof boqItems!=="undefined")?boqItems:null;if(!P||!B||!isFinite(+P.length))return null;return{params:{length:+P.length,factorF:+P.factorF||1,waste:+P.waste||0},items:B.map(function(i){return{name:String(i.name),unit:String(i.unit||""),qty:+i.qty||0,mat:+i.matPrice||0,lab:+i.labPrice||0}})}}catch(e){return null}}window.addEventListener("message",function(e){var d=e.data;if(!d)return;if(d.sf==="snap")parent.postMessage({sf:"snap",id:d.id,data:snap()},"*");else if(d.sf==="cmd"){try{if(d.fn==="setCameraView")setCameraView(d.arg,null);else if(d.fn==="toggleSectionCut")toggleSectionCut();else if(d.fn==="toggleRebarView")toggleRebarView();else if(d.fn==="toggleLabels")toggleLabels()}catch(x){}}else if(d.sf==="shot"){var u=null;try{controls.update();renderer.render(scene,camera);u=renderer.domElement.toDataURL("image/png")}catch(x){}parent.postMessage({sf:"shot",id:d.id,data:u},"*")}});window.addEventListener("load",function(){setTimeout(function(){parent.postMessage({sf:"ready",data:snap()},"*")},500)})})();<\/script>';
 function ihPrep(html){const i=html.lastIndexOf('</body>');return i>=0?html.slice(0,i)+IH_INJ+html.slice(i):html+IH_INJ}
 function ihRows(S,it){const P=S.params,L=Math.max(1e-4,+P.length||1),rows=[],g=x=>String(+Number(x).toPrecision(10));
   S.items.forEach(i=>{const q=(+i.qty||0)/L,m=+i.mat||0,l=+i.lab||0;let f;if(!(m||l)||!q)f='0';else{f='=ROUND('+g(q)+'*'+((m&&l)?'('+g(m)+'+'+g(l)+')':g(m+l))+',2)';
@@ -4645,13 +4645,16 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='ihImp'){const fs=[...e.target.files];e.target.value='';if(fs.length)ihImportUI(fs)}});
 async function ihOpen(code){let rec;try{rec=await ihGet(code)}catch(e){}if(!rec){toast('ไม่พบไฟล์แบบที่แนบของรหัส '+code,1);return}
   mhClose();const it=BYCODE[code];const ov=document.createElement('div');ov.id='mhOv';ov.style.cssText='position:fixed;inset:0;z-index:9999;background:var(--bg,#fff);display:flex;flex-direction:column';
-  ov.innerHTML=`<div style="display:flex;gap:8px;align-items:center;padding:8px 12px;background:var(--hdr,var(--brand));color:var(--hdrt,#fff);flex-wrap:wrap"><b style="flex:1;min-width:200px">${esc(code)} · ${esc(it?it.name:'')} <span style="font-weight:400;font-size:12px">(${esc(rec.name)})</span></b><button class="ihb" id="ihApply">⬇ นำต้นทุนจากแบบนี้ไปใช้ใน ITEM UNIT ${esc(code)}</button><button class="ihb" id="mhX">✕ ปิด</button></div><iframe id="ihFr" sandbox="allow-scripts allow-downloads allow-modals allow-popups" style="flex:1;border:0;width:100%;min-height:0" title="แบบรายการ"></iframe>`;
+  ov.innerHTML=`<div style="display:flex;gap:8px;align-items:center;padding:8px 12px;background:var(--hdr,var(--brand));color:var(--hdrt,#fff);flex-wrap:wrap"><b style="flex:1;min-width:200px">${esc(code)} · ${esc(it?it.name:'')} <span style="font-weight:400;font-size:12px">(${esc(rec.name)})</span></b><span style="display:flex;gap:4px;flex-wrap:wrap"><button class="ihb" data-ihv="iso">มุม ISO</button><button class="ihb" data-ihv="section">รูปตัด</button><button class="ihb" data-ihv="plan">แปลน</button><button class="ihb" data-ihc="toggleSectionCut">✂ ผ่าครึ่ง</button><button class="ihb" data-ihc="toggleRebarView">🔩 เหล็ก</button><button class="ihb" data-ihc="toggleLabels">📏 ป้าย</button></span><button class="ihb" id="ihApply">⬇ นำต้นทุนจากแบบนี้ไปใช้ใน ITEM UNIT ${esc(code)}</button><button class="ihb" id="ihPrint">🖨 พิมพ์ใบ ITEM UNIT + 3D</button><button class="ihb" id="mhX">✕ ปิด</button></div><iframe id="ihFr" sandbox="allow-scripts allow-downloads allow-modals allow-popups" style="flex:1;border:0;width:100%;min-height:0" title="แบบรายการ"></iframe>`;
   document.body.appendChild(ov);document.body.style.overflow='hidden';$('mhX').onclick=()=>{window.removeEventListener('message',on);mhClose()};
   const fr=$('ihFr');let want=0;const on=e=>{if(e.source!==fr.contentWindow||!e.data||e.data.sf!=='snap'||e.data.id!==want)return;const S=e.data.data;
     if(!S||!S.items||!S.items.length){toast('อ่านต้นทุนจากแบบนี้ไม่ได้',1);return}
     const rows=ihRows(S,it),tot=(()=>{let c=NaN;try{c=ucEval({rows}).cost}catch(x){}return c})();
     if(!confirm('นำต้นทุนจากแบบนี้ ('+(isFinite(tot)?tot.toLocaleString('en-US',{minimumFractionDigits:2}):'?')+' บาท/'+(it?it.unit:'หน่วย')+') ไปสร้าง/แทนที่ใบ ITEM UNIT ของรหัส '+code+' ?'))return;
     UC.tmpl[code]={rows,note:'ดึงจากไฟล์ '+rec.name+' · เมื่อ '+new Date().toLocaleString('th-TH')};ucSave(true);toast('อัปเดต ITEM UNIT '+code+' แล้ว');try{ucSel=code;ucRender()}catch(x){}};
+  ov.querySelectorAll('[data-ihv]').forEach(b=>b.onclick=()=>fr.contentWindow.postMessage({sf:'cmd',fn:'setCameraView',arg:b.dataset.ihv},'*'));
+  ov.querySelectorAll('[data-ihc]').forEach(b=>b.onclick=()=>fr.contentWindow.postMessage({sf:'cmd',fn:b.dataset.ihc},'*'));
+  $('ihPrint').onclick=()=>ihPrint(code,fr,rec);
   window.addEventListener('message',on);$('ihApply').onclick=()=>{want=Date.now();fr.contentWindow.postMessage({sf:'snap',id:want},'*')};
   fr.srcdoc=ihPrep(rec.html);document.addEventListener('keydown',function k(e){if(e.key==='Escape'){window.removeEventListener('message',on);mhClose();document.removeEventListener('keydown',k)}})}
 // ===== v109: ผูกราคาของแถวใน ITEM UNIT กับตารางกลาง (วัสดุ / เครื่องจักร+ค่าเสื่อม / ขนส่งตามราคาน้ำมัน) =====
@@ -4695,6 +4698,28 @@ function lnOpen(code){const tm=UC.tmpl[code];if(!tm){toast('ยังไม่�
   $('lnSave').onclick=()=>{const bad=L.map((l,i)=>l&&((l.k==='MAT'&&!ucMatFind(l.c))||(l.k==='MCH'&&!ucMchFind(l.c)))?i+1:0).filter(x=>x);
     if(bad.length&&!confirm('แถว r'+bad.join(', r')+' ยังไม่ได้เลือกรหัสจากตาราง — จะใช้ค่าคงที่เดิมของแถวเหล่านั้น ดำเนินการต่อ?'))return;
     UC.tmpl[code].rows=lnBuild(base,L);ucSave(true);ov.remove();toast('ผูกราคาใน ITEM UNIT '+code+' แล้ว');try{ucSel=code;ucRender()}catch(e){}}}
+function ihShot(fr){return new Promise(res=>{const id=Date.now()+Math.random(),h=e=>{if(e.source===fr.contentWindow&&e.data&&e.data.sf==='shot'&&e.data.id===id){window.removeEventListener('message',h);clearTimeout(t);res(e.data.data)}},t=setTimeout(()=>{window.removeEventListener('message',h);res(null)},3000);window.addEventListener('message',h);fr.contentWindow.postMessage({sf:'shot',id},'*')})}
+const ihWait=ms=>new Promise(r=>setTimeout(r,ms));
+async function ihPrint(code,fr,rec){const it=BYCODE[code],tm=UC.tmpl[code];
+  if(!tm){toast('ยังไม่มีใบ ITEM UNIT ของรหัส '+code+' — กด “นำต้นทุนจากแบบนี้ไปใช้” ก่อน',1);return}
+  toast('กำลังเตรียมภาพ 3D…');const shots=[];
+  for(const v of [['iso','มุม 3D (ISO)'],['section','รูปตัด'],['plan','แปลน']]){fr.contentWindow.postMessage({sf:'cmd',fn:'setCameraView',arg:v[0]},'*');await ihWait(450);const u=await ihShot(fr);if(u)shots.push([v[1],u])}
+  fr.contentWindow.postMessage({sf:'cmd',fn:'setCameraView',arg:'iso'},'*');
+  let o;try{o=ucEval(tm)}catch(e){o={rows:[],cost:null}}
+  const f2=v=>typeof v==='number'?v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'';
+  const rowsH=tm.rows.map((r,i)=>{const x=(o.rows||[])[i]||{};return`<tr><td>${i+1}</td><td>${esc(r.label)}</td><td class="r">${x.err?'⚠':f2(x.v)}</td><td>${esc(r.unit||'')}</td></tr>`}).join('');
+  const pj=(S&&S.proj&&S.proj.name)||'';
+  const old=document.getElementById('prOv');if(old)old.remove();
+  const ov=document.createElement('div');ov.id='prOv';ov.style.cssText='position:fixed;inset:0;z-index:10001;background:#fff;color:#000;overflow:auto;padding:12px';
+  ov.innerHTML=`<style>#prOv table{border-collapse:collapse;width:100%;font-size:13px}#prOv td,#prOv th{border:1px solid #444;padding:4px 6px;text-align:left}#prOv th{background:#e8eef5}#prOv .r{text-align:right}#prOv .im{display:flex;gap:8px;flex-wrap:wrap}#prOv .im figure{margin:0;flex:1 1 30%;min-width:200px}#prOv .im img{width:100%;border:1px solid #444;background:#0b1120}#prOv figcaption{font-size:12px;text-align:center}@media print{body>*:not(#prOv){display:none!important}#prOv{position:static!important;padding:0!important}#prOv .noprint{display:none!important}@page{size:A4;margin:12mm}}</style>
+  <div class="noprint" style="margin-bottom:8px"><button class="ihb pri" id="prGo">🖨 พิมพ์ / บันทึก PDF</button> <button class="ihb" id="prX">✕ ปิด</button></div>
+  <h2 style="margin:0 0 2px">ใบ ITEM UNIT · ${esc(code)} ${esc(it?it.name:'')}</h2>
+  <div style="font-size:13px;margin-bottom:6px">${pj?'โครงการ: '+esc(pj)+' · ':''}หน่วยงาน: ${esc(it?it.unit:'')} · ราคาน้ำมัน ${esc(String(UC.oil))} (${UC.rain?'ฝนชุก':'ปกติ'}) · ที่มา: ${esc(tm.note||rec.name)}</div>
+  <table><tr><th style="width:36px">#</th><th>รายการ</th><th class="r" style="width:110px">ผลลัพธ์</th><th style="width:90px">หน่วย</th></tr>${rowsH}</table>
+  <div style="margin:8px 0;font-size:15px"><b>ค่างานต้นทุน/หน่วย: ${o.cost!=null?f2(Math.round(o.cost*100)/100):'—'} บาท/${esc(it?it.unit:'หน่วย')}</b></div>
+  ${shots.length?'<div class="im">'+shots.map(x=>`<figure><img src="${x[1]}" alt=""><figcaption>${esc(x[0])}</figcaption></figure>`).join('')+'</div>':'<div style="color:#b3261e">ไม่สามารถจับภาพ 3D ได้ (โมเดลยังโหลดไม่เสร็จ หรือไม่มีอินเทอร์เน็ตสำหรับ three.js)</div>'}
+  <div style="font-size:11px;margin-top:8px">พิมพ์เมื่อ ${new Date().toLocaleString('th-TH')}</div>`;
+  document.body.appendChild(ov);$('prX').onclick=()=>ov.remove();$('prGo').onclick=()=>window.print()}
 async function ihRemove(code){if(!confirm('ลบไฟล์แบบที่แนบของรหัส '+code+' ? (ใบ ITEM UNIT ยังอยู่)'))return;try{await ihDelDb(code)}catch(e){}IH_SET.delete(code);try{ucRender()}catch(e){}}
 
 
