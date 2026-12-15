@@ -23,6 +23,21 @@ nav{display:flex;gap:2px;padding:6px 12px 0;background:var(--bg);position:sticky
 nav button{border:0;background:none;color:var(--mute);padding:9px 12px;font:inherit;font-weight:600;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
 nav button.on{color:var(--brand);border-color:var(--brand2)}
 main{max-width:1100px;margin:0 auto;padding:12px 14px 80px}
+
+/* v134: เมนูย่อยใต้แท็บ */
+:root{--navh:44px;--subh:40px}
+#subnav{position:sticky;top:var(--navh);z-index:490;background:var(--soft);border-bottom:2px solid var(--brand2);display:flex;align-items:center;gap:6px;padding:5px 12px;overflow-x:auto;white-space:nowrap;box-shadow:0 2px 4px rgba(0,0,0,.06)}
+#subnav:empty{display:none}
+#subnav .snT{font-weight:700;color:#fff;background:var(--brand);border-radius:6px;padding:4px 10px;flex:none;font-size:calc(13px*var(--k,1))}
+#subnav .snC{font-weight:700;color:var(--brand);flex:none;font-size:calc(13px*var(--k,1));max-width:34vw;overflow:hidden;text-overflow:ellipsis}
+#subnav .snS{color:var(--mute);flex:none}
+#subnav button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:4px 12px;font:inherit;font-size:calc(13px*var(--k,1));font-weight:600;cursor:pointer;flex:none}
+#subnav button:hover{border-color:var(--brand2);color:var(--brand)}
+#subnav button.on{background:var(--brand2);border-color:var(--brand2);color:#fff}
+#subnav .snB{flex:none;width:1px;align-self:stretch;background:var(--line);margin:0 2px}
+.snFlash{outline:3px solid #f5a623!important;outline-offset:2px;transition:outline-color .6s}
+@media(min-width:1100px){.wzR{top:calc(var(--navh) + var(--subh) + 8px)!important;max-height:calc(100vh - var(--navh) - var(--subh) - 16px)!important}}
+@media print{#subnav{display:none!important}}
 .tab{display:none}.tab.on{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px}
 .grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
@@ -267,6 +282,7 @@ input.ovr{border-color:#e08a00!important;background:#fff6e0!important}.mjtop{mar
   <button data-t="t7" title="ขั้นที่ 10 — ตั้งค่ารายการงาน">⑩ SETTING JOB LIST</button>
   <button data-t="t8" title="ขั้นที่ 11 — ต้นทุนต่อหน่วย (ผูกกับราคาน้ำมัน)">⑪ UNIT COST</button>
 </nav>
+<div id="subnav" class="noprint" role="navigation" aria-label="เมนูย่อย"></div>
 <main>
 <section class="tab" id="t1">
   
@@ -1174,7 +1190,7 @@ function provFill(){const sel=$('p_province');if(!sel)return;const v=S.proj.prov
 function locShow(){const e=$('locLine');if(e)e.textContent=locText()?'ที่ตั้ง: '+locText():''}
 const locText=(P)=>{P=P||S.proj;return[P.moo?'หมู่ที่ '+P.moo:'',P.village?'บ้าน'+String(P.village).replace(/^บ้าน/,''):'',P.tambon?'ต.'+String(P.tambon).replace(/^(ต\.|ตำบล)\s*/,''):'',P.amphoe?'อ.'+String(P.amphoe).replace(/^(อ\.|อำเภอ)\s*/,''):'',P.province?(P.province==='กรุงเทพมหานคร'?P.province:'จ.'+P.province):''].filter(Boolean).join(' ')};
 // ---- wiring ----
-async function showTab(t){document.querySelectorAll('nav button,.tab').forEach(e=>e.classList.remove('on'));document.querySelector(`nav button[data-t=${t}]`).classList.add('on');$(t).classList.add('on');refresh();if(t==='t0'&&typeof tbFill==='function')tbFill();if(t==='t5'){setTimeout(()=>renderMap(true),30);if(typeof renderMapSheet==='function')renderMapSheet()}if(t==='t3'){geoUI();renderPlan();try{xsInit();xsInfo();xsLLFill()}catch(e){}}if(t==='t1'&&typeof mjBaseRender==='function')mjBaseRender();if(t==='t6')renderPhotos();if(t==='t7')renderJobs();if(t==='t8')ucRender();if(t==='t9')drRender();if(t==='t10')mrRender();if(t==='t4')storeInfo()}
+async function showTab(t){document.querySelectorAll('nav button,.tab').forEach(e=>e.classList.remove('on'));document.querySelector(`nav button[data-t=${t}]`).classList.add('on');$(t).classList.add('on');refresh();if(t==='t0'&&typeof tbFill==='function')tbFill();if(t==='t5'){setTimeout(()=>renderMap(true),30);if(typeof renderMapSheet==='function')renderMapSheet()}if(t==='t3'){geoUI();renderPlan();try{xsInit();xsInfo();xsLLFill()}catch(e){}}if(t==='t1'&&typeof mjBaseRender==='function')mjBaseRender();if(t==='t6')renderPhotos();if(t==='t7')renderJobs();if(t==='t8')ucRender();if(t==='t9')drRender();if(t==='t10')mrRender();if(t==='t4')storeInfo();SN.act=null;SN.pin=false;setTimeout(()=>snBuild(true),80);setTimeout(()=>snBuild(true),500)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
 [['p_name','name'],['p_agency','agency'],['p_route','route'],['p_moo','moo'],['p_village','village'],['p_tambon','tambon'],['p_amphoe','amphoe'],['p_province','province'],['p_who','who'],['p_date','date']].forEach(([id,k])=>{$(id).oninput=()=>{S.proj[k]=$(id).value;save();curLabel();$('pkgName').textContent=folderName();locShow()}});
 $('u_pre').oninput=()=>{const v=$('u_pre').value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,3);$('u_pre').value=v;try{localStorage.setItem(UPKEY,v||'A')}catch(e){}showCodeEx()};
@@ -5065,7 +5081,81 @@ function mjMark(el,r){
 (function(){const _f=$('flt');if(_f&&!_f.querySelector('[value=ovr]')){const o=document.createElement('option');o.value='ovr';o.textContent='เฉพาะที่แก้ต่างจากสำรวจ ✎';_f.appendChild(o)}})();
 // ปุ่ม "สร้าง/อัปเดตรายการงาน" ในรูปตัด ให้ใช้ตัวดึงเดียวกัน (กันแถวซ้ำ)
 
-loadLib();fillProj();renderRows();refresh();geoUI();renderPlan();showTab('t0');
+
+// ===== v134: เมนูย่อยใต้แถบ TAB (หมวดงาน › เมนูย่อย) =====
+const SN_CFG={
+ t0:[['📁 ข้อมูลโครงการ',{id:'projCard'}],['🪪 Title block',{id:'tbForm'}]],
+ t5:[['🗺 กำหนดบริเวณ',{kid:0}],['🗺 แผนที่สังเขป',{kid:1}],['📍 จุดสำคัญ',{id:'ptsCard'}],['📤 ส่งออกแผนที่',{txt:'ส่งออกแผนที่สังเขป'}]],
+ t3:[['① ผังช่วง (STA)',{step:'1'}],['② สำรวจสภาพเดิม',{step:'s'}],['③ ระดับ PROFILE',{step:'p'}],['④ รูปตัด SECTION',{step:'3'}],['⚙ มาตราส่วน/แผ่น',{step:'4'}],'|',
+   ['🖼 แผ่นแปลน PLAN',{sel:'#planbox'}],['▼ SECTION',{id:'secSheets'}],['▼ PROFILE ระบายน้ำ',{id:'drSheets'}],['▼ ผัง STA ระบายน้ำ',{id:'drStaSheets'}],['📤 ส่งออก PLAN/PROFILE/SECTION',{txt:'ส่งออกแบบ PLAN'}]],
+ t10:[['วิธีใช้',{id:'mrBox'}],['🗺 วางจุดบนแผนที่',{id:'mrMapCard'}],['รายการจุด/ระยะ',{id:'mrTbl'}],['🖨 จัดหน้าพิมพ์',{id:'mrLay'}]],
+ t1:[['📐 ฐานข้อมูลสำรวจ',{id:'mjBase'}],['JOB ทั้งหมด',{id:'rows'}],'|','@jobs'],
+ t9:[['ภาพรวม / เปิด-ปิดบนแปลน',{kid:0}],['ช่วงในผัง STA',{sel:'#drBody table.mjT'}],['ระบุ STA เอง',{txt:'รายการที่ระบุ STA เอง',in:'#drBody',own:1}],['⚠ ตรวจท่อซ้อนทับ',{id:'drOv'}],['สรุปงานระบายน้ำ',{txt:'สรุปงานระบายน้ำตาม STA'}]],
+ t6:[['ดาวน์โหลด / PDF',{kid:0}],['รายงานรูปถ่าย',{id:'photoRep'}]],
+ t2:[['ตารางสรุป BOQ',{id:'sumT'}]],
+ t4:[['ปลายทางบันทึก',{txt:'ปลายทางการบันทึกไฟล์'}],['PDF A4',{txt:'ส่งออกเป็น PDF'}],['แฟ้มโครงการ',{txt:'แฟ้มโครงการ'}],['Excel',{txt:'ส่งออกเป็น Excel'}],['GIS / KML',{txt:'ข้อมูลแผนที่ (GIS)'}],['สำรองข้อมูล',{txt:'สำรองข้อมูล / ส่งต่อ'}]],
+ t7:[['ค้นหา / สรุปรายการ',{kid:0}],['ตารางรายการงาน',{kid:1}]],
+ t8:[['⑪ ภาพรวม',{kid:0}],['ใบต้นทุนรายการงาน',{id:'uc_jobs'}],['วัสดุ',{id:'uc_mat'}],['เครื่องจักร',{id:'uc_mch'}],['ขนส่ง',{id:'uc_trn'}]]
+};
+let SN={t:null,act:null,items:[],sig:''};
+function snFind(spec,sec){
+  if(spec.id)return document.getElementById(spec.id);
+  if(spec.sel)return sec.querySelector(spec.sel);
+  if(spec.kid!=null)return sec.children[spec.kid]||null;
+  if(spec.txt){const root=spec.in?sec.querySelector(spec.in):sec;if(!root)return null;
+    const h=[...root.querySelectorAll('h3,h2,b,summary')].find(e=>(e.textContent||'').includes(spec.txt))||[...root.querySelectorAll('.card')].find(e=>(e.textContent||'').trim().startsWith(spec.txt));if(!h)return null;
+    return spec.own?h.parentElement:(h.closest('.card,details')||h)}
+  return null}
+function snVis(e){return !!e&&e.offsetParent!==null&&(e.offsetHeight>0||e.tagName==='DETAILS')}
+function snItems(t){const sec=document.getElementById(t);if(!sec)return[];const out=[];
+  (SN_CFG[t]||[]).forEach(it=>{
+    if(it==='|'){out.push({sep:1});return}
+    if(it==='@jobs'){const r=document.getElementById('rows');if(r)[...r.children].forEach((c,i)=>{if(!c.offsetHeight)return;const code=(c.querySelector('input[list],input.code,select')||{}).value;out.push({label:'JOB '+(i+1)+(code?' · '+String(code).slice(0,14):''),el:c})});return}
+    const spec=it[1];
+    if(spec.step){const gs=document.querySelector('#geoCard [data-act=step][data-v="'+spec.step+'"]');if(!gs)return;out.push({label:it[0],step:spec.step});return}
+    const el=snFind(spec,sec);if(snVis(el))out.push({label:it[0],el})});
+  while(out.length&&out[out.length-1].sep)out.pop();return out}
+function snHeights(){const n=document.querySelector('nav'),b=$('subnav');const r=document.documentElement.style;if(n)r.setProperty('--navh',n.offsetHeight+'px');if(b)r.setProperty('--subh',(b.offsetHeight||0)+'px')}
+function snTabName(t){const b=document.querySelector('nav button[data-t='+t+']');return b?b.textContent.trim():''}
+function snCurStep(){try{return String(G().step||'1')}catch(e){return'1'}}
+function snBuild(force){
+  const t=(document.querySelector('nav button.on')||{}).dataset?.t;if(!t)return;
+  const items=snItems(t);const sig=t+'|'+items.map(i=>i.sep?'|':i.label).join(',');
+  if(!force&&sig===SN.sig){snMark();return}
+  const prevT=SN.t;SN={t,items,sig,act:prevT===t?SN.act:null};
+  const bar=$('subnav');if(!bar)return;
+  if(!items.length){bar.innerHTML='';snHeights();return}
+  bar.innerHTML=`<span class="snT">${esc(snTabName(t))}</span><span class="snS">›</span><span class="snC" id="snCur">—</span><span class="snB"></span>`+
+    items.map((it,i)=>it.sep?'<span class="snB"></span>':`<button data-sn="${i}">${esc(it.label)}</button>`).join('');
+  bar.querySelectorAll('button[data-sn]').forEach(b=>b.onclick=()=>snGo(+b.dataset.sn));
+  snHeights();snMark()}
+function snMark(){const bar=$('subnav');if(!bar||!SN.items.length)return;let cur=null;
+  const cs=snCurStep();
+  SN.items.forEach((it,i)=>{const b=bar.querySelector('button[data-sn="'+i+'"]');if(!b)return;let on=false;
+    if(it.step)on=SN.t==='t3'&&(SN.act==null||SN.act==='step')&&cs===it.step&&!SN.pin;else on=SN.act===i;
+    b.classList.toggle('on',on);if(on)cur=it});
+  if(!cur&&SN.t==='t3'){const it=SN.items.find(x=>x.step===cs);if(it){cur=it;const b=bar.querySelector('button[data-sn="'+SN.items.indexOf(it)+'"]');if(b)b.classList.add('on')}}
+  const c=$('snCur');if(c)c.textContent=cur?cur.label:(SN.items[0]?SN.items[0].label:'—')}
+function snGo(i){const it=SN.items[i];if(!it)return;
+  if(it.step){const b=document.querySelector('#geoCard [data-act=step][data-v="'+it.step+'"]');if(b)b.click();SN.act='step';SN.pin=false;
+    setTimeout(()=>{snBuild(true);const g=$('geoCard');if(g)snScroll(g.closest('.wzL')||g)},60);return}
+  SN.act=i;SN.pin=true;SN.lock=Date.now()+1100;snMark();snScroll(it.el)}
+function snScroll(el){if(!el)return;let d=el;while((d=d.parentElement&&d.parentElement.closest('details')))d.open=true;if(el.tagName==='DETAILS')el.open=true;
+  snHeights();const inner=el.closest('.wzR');
+  if(inner){el.scrollIntoView({block:'start',behavior:'smooth'})}
+  else{const off=(document.querySelector('nav').offsetHeight||0)+($('subnav').offsetHeight||0)+8;window.scrollTo({top:Math.max(0,window.scrollY+el.getBoundingClientRect().top-off),behavior:'smooth'})}
+  el.classList.add('snFlash');setTimeout(()=>el.classList.remove('snFlash'),1400)}
+let _snRaf=0;
+function snSpy(){if(_snRaf||SN.act==='step'||Date.now()<(SN.lock||0))return;_snRaf=requestAnimationFrame(()=>{_snRaf=0;if(!SN.items.length)return;
+  const off=(document.querySelector('nav').offsetHeight||0)+($('subnav').offsetHeight||0)+30;let best=-1;
+  SN.items.forEach((it,i)=>{if(!it.el||it.el.closest('.wzR'))return;const r=it.el.getBoundingClientRect();if(r.top<=off&&r.bottom>off-10)best=i});
+  if(best<0){let mn=1e9;SN.items.forEach((it,i)=>{if(!it.el||it.el.closest('.wzR'))return;const r=it.el.getBoundingClientRect();if(r.top>0&&r.top<mn&&r.top<innerHeight*.5){mn=r.top;best=i}})}
+  if(best>=0&&(SN.act!==best)){if(SN.pin&&SN.act!=null){const a=SN.items[SN.act];if(a&&a.el){const r=a.el.getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0)return}}SN.act=best;SN.pin=false;snMark()}})}
+window.addEventListener('scroll',snSpy,{passive:true});window.addEventListener('resize',()=>{snHeights()});
+{let tm=0;const mo=new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(()=>{try{snBuild(false)}catch(e){}},350)});
+ document.addEventListener('DOMContentLoaded',()=>{});
+ const arm=()=>{document.querySelectorAll('main .tab').forEach(s=>mo.observe(s,{childList:true,subtree:true}))};arm()}
+loadLib();fillProj();renderRows();refresh();geoUI();renderPlan();showTab('t0');setTimeout(()=>snBuild(true),200);
 </script>
 <script type="text/plain" id="mhappsrc"><!DOCTYPE html>
 <html lang="th">
