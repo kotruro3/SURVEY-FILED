@@ -438,7 +438,7 @@ input.ovr{border-color:#e08a00!important;background:#fff6e0!important}.mjtop{mar
 <section class="tab" id="t10"><div class="card" id="mrBox"></div>
 <div class="card" id="mrMapCard" style="margin-top:12px"><h3 style="margin:0 0 6px">🗺 วางจุดบนแผนที่ → ได้ระยะทางและ STA</h3>
  <div class="mute">แตะบนแผนที่เพื่อวางจุดตามแนวถนน (จุดแรก = เริ่มต้น STA) · ลากหมุดเพื่อปรับตำแหน่ง · ตัวเลขระยะ (ม.) และ STA แสดงบนแผนที่ทันที (ต้องต่ออินเทอร์เน็ตเพื่อโหลดภาพแผนที่)</div>
- <div class="bar" style="flex-wrap:wrap"><button class="b amber sm" data-mr="mode" id="mrMode">✋ หยุดวางจุด (เลื่อนแผนที่)</button><button class="b ghost sm" data-mr="undo">↶ ลบจุดล่าสุด</button><button class="b ghost sm" data-mr="clear">🗑 ล้างจุดทั้งหมด</button><button class="b ghost sm" data-mr="gps">📍 ไปตำแหน่งปัจจุบัน</button><button class="b ghost sm" data-mr="gpsadd">＋ วางจุดที่ตำแหน่งปัจจุบัน</button><button class="b ghost sm" data-mr="fit">⤢ ดูทั้งแนว</button></div>
+ <div class="bar" style="flex-wrap:wrap"><button class="b amber sm" data-mr="mode" id="mrMode">✋ หยุดวางจุด (เลื่อนแผนที่)</button><button class="b ghost sm" data-mr="undo">↶ ลบจุดล่าสุด</button><button class="b ghost sm" data-mr="clear">🗑 ล้างจุดทั้งหมด</button><button class="b ghost sm" data-mr="gps">📍 ไปตำแหน่งปัจจุบัน</button><button class="b ghost sm" data-mr="gpsadd">＋ วางจุดที่ตำแหน่งปัจจุบัน</button><button class="b ghost sm" data-mr="fit">⤢ ดูทั้งแนว</button><button class="b ghost sm" data-mr="copyxl" title="คัดลอกตารางจุด (lat, lon, STA) ไปวางในชีต MAP ของ Excel ที่เซลล์ C8">📋 คัดลอกจุดไป Excel</button></div>
  <div class="bar" style="flex-wrap:wrap"><input id="mrGo" placeholder="วางพิกัดจาก Google Maps เช่น 13.7563, 100.5018" style="max-width:340px"><button class="b ghost sm" data-mr="go">ไปที่พิกัดนี้</button><span class="mute">รัศมีโค้งตั้งต้น (ม.)</span><input id="mrR" type="number" min="0" step="1" style="width:80px"></div>
  <div id="mrMap" style="height:62vh;min-height:340px;border-radius:8px;border:1px solid var(--line);margin-top:6px"></div>
  <div id="mrInfo" style="font-weight:700;margin-top:6px"></div><div id="mrAct" style="margin-top:6px"></div></div>
@@ -1614,6 +1614,7 @@ function renderSheets(){
   {const OM=ovModel(M);h+=`<div class="shw"><div class="mute" style="margin:6px 0 2px;font-weight:700;color:var(--brand)">🗺 แผ่นแรก: ผังบริเวณดำเนินการ (ภาพรวมทั้งโครงการ) · STA ${fmtSta(M.sta0)} – ${fmtSta(M.sta0+M.total)} · มาตราส่วน 1:${OM.N} </div>${sheetSvg(OM,0)}</div>`}
   M.chunks.forEach((c,i)=>{M.idx=i;h+=`<div class="shw"><div class="mute" style="margin:6px 0 2px">แผ่นที่ ${i+1} / ${M.chunks.length} · STA ${fmtSta(c[0]+M.sta0)} – ${fmtSta(c[1]+M.sta0)} · มาตราส่วน 1:${M.N} · รวม ${(g.pl||[]).filter(p=>!p.lead&&p._b>p._a&&p._a<M.sta0+c[1]-1e-6&&p._b>M.sta0+c[0]+1e-6).length} ช่วงทางในแผ่นนี้ (จัดรวมอัตโนมัติตามมาตราส่วน)</div>${sheetSvg(M,i)}</div>`});
   {const ss=secSheets(M);if(ss.length){h+=`<div id="secSheets" class="mute" style="margin:14px 0 2px;font-weight:700;color:var(--brand)">▼ แผ่นรูปตัด SECTION (ต่อท้ายแผ่น PLAN / PROFILE) · ${ss.length} แผ่น</div>`+ss.map((x,i)=>`<div class="shw"><div class="mute" style="margin:6px 0 2px">แผ่นรูปตัดที่ ${i+1} / ${ss.length}</div>${x}</div>`).join('')}}
+  {const dp=drStaSheets();if(dp.length)h+=`<div id="drStaSheets" class="mute" style="margin:14px 0 2px;font-weight:700;color:var(--brand)">▼ ผัง STA เฉพาะงานระบายน้ำ · ${dp.length} แผ่น</div>`+dp.map((x,i)=>`<div class="shw"><div class="mute" style="margin:6px 0 2px">ผัง STA งานระบายน้ำ แผ่นที่ ${i+1} / ${dp.length}</div>${x}</div>`).join('')}
   {const ds=drProfSheets();if(ds.length)h+=`<div id="drSheets" class="mute" style="margin:14px 0 2px;font-weight:700;color:var(--brand)">▼ แผ่น PROFILE ระบบระบายน้ำ · ${ds.length} แผ่น</div>`+ds.map((x,i)=>`<div class="shw"><div class="mute" style="margin:6px 0 2px">PROFILE ระบบระบายน้ำ แผ่นที่ ${i+1} / ${ds.length}</div>${x}</div>`).join('')}
   box.innerHTML=h;[['showPC','hidePC'],['showPT','hidePT'],['showDR','hideDR']].forEach(([i,k])=>{const c=$(i);if(c){c.checked=!G()[k];c.onchange=()=>{G()[k]=!c.checked;save(true);renderPlan()}}});{const ce=$('ovEnvT');if(ce){ce.checked=!!G().ovEnv;ce.onchange=()=>{G().ovEnv=ce.checked;save(true);renderPlan()}}}
   $('legend').innerHTML=M.un?`<span class="warn">ไม่แสดงใน PLAN ${M.un} รายการ (ยังไม่ระบุ STA หรือ L/C/R)</span>`:'';
@@ -3666,6 +3667,9 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   else if(a==='mode'){MR.add=!MR.add;b.textContent=MR.add?'✋ หยุดวางจุด (เลื่อนแผนที่)':'📍 กลับไปวางจุด';b.classList.toggle('amber',MR.add);b.classList.toggle('ghost',!MR.add);if(MR.map)MR.map.getContainer().style.cursor=MR.add?'crosshair':''}
   else if(a==='undo'){if(MR.cur){const bb=d.br.find(x=>x.id===MR.cur);if(bb)bb.pts.pop()}else{const q=d.pts[d.pts.length-1];if(q&&d.br.some(x=>x.ref===q.id)){if(!confirm('จุดนี้มีแขนง จะลบแขนงที่ต่อจากจุดนี้ด้วย?'))return;d.br=d.br.filter(x=>x.ref!==q.id)}d.pts.pop()}save(true);mrDraw();mrTable();mrAct()}
   else if(a==='sel'){const q=d.pts[i];if(q){MR.sel=q.id;MR.cur=null;mrDraw();mrAct();if(MR.map)MR.map.setView([q.lat,q.lon],Math.max(MR.map.getZoom?MR.map.getZoom():18,17));window.scrollTo({top:$('mrMap').getBoundingClientRect().top+scrollY-80,behavior:'smooth'})}}
+  else if(a==='copyxl'){const rows=mrCalc();if(!rows.length){toast('ยังไม่มีจุดบนแผนที่',true);return}
+    const t=rows.map(r=>[r.q.lat.toFixed(7),r.q.lon.toFixed(7),fmtSta(r.sta)].join('\t')).join('\n');
+    (async()=>{try{await navigator.clipboard.writeText(t);toast('✔ คัดลอก '+rows.length+' จุดแล้ว — ใน Excel ชีต MAP คลิกเซลล์ C8 แล้ววาง (Ctrl+V)')}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(x){}ta.remove();if(ok)toast('✔ คัดลอก '+rows.length+' จุดแล้ว — วางที่ชีต MAP เซลล์ C8');else{const bl=new Blob(['\uFEFF'+t],{type:'text/plain;charset=utf-8'}),a2=document.createElement('a');a2.href=URL.createObjectURL(bl);a2.download='route_points.txt';a2.click();toast('คัดลอกอัตโนมัติไม่ได้ — ดาวน์โหลดเป็น route_points.txt แทน (เปิดแล้ว copy ไปวาง)',true)}}})()}
   else if(a==='unsel'){MR.sel=null;mrDraw();mrAct()}
   else if(a==='mkbr'){const q=d.pts.find(x=>x.id===MR.sel);if(!q)return;const n=d.br.length,b={id:uid(),ref:q.id,name:'แขนง '+mrLet(n),mode:'sep',pts:[]};d.br.push(b);MR.cur=b.id;MR.sel=null;save(true);mrDraw();mrTable();mrAct();toast('แตะแผนที่เพื่อวางจุดของ '+b.name)}
   else if(a==='bdone'){MR.cur=null;save(true);mrDraw();mrTable();mrAct()}
@@ -4413,6 +4417,69 @@ function drProfSheets(){
       o.push('</svg>');out.push(o.join(''))}});
   return out}
 
+
+// ---------- v133: ผัง STA เฉพาะงานระบายน้ำ (แผ่นแยก · มุมมองด้านบน · ใช้ได้กับรายการที่ระบุ STA เอง) ----------
+function drStaSheets(){
+  const out=[],W=1485,H=1050,P0=S.proj||{};let no=0;const runs=drExpand(true);
+  const tot=runs.reduce((n,x)=>n+Math.max(1,Math.ceil(x.Lm/drPlen(x.Lm).len-1e-9)),0);
+  runs.forEach(({r,Lm,side:sdk,a0,off:offm})=>{
+    const pl=drPlen(Lm),Nh=pl.N,k=5000/Nh,nPart=Math.max(1,Math.ceil(Lm/pl.len-1e-9));
+    const sg=sdk==='L'?1:sdk==='R'?-1:0,off=sg*offm,Q=drQty(r,Lm,sdk),dia=Math.max(.05,drN(r.dia,.6)),tw=drN(r.tw,1.5),bw=drN(r.bw,1.1),bl=drN(r.bl,1.1),tl=drN(r.tl,1.5),wl=drN(r.wall,.15),rw=drN(r.rw,0),bdia=Math.max(.05,drN(r.bdia,dia)),bln=Math.max(0,drN(r.bln,3));
+    const f2=v=>(Math.round(v*100)/100).toFixed(2);
+    for(let pi=0;pi<nPart;pi++){
+      const ps=pi*pl.len,pe=Math.min(Lm,ps+pl.len);no++;
+      const X0=90,Yc=520,X=u=>X0+(u-ps)*k,Y=o=>Yc-o*k,id='ds'+no;const o=[],T=(x,y,t,sz,ex)=>o.push(`<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" font-size="${sz}" ${ex||''}>${esc(t)}</text>`);
+      const xa=X(ps),xb=X(pe);
+      o.push(`<svg class="sheet secsheet drsheet drplan" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="Sarabun,Tahoma,sans-serif"><rect width="${W}" height="${H}" fill="#fff"/><defs><pattern id="h${id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#f8e9d8"/><line x1="0" y1="0" x2="0" y2="6" stroke="#c0773a" stroke-width="1.2"/></pattern><clipPath id="k${id}"><rect x="${(xa-40).toFixed(1)}" y="110" width="${(xb-xa+40).toFixed(1)}" height="840"/></clipPath></defs>
+<rect x="10" y="10" width="${W-20}" height="${H-20}" fill="none" stroke="#111" stroke-width="3"/><rect x="20" y="20" width="${W-40}" height="${H-40}" fill="none" stroke="#111"/>`);
+      T(32,52,'ผัง STA ระบบระบายน้ำ (DRAINAGE STA PLAN)',24,'font-weight="700" fill="#1f3a5f"');
+      T(W-36,52,`แผ่นที่ ${no} / ${tot}`,16,'text-anchor="end"');
+      T(32,80,`${r.name||'ท่อระบายน้ำ'} · ${DR_SIDE[sdk]||''}${sg?' · ห่างแนวศูนย์กลางทาง '+f2(offm)+' ม.':''} · STA ${fmtSta(a0+ps)} – ${fmtSta(a0+pe)} (ความยาวแนวท่อรวม ${f2(Lm)} ม. · เริ่มที่ STA ${fmtSta(a0)}) · ท่อ Ø${f2(dia)} ม. · บ่อพัก ${Q.mhs} แห่ง · มาตราส่วน 1:${Nh}`,15,'fill="#333"');
+      T(32,100,`${P0.name||''}${P0.route?' · '+P0.route:''}`,13,'fill="#666"');
+      o.push(`<g clip-path="url(#k${id})">`);
+      // ผิวทาง/พื้นที่: เส้นศูนย์กลางทาง
+      o.push(`<line x1="${xa}" y1="${Yc}" x2="${xb}" y2="${Yc}" stroke="#c0392b" stroke-width="1.6" stroke-dasharray="14 4 2 4"/>`);
+      T(xa+6,Yc-6,'CL แนวศูนย์กลางทาง',12,'fill="#c0392b" font-weight="700"');
+      if(sg)T(xa+6,Y(sg>0?9:-9),sg>0?'ด้านซ้าย':'ด้านขวา',11,'fill="#999"');
+      // แนวคืนผิว
+      const ov=Math.max(0,(tl-bl)/2),zones=(r.rz||[]).map(z=>({a:drN(z.a,NaN),b:drN(z.b,NaN),w:drN(z.w,0)})).filter(z=>isFinite(z.a)&&isFinite(z.b)&&z.b>z.a&&z.w>0);
+      const R=(u1,u2,o1,o2)=>`${X(u1).toFixed(1)},${Y(o1).toFixed(1)} ${X(u2).toFixed(1)},${Y(o1).toFixed(1)} ${X(u2).toFixed(1)},${Y(o2).toFixed(1)} ${X(u1).toFixed(1)},${Y(o2).toFixed(1)}`;
+      Q.el.forEach(e=>{if(e.t!=='P'||e.b<ps||e.a>pe)return;const sa=e.a+(e.mL?ov:0),sb=e.b-(e.mR?ov:0);if(sb<=sa)return;
+        const cuts=[sa,sb];zones.forEach(z=>{[z.a,z.b].forEach(v=>{if(v>sa&&v<sb)cuts.push(v)})});cuts.sort((p,q)=>p-q);
+        for(let i=0;i<cuts.length-1;i++){const m=(cuts[i]+cuts[i+1])/2;let w=rw;zones.forEach(z=>{if(m>=z.a&&m<z.b)w=z.w});if(!(w>0))continue;
+          o.push(`<polygon points="${R(cuts[i],cuts[i+1],off+w/2,off-w/2)}" fill="url(#h${id})" stroke="#b4601d" stroke-width=".8"><title>คืนผิว กว้าง ${f2(w)} ม.</title></polygon>`)}});
+      Q.el.forEach(e=>{if(e.t!=='P'||e.b<ps||e.a>pe)return;
+        o.push(`<polygon points="${R(e.a,e.b,off+dia/2,off-dia/2)}" fill="#d6e9f8" stroke="#1565c0" stroke-width="1.4"><title>${esc(r.name)} Ø${f2(dia)} ม. L=${f2(e.b-e.a)} ม. · STA ${fmtSta(a0+e.a)} – ${fmtSta(a0+e.b)}</title></polygon>`)});
+      // บ่อพัก
+      const mhs=Q.el.filter(x=>x.t==='MH'),mhLast=mhs.length?mhs[mhs.length-1].i:-1;let gap=1e9;for(let q=1;q<mhs.length;q++)gap=Math.min(gap,(mhs[q].a+mhs[q].b)/2-(mhs[q-1].a+mhs[q-1].b)/2);
+      const step=gap<1e9&&gap*k<92?Math.ceil(92/(gap*k)):1;let lab=0;
+      mhs.forEach(e=>{const cm=(e.a+e.b)/2;if(cm+tl/2<ps||cm-tl/2>pe)return;const cn=drConn(r,e.i,sdk);
+        [['L',1],['R',-1]].forEach(([dk,ds])=>{if(!(cn==='4'||cn==='3'+dk)||!(bln>0))return;o.push(`<polygon points="${R(cm-bdia/2,cm+bdia/2,off+ds*bw/2,off+ds*(bw/2+bln))}" fill="#d6e9f8" stroke="#1565c0" stroke-width="1.2"><title>ท่อสาขา Ø${f2(bdia)} ม. L=${f2(bln)} ม.</title></polygon>`)});
+        o.push(`<polygon points="${R(e.a,e.b,off+bw/2,off-bw/2)}" fill="#eef5fb" stroke="#0d47a1" stroke-width="1" stroke-dasharray="5 3"/>`);
+        o.push(`<polygon points="${R(cm-tl/2,cm+tl/2,off+tw/2,off-tw/2)}" fill="none" stroke="#0d47a1" stroke-width="2"><title>บ่อพัก MH-${e.i+1} · STA ${fmtSta(a0+cm)}</title></polygon>`);
+        o.push(`<polygon points="${R(cm-bl/2+wl,cm+bl/2-wl,off+bw/2-wl,off-bw/2+wl)}" fill="#fff" stroke="#0d47a1" stroke-width=".7"/>`);
+        o.push(`<line x1="${X(cm)}" y1="${Y(off+tw/2+.05)}" x2="${X(cm)}" y2="${Y(off+tw/2+.7)}" stroke="#0d47a1" stroke-width=".8"/>`);
+        if(cm>=ps&&cm<=pe&&(step<=1||e.i%step===0||e.i===mhLast)){const up=(lab++%2===0);
+          const yy=up?Y(off+tw/2+.7)-(step>1?0:0):Y(off+tw/2+.7);
+          T(X(cm),yy-18,'MH-'+(e.i+1),13,'text-anchor="middle" font-weight="700" fill="#0d47a1" paint-order="stroke" stroke="#fff" stroke-width="3"');
+          T(X(cm),yy-4,fmtSta(a0+cm),10.5,'text-anchor="middle" fill="#333" paint-order="stroke" stroke="#fff" stroke-width="3"')}});
+      // ป้ายท่อ
+      Q.el.forEach(e=>{if(e.t!=='P'||e.b<ps||e.a>pe)return;const m=(Math.max(e.a,ps)+Math.min(e.b,pe))/2,pw=(Math.min(e.b,pe)-Math.max(e.a,ps))*k;
+        if(pw>=170)T(X(m),Y(off-Math.max(dia,rw,tw)/2)+30,'ท่อ Ø'+f2(dia)+' ม. L='+f2(e.b-e.a)+' ม.',12,'text-anchor="middle" fill="#1565c0" font-weight="600" paint-order="stroke" stroke="#fff" stroke-width="3"');
+        else if(pw>=70)T(X(m),Y(off-Math.max(dia,rw,tw)/2)+30,'L='+f2(e.b-e.a),11,'text-anchor="middle" fill="#1565c0" paint-order="stroke" stroke="#fff" stroke-width="3"')});
+      // ขนาดระยะห่างจาก CL
+      if(sg&&offm*k>30){const x=xb-30;o.push(`<line x1="${x}" y1="${Y(0)}" x2="${x}" y2="${Y(off)}" stroke="#555" stroke-width="1"/><line x1="${x-5}" y1="${Y(0)}" x2="${x+5}" y2="${Y(0)}" stroke="#555"/><line x1="${x-5}" y1="${Y(off)}" x2="${x+5}" y2="${Y(off)}" stroke="#555"/>`);T(x-6,Y(off)+(Y(0)-Y(off))*.8,f2(offm)+' ม.',12,'text-anchor="end" fill="#333" paint-order="stroke" stroke="#fff" stroke-width="3"')}
+      // แกน STA ด้านล่าง
+      const yA=860;o.push(`<line x1="${xa}" y1="${yA}" x2="${xb}" y2="${yA}" stroke="#222" stroke-width="1.4"/>`);
+      const stp=Nh<=100?5:Nh<=200?10:20,big=stp*(Nh<=100?4:5);
+      for(let u=Math.ceil(ps/stp-1e-9)*stp;u<=pe+1e-6;u+=stp){const x=X(u),isB=Math.abs(u/big-Math.round(u/big))<1e-6;
+        o.push(`<line x1="${x.toFixed(1)}" y1="${yA}" x2="${x.toFixed(1)}" y2="${yA+(isB?16:8)}" stroke="#c0392b" stroke-width="${isB?2:1.2}"/>`);
+        if(isB||stp>=10||Nh<=100)T(x,yA+(isB?32:24),fmtSta(a0+u),isB?12:10,'text-anchor="middle" fill="#222"'+(isB?' font-weight="700"':''))}
+      o.push('</g>');
+      T(X0,yA+64,'STA',12,'font-weight="700"');
+      T(xa,yA+84,'หมายเหตุ: ผังนี้แสดงเฉพาะงานระบายน้ำ วาดเป็นแนวตรงตามระยะตามแนวท่อ (ไม่ตามความโค้งของทาง) · STA = STA เริ่มต้นที่ระบุ + ระยะตามแนวท่อ · ระยะห่างจากแนวศูนย์กลางทางตามที่ระบุ · แขนงแยก (ถ้ามี) ไม่แสดงในผังนี้',11,'fill="#555"');
+      o.push('</svg>');out.push(o.join(''))}});
+  return out}
 // ---------- หน้าจอ v96: ผู้ใช้ระบุความยาวเอง (ตาราง STA เป็นแนวทางอ้างอิง) ----------
 const f2d=v=>(Math.round(v*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const DR_CN={'2':'2 ทาง (ตรง)','3L':'3 ทาง (แยกซ้าย)','3R':'3 ทาง (แยกขวา)','4':'4 ทาง (แยกซ้าย+ขวา)'};
@@ -4607,13 +4674,13 @@ const ihPut=(code,name,html)=>ihTx('readwrite',s=>s.put({code,name,html,t:Date.n
 const ihGet=code=>ihTx('readonly',s=>s.get(code));
 const ihDelDb=code=>ihTx('readwrite',s=>s.delete(code));
 (function(){ihTx('readonly',s=>s.getAllKeys()).then(k=>{IH_SET=new Set(k||[])}).catch(()=>{})})();
-const IH_INJ='<script>(function(){function snap(){try{var P=(typeof params!=="undefined")?params:null,B=(typeof boqItems!=="undefined")?boqItems:null;if(!P||!B)return null;var L=[P.length,P.areaSqm,P.area,P.qty,P.quantity,P.qtyEach].map(Number).filter(function(x){return isFinite(x)&&x>0})[0];if(!L){for(var k in P){if(/^(qty|area|len)/i.test(k)&&isFinite(+P[k])&&+P[k]>0){L=+P[k];break}}}if(!L)return null;return{params:{length:L,factorF:+P.factorF||1,waste:+P.waste||0},items:B.map(function(i){var m=i.matPrice,l=i.labPrice,u=i.unitPrice;if(m==null&&l==null){m=(u!=null)?+u:((+i.qty>0&&i.rowTotal!=null)?i.rowTotal/i.qty:0);l=0}return{name:String(i.name),unit:String(i.unit||""),qty:+i.qty||0,mat:+m||0,lab:+l||0}})}}catch(e){return null}}window.addEventListener("message",function(e){var d=e.data;if(!d)return;if(d.sf==="snap")parent.postMessage({sf:"snap",id:d.id,data:snap()},"*");else if(d.sf==="cmd"){try{if(d.fn==="setCameraView")setCameraView(d.arg,null);else if(d.fn==="toggleSectionCut")toggleSectionCut();else if(d.fn==="toggleRebarView")toggleRebarView();else if(d.fn==="toggleLabels")toggleLabels()}catch(x){}}else if(d.sf==="shot"){var u=null;try{controls.update();renderer.render(scene,camera);u=renderer.domElement.toDataURL("image/png")}catch(x){}parent.postMessage({sf:"shot",id:d.id,data:u},"*")}});window.addEventListener("load",function(){setTimeout(function(){parent.postMessage({sf:"ready",data:snap()},"*")},500)})})();<\/script>';
+const IH_INJ='<script>(function(){function snap(){try{var P=(typeof params!=="undefined")?params:null,B=(typeof boqItems!=="undefined")?boqItems:null;if(!P||!B)return null;var L=[P.length,P.areaSqm,P.area,P.qty,P.quantity,P.qtyEach,P.numUnits].map(Number).filter(function(x){return isFinite(x)&&x>0})[0];if(!L){for(var k in P){if(/^(qty|area|len)/i.test(k)&&isFinite(+P[k])&&+P[k]>0){L=+P[k];break}}}if(!L)return null;return{params:{length:L,factorF:+P.factorF||1,waste:+P.waste||0},items:B.map(function(i){var m=i.matPrice,l=i.labPrice,u=i.unitPrice;if(m==null&&l==null){m=(u!=null)?+u:((+i.qty>0&&i.rowTotal!=null)?i.rowTotal/i.qty:0);l=0}return{name:String(i.name),unit:String(i.unit||""),qty:+i.qty||0,mat:+m||0,lab:+l||0,inst:!!i.isInstall}})}}catch(e){return null}}window.addEventListener("message",function(e){var d=e.data;if(!d)return;if(d.sf==="snap")parent.postMessage({sf:"snap",id:d.id,data:snap()},"*");else if(d.sf==="cmd"){try{if(d.fn==="setCameraView")setCameraView(d.arg,null);else if(d.fn==="toggleSectionCut")toggleSectionCut();else if(d.fn==="toggleRebarView")toggleRebarView();else if(d.fn==="toggleLabels")toggleLabels()}catch(x){}}else if(d.sf==="shot"){var u=null;try{controls.update();renderer.render(scene,camera);u=renderer.domElement.toDataURL("image/png")}catch(x){}parent.postMessage({sf:"shot",id:d.id,data:u},"*")}});window.addEventListener("load",function(){setTimeout(function(){parent.postMessage({sf:"ready",data:snap()},"*")},500)})})();<\/script>';
 function ihPrep(html){const i=html.lastIndexOf('</body>');return i>=0?html.slice(0,i)+IH_INJ+html.slice(i):html+IH_INJ}
 function ihRows(S,it){const P=S.params,L=Math.max(1e-4,+P.length||1),rows=[],g=x=>String(+Number(x).toPrecision(10));
-  S.items.forEach(i=>{const q=(+i.qty||0)/L,m=+i.mat||0,l=+i.lab||0;let f;if(!(m||l)||!q)f='0';else{f='=ROUND('+g(q)+'*'+((m&&l)?'('+g(m)+'+'+g(l)+')':g(m+l))+',2)';
+  const hasI=S.items.some(x=>x.inst);S.items.forEach(i=>{const q=(+i.qty||0)/L,m=+i.mat||0,l=+i.lab||0;let f;if(!(m||l)||!q)f='0';else{f='=ROUND('+g(q)+'*'+((m&&l)?'('+g(m)+'+'+g(l)+')':g(m+l))+',2)';
     const mm=/\(\s*([0-9]+(?:\.[0-9]+)?)\s*(?:ลบ\.?ม\.?|ตร\.?ม\.?|ม\.?|กก\.?|ตัน)\s*\/\s*(?:ม\.?|ตร\.?ม\.?|ลบ\.?ม\.?)[^@)]*@\s*([0-9][0-9,]*(?:\.[0-9]+)?)/.exec(String(i.name));
-    if(mm){const qq=+mm[1],pp=+mm[2].replace(/,/g,'');if(qq>0&&pp>0&&Math.abs(qq*pp-q*(m+l))<=0.02+0.001*q*(m+l))f='=ROUND('+g(qq)+'*'+g(pp)+',2)'}}rows.push({label:String(i.name).replace(/\s+/g,' ').trim(),f,unit:'บาท'})});
-  const n=rows.length;rows.push({label:'รวมค่างานต้นทุน (Direct Cost)',f:'=SUM(r1:r'+n+')',unit:'บาท',nm:'dc'});
+    if(mm){const qq=+mm[1],pp=+mm[2].replace(/,/g,'');if(qq>0&&pp>0&&Math.abs(qq*pp-q*(m+l))<=0.02+0.001*q*(m+l))f='=ROUND('+g(qq)+'*'+g(pp)+',2)'}}rows.push({label:String(i.name).replace(/\s+/g,' ').trim()+(hasI&&!i.inst?' (อ้างอิง — ไม่รวมในยอดสรุปตามไฟล์)':''),f,unit:'บาท'})});
+  const n=rows.length,ix=[];S.items.forEach((x,k)=>{if(x.inst)ix.push('r'+(k+1))});rows.push({label:'รวมค่างานต้นทุน (Direct Cost)'+(hasI?' — ตามยอดสรุปในไฟล์':''),f:hasI?'='+ix.join('+'):'=SUM(r1:r'+n+')',unit:'บาท',nm:'dc'});
   const F=+P.factorF||1;rows.push({label:F===1?'ค่างานต้นทุน':'ค่างานต้นทุน × Factor F '+g(F),f:F===1?'=dc':'=ROUND(dc*'+g(F)+',2)',unit:'บาท/'+(it?it.unit:'หน่วย'),fin:1});return rows}
 // อ่านค่าจากไฟล์ผ่าน iframe ที่ซ่อนไว้ (sandbox — ไม่เข้าถึงข้อมูลของแอปนี้)
 function ihSnapshot(html,ms){return new Promise(res=>{const fr=document.createElement('iframe');fr.style.cssText='position:fixed;left:-9999px;width:900px;height:600px;border:0';fr.setAttribute('sandbox','allow-scripts');let done=false;
@@ -4872,7 +4939,7 @@ function xsInfo(){const s=xsSize(),n=xsSheets().length;$('xsInfo').textContent='
 function xsSheets(w){const want=w||{plan:$('xsPlan').checked,prof:$('xsProf').checked,sec:$('xsSec').checked},out=[];let sv=[];try{renderPlan();sv=planSvgs()}catch(e){}
   if(want.plan){let pn=0;sv.filter(s=>!s.classList.contains('secsheet')).forEach(s=>out.push({n:s.dataset.ov?'PLAN_OVERVIEW':'PLAN_'+(++pn),svg:s}))};
   if(want.prof){try{profSvgs(G()).forEach((x,i)=>out.push({n:'PROFILE_'+(i+1),svg:new DOMParser().parseFromString(x,'image/svg+xml').documentElement}))}catch(e){}}
-  if(want.sec){sv.filter(s=>s.classList.contains('secsheet')&&!s.classList.contains('drsheet')).forEach((s,i)=>out.push({n:'SECTION_'+(i+1),svg:s}));sv.filter(s=>s.classList.contains('drsheet')).forEach((s,i)=>out.push({n:'DRAIN_PROFILE_'+(i+1),svg:s}))}return out}
+  if(want.sec){sv.filter(s=>s.classList.contains('secsheet')&&!s.classList.contains('drsheet')).forEach((s,i)=>out.push({n:'SECTION_'+(i+1),svg:s}));sv.filter(s=>s.classList.contains('drsheet')&&!s.classList.contains('drplan')).forEach((s,i)=>out.push({n:'DRAIN_PROFILE_'+(i+1),svg:s}));sv.filter(s=>s.classList.contains('drplan')).forEach((s,i)=>out.push({n:'DRAIN_STA_PLAN_'+(i+1),svg:s}))}return out}
 async function xsRaster(svg,z,type){const c=svg.cloneNode(true),vb=c.viewBox.baseVal,k=Math.min(z.w/vb.width,z.h/vb.height),dw=Math.round(vb.width*k),dh=Math.round(vb.height*k);c.setAttribute('width',dw);c.setAttribute('height',dh);c.removeAttribute('style');c.setAttribute('xmlns','http://www.w3.org/2000/svg');
   const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(c)],{type:'image/svg+xml;charset=utf-8'}));
   try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('วาดรูปไม่สำเร็จ'));i.src=url});
