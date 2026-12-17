@@ -885,7 +885,7 @@ function initMap(){
   MAP=L.map('map',{zoomControl:true}).setView([13.75,100.5],6);
   const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'});
   const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri World Imagery'});
-  osm.addTo(MAP);L.control.layers({'แผนที่ถนน':osm,'ภาพถ่ายดาวเทียม':sat,'Esri World Topo':mmLf('esritopo'),'Esri Street':mmLf('esristreet'),'OpenTopoMap':mmLf('otm')}).addTo(MAP);
+  osm.addTo(MAP);L.control.layers(mmBases(osm,sat)).addTo(MAP);
   MLAYER=L.layerGroup().addTo(MAP);
 }
 async function renderMap(fit){
@@ -1086,7 +1086,7 @@ function openPicker({title,init,onConfirm}){
   pkCb=onConfirm;$('pkTitle').textContent=title;$('pk').classList.add('on');
   if(!pkMap){pkMap=L.map('pkMap');
     const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}),sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri World Imagery'});
-    osm.addTo(pkMap);L.control.layers({'แผนที่ถนน':osm,'ภาพถ่ายดาวเทียม':sat,'Esri World Topo':mmLf('esritopo'),'Esri Street':mmLf('esristreet'),'OpenTopoMap':mmLf('otm')}).addTo(pkMap);pkLay=L.layerGroup().addTo(pkMap);
+    osm.addTo(pkMap);L.control.layers(mmBases(osm,sat)).addTo(pkMap);pkLay=L.layerGroup().addTo(pkMap);
     pkMap.on('click',e=>pkSelect({lat:e.latlng.lat,lon:e.latlng.lng},false))}
   setTimeout(()=>pkMap.invalidateSize(),60);
   pkLay.clearLayers();if(pkMarker){pkMap.removeLayer(pkMarker);pkMarker=null}pkMe=null;pkSel=null;pkGpsPos=null;
@@ -2496,7 +2496,7 @@ let mmMap=null,mmLay=null,mmMk=null,mmCir=null,mmCur=null,mmRad=400,mmSites=[],m
   if(!window.L){$('mmMapEl').style.display='none';$('mmNoMap').style.display='';draw();return}
   $('mmNoMap').style.display='none';$('mmMapEl').style.display='';
   if(!mmMap){mmMap=L.map('mmMapEl');const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}),sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Esri'});
-   osm.addTo(mmMap);L.control.layers({'แผนที่ถนน':osm,'ภาพถ่ายดาวเทียม':sat,'Esri World Topo':mmLf('esritopo'),'Esri Street':mmLf('esristreet'),'OpenTopoMap':mmLf('otm')}).addTo(mmMap);mmMap.on('click',e=>place(e.latlng.lat,e.latlng.lng))}
+   osm.addTo(mmMap);L.control.layers(mmBases(osm,sat)).addTo(mmMap);mmMap.on('click',e=>place(e.latlng.lat,e.latlng.lng))}
   setTimeout(()=>{mmMap.invalidateSize();if(mmCur){mmMap.setView([mmCur.lat,mmCur.lon],16);draw(true)}else{mmMap.setView([13.75,100.5],6);draw();getPos().then(p=>{if(!mmCur)mmMap.setView([p.coords.latitude,p.coords.longitude],16)}).catch(()=>{})}},80)};
  $('mmMode').onchange=e=>{mmMode=e.target.value};
  $('mmGps').onclick=()=>getPos().then(p=>place(p.coords.latitude,p.coords.longitude,true)).catch(e=>problem('GPS_FAIL',e.message));
@@ -2578,7 +2578,16 @@ const MM_SRC={
  esrigray:{n:'Esri เทาอ่อน (พื้นหลังเรียบ)',u:'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',z:16,a:'Tiles © Esri — Light Gray Canvas'},
  otm:{n:'OpenTopoMap (เส้นชั้นความสูง)',u:'https://tile.opentopomap.org/{z}/{x}/{y}.png',z:17,a:'© OpenTopoMap (CC-BY-SA), © OpenStreetMap contributors'},
  carto:{n:'CARTO Voyager (ถนนสะอาด)',u:'https://a.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',z:19,a:'© CARTO, © OpenStreetMap contributors'},
+ osmhot:{n:'OpenStreetMap HOT (เน้นอาคารและทางเท้า)',u:'https://a.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png',z:19,a:'© OpenStreetMap contributors, Humanitarian OSM Team'},
+ cyclosm:{n:'CyclOSM (ทางสัญจร/ชุมชน/ภูมิประเทศ)',u:'https://a.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png',z:19,a:'© OpenStreetMap contributors | CyclOSM'},
+ cartodk:{n:'CARTO Dark Matter (พื้นหลังโทนเข้ม)',u:'https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',z:19,a:'© CARTO, © OpenStreetMap contributors'},
+ s2:{n:'Sentinel-2 Cloudless EOX (ดาวเทียมไร้เมฆ)',u:'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/{z}/{y}/{x}.jpg',z:14,a:'Sentinel-2 cloudless by EOX (CC BY 4.0)'},
+ ggh:{n:'Google Satellite Hybrid (ดาวเทียม+ชื่อถนน)',u:'https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}',z:20,a:'Map data © Google'},
+ ggs:{n:'Google Satellite (ดาวเทียมอย่างเดียว)',u:'https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}',z:20,a:'Map data © Google'},
+ ggr:{n:'Google Roadmap (ถนนภาษาไทย)',u:'https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',z:20,a:'Map data © Google'},
+ ggt:{n:'Google Terrain (ภูมิประเทศ)',u:'https://mt1.google.com/vt/lyrs=p&x={x}&y={y}&z={z}',z:18,a:'Map data © Google'},
  cartolt:{n:'CARTO Positron (ขาว-เทาอ่อน)',u:'https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',z:19,a:'© CARTO, © OpenStreetMap contributors'}};
+const mmBases=(osm,sat)=>{const b={'แผนที่ถนน':osm,'ภาพถ่ายดาวเทียม':sat};Object.keys(MM_SRC).forEach(k=>{if(k!=='osm')b[MM_SRC[k].n]=mmLf(k)});return b};
 const mmLf=k=>L.tileLayer(MM_SRC[k].u,{maxZoom:MM_SRC[k].z,attribution:MM_SRC[k].a});
 let MMT={key:'',tiles:null};
 async function mmTiles(V,k){const S0=MM_SRC[k];if(!S0)return null;
@@ -3031,6 +3040,7 @@ $('mmFetch').onclick=async()=>{const ma=maGet();if(!ma){toast('กำหนด�
     toast(`✔ ได้ข้อมูล: สถานที่ ${d.pois.length} · ถนน/คลอง ${d.lines.length} · พื้นที่ ${d.polys.length}`+(d.big?' (พื้นที่กว้าง ข้ามอาคาร/ต้นไม้)':''));
     MMB=null;await renderMapSheet()}catch(e){problem('OSM_FAIL',e&&e.message)}
   bt.disabled=false;bt.textContent=old};
+(()=>{const e=$('mmBg');e.innerHTML='<option value="">ไม่ใช้ (ใช้พื้นสีสังเขป)</option>'+Object.keys(MM_SRC).map(k=>`<option value="${k}">${esc(MM_SRC[k].n)}</option>`).join('')})();
 $('mmBg').onchange=e=>{G().mpBg=e.target.value;save(true);MMB=null;renderMapSheet()};$('mmBgO').oninput=e=>{G().mpBgO=parseFloat(e.target.value);$('mmBgOv').textContent=Math.round(e.target.value*100)+'%';clearTimeout(window._mmO);window._mmO=setTimeout(()=>{save(true);MMB=null;renderMapSheet()},120)};$('mmIll').onchange=e=>{G().mpIll=e.target.checked;save(true);MMB=null;renderMapSheet()};
 $('mmScale').onchange=e=>{G().mpScale=e.target.value;save(true);renderMapSheet()};
 $('mmLayers').onchange=e=>{const k=e.target.dataset.ml;if(!k)return;const g=G();g.mpL=g.mpL||{};g.mpL[k]=e.target.checked;save(true);renderMapSheet()};
