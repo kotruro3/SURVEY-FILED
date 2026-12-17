@@ -38,6 +38,31 @@ main{max-width:1100px;margin:0 auto;padding:12px 14px 80px}
 .snFlash{outline:3px solid #f5a623!important;outline-offset:2px;transition:outline-color .6s}
 @media(min-width:1100px){.wzR{top:calc(var(--navh) + var(--subh) + 8px)!important;max-height:calc(100vh - var(--navh) - var(--subh) - 16px)!important}}
 @media print{#subnav{display:none!important}}
+
+/* v135: PLAN คู่ในแท็บ MAKE JOB */
+#mjDock{background:var(--card);border:2px solid var(--brand2);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+#mjDock[hidden]{display:none}
+#mjDock .dkH{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:6px 8px;background:var(--soft);border-bottom:1px solid var(--line)}
+#mjDock .dkH select{max-width:44%;font:inherit;padding:3px}
+#mjDock .dkF{font-size:12px;display:flex;gap:3px;align-items:center;margin-left:auto}
+#mjDock .dkB{overflow:auto;flex:1;padding:4px;background:#fff}
+#mjDock .dkB svg{width:100%;height:auto;display:block}
+#mjDock .dkB .shw>.mute{display:none}
+#mjDock .dkS{padding:3px 8px;font-size:12px;border-top:1px solid var(--line)}
+#mjDockBtn.on{background:var(--brand2);color:#fff;border-color:var(--brand2)}
+@media(min-width:1100px){
+ #t1.dockOn{display:grid;grid-template-columns:minmax(440px,1fr) minmax(420px,48%);column-gap:12px;row-gap:0;align-items:start}
+ #t1.dockOn>*{grid-column:1}
+ #t1.dockOn>#mjDock{grid-column:2;grid-row:1/span 60;position:sticky;top:calc(var(--navh) + var(--subh) + 8px);height:calc(100vh - var(--navh) - var(--subh) - 16px);max-height:none}
+ #t1.dockOn.dkTall>#mjDock{height:calc(100vh - var(--navh) - var(--subh) - 16px)}
+ #t1.dockOn:not(.dkTall)>#mjDock{height:62vh}
+}
+@media(max-width:1099px){
+ #t1.dockOn>#mjDock{position:fixed;left:0;right:0;bottom:0;z-index:480;height:42vh;border-radius:10px 10px 0 0;box-shadow:0 -3px 10px rgba(0,0,0,.25)}
+ #t1.dockOn.dkTall>#mjDock{height:72vh}
+ #t1.dockOn{padding-bottom:46vh}
+}
+@media print{#mjDock{display:none!important}}
 .tab{display:none}.tab.on{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px}
 .grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
@@ -288,7 +313,7 @@ input.ovr{border-color:#e08a00!important;background:#fff6e0!important}.mjtop{mar
   
   <div class="bar">
     <button class="b amber" id="quick" title="บันทึกพิกัดตำแหน่งปัจจุบันเป็นรายการใหม่ทันที แล้วกรอกรายละเอียดทีหลัง">⚡ จุดด่วน (จับพิกัด)</button>
-    <button class="b" id="add">＋ เพิ่ม JOB</button>
+    <button class="b" id="add">＋ เพิ่ม JOB</button><button class="b ghost" id="mjDockBtn" title="เปิด/ปิดแผ่น PLAN สดข้างฟอร์ม ระหว่างเพิ่มข้อมูล JOB">🗺 PLAN คู่</button>
     <button class="b red" id="clearJob" title="ล้างรายการงานทั้งหมดในแท็บ MAKE JOB">🧹 CLEAR JOB</button><button class="b ghost" id="clearUndo" hidden>↩ กู้คืน</button>
     <select id="flt" style="width:auto"><option value="all">แสดงทั้งหมด</option><option value="inc">เฉพาะที่ยังไม่ครบ</option><option value="flag">เฉพาะที่ติดธง ⚑</option><option value="ovr">เฉพาะที่แก้ต่างจากสำรวจ ✎</option></select>
     <select id="bgo" style="width:auto" title="ความชัดของรูปประกอบงานมุมขวาล่างของการ์ด"><option value="0">รูปประกอบงาน: ปิด</option><option value="0.4">รูปประกอบงาน: จาง</option><option value="0.7">รูปประกอบงาน: ปานกลาง</option><option value="1">รูปประกอบงาน: ชัด</option></select>
@@ -297,6 +322,12 @@ input.ovr{border-color:#e08a00!important;background:#fff6e0!important}.mjtop{mar
   <div class="card" id="mjBase" style="margin-bottom:10px"></div>
   <div id="rows"></div>
   <div class="bar"><button class="b" id="add2">＋ เพิ่ม JOB</button><button class="b ghost" id="clearAll">ล้างรายการทั้งหมด</button><button class="b ghost" id="sample">ใส่ข้อมูลตัวอย่าง</button></div>
+
+  <aside id="mjDock" class="noprint" hidden>
+    <div class="dkH"><b>🗺 PLAN สด</b><select id="dkSel" title="เลือกแผ่น"></select><button class="b ghost sm" id="dkPrev">◀</button><button class="b ghost sm" id="dkNext">▶</button><label class="dkF" title="เลื่อนไปแผ่นที่ครอบคลุม STA ของแถวที่กำลังกรอกให้อัตโนมัติ"><input type="checkbox" id="dkFollow" checked> ตามแถวที่กรอก</label><button class="b ghost sm" id="dkRef" title="วาดใหม่ทันที">⟳</button><button class="b ghost sm" id="dkZ" title="ย่อ/ขยายความสูง">⇕</button><button class="b ghost sm" id="dkX" title="ปิด">✕</button></div>
+    <div class="dkB" id="dkBody"><div class="mute" style="padding:20px">กำลังสร้างแปลน…</div></div>
+    <div class="dkS mute" id="dkSt"></div>
+  </aside>
 </section>
 
 <section class="tab" id="t2"><div class="card"><div style="overflow:auto"><table id="sumT"></table></div></div></section>
@@ -5089,7 +5120,7 @@ const SN_CFG={
  t3:[['① ผังช่วง (STA)',{step:'1'}],['② สำรวจสภาพเดิม',{step:'s'}],['③ ระดับ PROFILE',{step:'p'}],['④ รูปตัด SECTION',{step:'3'}],['⚙ มาตราส่วน/แผ่น',{step:'4'}],'|',
    ['🖼 แผ่นแปลน PLAN',{sel:'#planbox'}],['▼ SECTION',{id:'secSheets'}],['▼ PROFILE ระบายน้ำ',{id:'drSheets'}],['▼ ผัง STA ระบายน้ำ',{id:'drStaSheets'}],['📤 ส่งออก PLAN/PROFILE/SECTION',{txt:'ส่งออกแบบ PLAN'}]],
  t10:[['วิธีใช้',{id:'mrBox'}],['🗺 วางจุดบนแผนที่',{id:'mrMapCard'}],['รายการจุด/ระยะ',{id:'mrTbl'}],['🖨 จัดหน้าพิมพ์',{id:'mrLay'}]],
- t1:[['📐 ฐานข้อมูลสำรวจ',{id:'mjBase'}],['JOB ทั้งหมด',{id:'rows'}],'|','@jobs'],
+ t1:[['🗺 PLAN คู่',{act:'dock'}],'|',['📐 ฐานข้อมูลสำรวจ',{id:'mjBase'}],['JOB ทั้งหมด',{id:'rows'}],'|','@jobs'],
  t9:[['ภาพรวม / เปิด-ปิดบนแปลน',{kid:0}],['ช่วงในผัง STA',{sel:'#drBody table.mjT'}],['ระบุ STA เอง',{txt:'รายการที่ระบุ STA เอง',in:'#drBody',own:1}],['⚠ ตรวจท่อซ้อนทับ',{id:'drOv'}],['สรุปงานระบายน้ำ',{txt:'สรุปงานระบายน้ำตาม STA'}]],
  t6:[['ดาวน์โหลด / PDF',{kid:0}],['รายงานรูปถ่าย',{id:'photoRep'}]],
  t2:[['ตารางสรุป BOQ',{id:'sumT'}]],
@@ -5112,6 +5143,7 @@ function snItems(t){const sec=document.getElementById(t);if(!sec)return[];const 
     if(it==='|'){out.push({sep:1});return}
     if(it==='@jobs'){const r=document.getElementById('rows');if(r)[...r.children].forEach((c,i)=>{if(!c.offsetHeight)return;const code=(c.querySelector('input[list],input.code,select')||{}).value;out.push({label:'JOB '+(i+1)+(code?' · '+String(code).slice(0,14):''),el:c})});return}
     const spec=it[1];
+    if(spec.act){out.push({label:it[0],act:spec.act});return}
     if(spec.step){const gs=document.querySelector('#geoCard [data-act=step][data-v="'+spec.step+'"]');if(!gs)return;out.push({label:it[0],step:spec.step});return}
     const el=snFind(spec,sec);if(snVis(el))out.push({label:it[0],el})});
   while(out.length&&out[out.length-1].sep)out.pop();return out}
@@ -5132,11 +5164,12 @@ function snBuild(force){
 function snMark(){const bar=$('subnav');if(!bar||!SN.items.length)return;let cur=null;
   const cs=snCurStep();
   SN.items.forEach((it,i)=>{const b=bar.querySelector('button[data-sn="'+i+'"]');if(!b)return;let on=false;
-    if(it.step)on=SN.t==='t3'&&(SN.act==null||SN.act==='step')&&cs===it.step&&!SN.pin;else on=SN.act===i;
+    if(it.act==='dock')on=!!DK.on;else if(it.step)on=SN.t==='t3'&&(SN.act==null||SN.act==='step')&&cs===it.step&&!SN.pin;else on=SN.act===i;
     b.classList.toggle('on',on);if(on)cur=it});
   if(!cur&&SN.t==='t3'){const it=SN.items.find(x=>x.step===cs);if(it){cur=it;const b=bar.querySelector('button[data-sn="'+SN.items.indexOf(it)+'"]');if(b)b.classList.add('on')}}
-  const c=$('snCur');if(c)c.textContent=cur?cur.label:(SN.items[0]?SN.items[0].label:'—')}
+  const c=$('snCur');if(c)c.textContent=cur?cur.label:((SN.items.find(x=>!x.act&&!x.sep)||SN.items[0]||{}).label||'—')}
 function snGo(i){const it=SN.items[i];if(!it)return;
+  if(it.act==='dock'){mjDockToggle();return}
   if(it.step){const b=document.querySelector('#geoCard [data-act=step][data-v="'+it.step+'"]');if(b)b.click();SN.act='step';SN.pin=false;
     setTimeout(()=>{snBuild(true);const g=$('geoCard');if(g)snScroll(g.closest('.wzL')||g)},60);return}
   SN.act=i;SN.pin=true;SN.lock=Date.now()+1100;snMark();snScroll(it.el)}
@@ -5155,7 +5188,36 @@ window.addEventListener('scroll',snSpy,{passive:true});window.addEventListener('
 {let tm=0;const mo=new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(()=>{try{snBuild(false)}catch(e){}},350)});
  document.addEventListener('DOMContentLoaded',()=>{});
  const arm=()=>{document.querySelectorAll('main .tab').forEach(s=>mo.observe(s,{childList:true,subtree:true}))};arm()}
-loadLib();fillProj();renderRows();refresh();geoUI();renderPlan();showTab('t0');setTimeout(()=>snBuild(true),200);
+
+// ===== v135: PLAN คู่ (แผ่นแปลนสดข้างฟอร์ม MAKE JOB) =====
+const DK={on:false,idx:0,tm:0,busy:false};
+try{DK.on=localStorage.getItem('sf_dock')==='1'}catch(e){}
+function dkSheets(){const pb=$('planbox');return pb?[...pb.querySelectorAll(':scope .shw')]:[]}
+function dkFixIds(h,x){return h.replace(/\bid="([^"]+)"/g,(m,i)=>'id="'+i+x+'"').replace(/url\(#([^)"']+)\)/g,(m,i)=>'url(#'+i+x+')').replace(/href="#([^"]+)"/g,(m,i)=>'href="#'+i+x+'"')}
+function dkLabels(){const pb=$('planbox');const sh=dkSheets();const M=window.PLANM;const n=M&&M.chunks?M.chunks.length:Math.max(0,sh.length-1);const out=[];
+  if(sh.length)out.push('ผังบริเวณรวม');for(let i=0;i<n&&i+1<sh.length;i++)out.push('แผ่นที่ '+(i+1)+(M&&M.chunks?' · STA '+fmtSta(M.chunks[i][0]+M.sta0)+'–'+fmtSta(M.chunks[i][1]+M.sta0):''));return out}
+function dkRender(){const box=$('dkBody');if(!box)return;const sh=dkSheets(),labs=dkLabels(),sel=$('dkSel');
+  if(!sh.length||!labs.length){box.innerHTML='<div class="mute" style="padding:20px">ยังไม่มีข้อมูลสำหรับสร้างแปลน — กรอก STA / ตำแหน่ง ของ JOB อย่างน้อย 1 แถว</div>';sel.innerHTML='';$('dkSt').textContent='';return}
+  if(DK.idx>=labs.length)DK.idx=labs.length-1;if(DK.idx<0)DK.idx=0;
+  sel.innerHTML=labs.map((l,i)=>`<option value="${i}"${i===DK.idx?' selected':''}>${esc(l)}</option>`).join('');
+  const keep=box.scrollTop;box.innerHTML=dkFixIds(sh[DK.idx].innerHTML,'_dk');box.scrollTop=keep;
+  const d=new Date();$('dkSt').textContent='อัปเดต '+d.toLocaleTimeString('th-TH')+' · '+labs.length+' แผ่น · แสดง: '+labs[DK.idx]}
+function dkSync(now){if(!DK.on)return;clearTimeout(DK.tm);DK.tm=setTimeout(()=>{if(DK.busy)return;DK.busy=true;try{renderPlan();dkRender()}catch(e){const b=$('dkBody');if(b)b.innerHTML='<div class="mute" style="padding:20px">สร้างแปลนไม่สำเร็จ: '+esc(e.message||e)+'</div>'}finally{DK.busy=false}},now?0:700)}
+function dkApply(){const t=$('t1'),d=$('mjDock'),b=$('mjDockBtn');if(!t||!d)return;t.classList.toggle('dockOn',DK.on);d.hidden=!DK.on;if(b)b.classList.toggle('on',DK.on);
+  try{localStorage.setItem('sf_dock',DK.on?'1':'0')}catch(e){}
+  if(typeof snHeights==='function')snHeights();if(DK.on)dkSync(true);if(typeof snBuild==='function')setTimeout(()=>snBuild(true),50)}
+function mjDockToggle(){DK.on=!DK.on;dkApply()}
+function dkFollowRow(el){if(!DK.on||!$('dkFollow').checked)return;const seg=el.closest&&el.closest('.seg');let r=seg&&seg._r;
+  if(!r){const jc=el.closest&&el.closest('.jobc');if(jc){const rs=S.rows.filter(x=>x.jb===jc.dataset.jb&&parseSta(x.sta1)!=null);r=rs[0]}}
+  if(!r)return;const a=parseSta(r.sta1),M=window.PLANM;if(a==null||!M||!M.chunks)return;
+  const rel=a-M.sta0;let ix=M.chunks.findIndex(c=>rel>=c[0]-1e-6&&rel<=c[1]+1e-6);if(ix<0)return;ix+=1;if(ix!==DK.idx&&ix<dkSheets().length){DK.idx=ix;dkRender()}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#mjDockBtn,#dkX,#dkRef,#dkZ,#dkPrev,#dkNext');if(!b)return;
+  if(b.id==='mjDockBtn')mjDockToggle();else if(b.id==='dkX'){DK.on=false;dkApply()}else if(b.id==='dkRef')dkSync(true);
+  else if(b.id==='dkZ'){$('t1').classList.toggle('dkTall')}else{const n=dkLabels().length;DK.idx=Math.max(0,Math.min(n-1,DK.idx+(b.id==='dkNext'?1:-1)));dkRender()}});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='dkSel'){DK.idx=+e.target.value;dkRender()}});
+document.addEventListener('focusin',e=>{if(e.target&&e.target.closest&&e.target.closest('#rows'))dkFollowRow(e.target)});
+{const _sv=save;save=function(){const r=_sv.apply(this,arguments);try{if(DK.on&&document.getElementById('t1').classList.contains('on'))dkSync()}catch(e){}return r}}
+loadLib();fillProj();renderRows();refresh();geoUI();renderPlan();showTab('t0');setTimeout(()=>{snBuild(true);dkApply()},200);
 </script>
 <script type="text/plain" id="mhappsrc"><!DOCTYPE html>
 <html lang="th">
