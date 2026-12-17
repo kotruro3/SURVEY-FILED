@@ -475,7 +475,7 @@ input.ovr{border-color:#e08a00!important;background:#fff6e0!important}.mjtop{mar
   <div class="card">
     <h3 style="margin:0 0 6px">⑥ งานระบายน้ำ — ท่อ + บ่อพัก + คืนผิวหลังวางท่อ (ตามช่วง STA)</h3>
     <div class="mute">ตารางช่วง STA ด้านล่างเป็นแนวทางอ้างอิง · กด “＋ เพิ่มงานระบายน้ำในช่วงนี้” แล้วเลือกตำแหน่ง <b>ซ้าย / กลาง / ขวา</b> · <b>ผู้ใช้ระบุ “เริ่มวางที่ STA” และ “ความยาวท่อ” เอง</b> (ระบบไม่คำนวณความยาวจาก STA) · หัว-ท้ายแนวปิดด้วยบ่อพักเป็นค่าตั้งต้น หรือเลือกเป็นท่อได้ · บ่อพักเลือกได้ 2 / 3 / 4 ทาง · ระยะทั้งหมดวัดขอบถึงขอบ · แสดงบนแปลนเป็นชั้นข้อมูล (เปิด/ปิดได้) และมีแผ่น PROFILE แยก</div>
-    <div class="bar"><label class="mck"><input type="checkbox" id="drLayer" checked><span>แสดงงานระบายน้ำบนแปลน</span></label></div>
+    <div class="bar"><label class="mck"><input type="checkbox" id="drLayer" checked><span>แสดงงานระบายน้ำบนแปลน</span></label><label class="mck"><input type="checkbox" id="drBoq" checked><span>นำปริมาณเข้า ⑧ BOQ FIELD (ตามรหัสงานของท่อ / บ่อพัก / คืนผิว / ท่อสาขา)</span></label></div>
   </div>
   <div class="card" id="drBody"></div>
   <div id="drOv"></div><div class="card"><h4 style="margin:0 0 6px">สรุปงานระบายน้ำตาม STA ทุกรายการ</h4><div style="overflow:auto" id="drAll"></div></div>
@@ -594,7 +594,7 @@ function setItems(arr){ITEMS.length=0;Object.keys(BYCODE).forEach(k=>delete BYCO
 function loadJobs(){try{const t=localStorage.getItem(KEYJ);if(t){const d=JSON.parse(t);if(d.items&&d.items.length){JOBMETA={updated:d.updated};setItems(d.items);return}}}catch(e){}JOBMETA=null;setItems(DEFAULT_ITEMS)}
 function saveJobs(){try{JOBMETA={updated:Date.now()};localStorage.setItem(KEYJ,JSON.stringify({updated:JOBMETA.updated,items:ITEMS.map(i=>[i.code,i.name,i.unit])}))}catch(e){alert('บันทึกรายการงานในเครื่องไม่ได้')}}
 const itemsArr=()=>ITEMS.map(i=>[i.code,i.name,i.unit]);
-function usedJobs(ps){const s=new Set();ps.forEach(p=>p.rows.forEach(r=>{if(r.code)s.add(r.code.toUpperCase())}));return[...s].filter(c=>BYCODE[c]).map(c=>[c,BYCODE[c].name,BYCODE[c].unit])}
+function usedJobs(ps){const s=new Set();ps.forEach(p=>{p.rows.forEach(r=>{if(r.code)s.add(r.code.toUpperCase())});((p.geo&&p.geo.dr&&p.geo.dr.runs)||[]).forEach(r=>['jp','jm','jr','jb'].forEach(f=>{if(r[f])s.add(String(r[f]).trim().toUpperCase())}))});return[...s].filter(c=>BYCODE[c]).map(c=>[c,BYCODE[c].name,BYCODE[c].unit])}
 function mergeMissingJobs(list){if(!Array.isArray(list))return 0;const add=list.filter(x=>x&&x[0]&&!BYCODE[String(x[0]).toUpperCase()]);if(add.length){setItems([...itemsArr(),...add]);saveJobs()}return add.length}
 const PTYPES=[['🚩','จุดเริ่มต้นโครงการ'],['🏁','จุดสิ้นสุดโครงการ'],['🌉','สะพาน / ท่อลอด'],['✚','ทางแยก'],['⚡','สาธารณูปโภค (เสาไฟ/ท่อ)'],['⚠️','ปัญหา / จุดเสี่ยง'],['📷','จุดถ่ายภาพ / อื่น ๆ']];
 const MAXPH=4;
@@ -827,12 +827,15 @@ function sugKey(e,el,r,inp){const box=el.querySelector('.sug');if(box.hidden||!b
 // ---- summary ----
 function summary(){const m=new Map();
   S.rows.forEach(r=>{if(!r.code)return;const c=calc(r),cd=r.code.toUpperCase(),un=qUnit(r,BYCODE[cd]),k=cd+'|'+un;
-    const o=m.get(k)||{code:cd,qty:0,n:0,min:null,max:null,un};o.qty+=c.qty||0;o.n++;
+    const o=m.get(k)||{code:cd,qty:0,n:0,min:null,max:null,un};o.qty+=c.qty||0;o.mj=(o.mj||0)+(c.qty||0);o.n++;
     if(c.a!=null)o.min=o.min==null?c.a:Math.min(o.min,c.a);if(c.b!=null)o.max=o.max==null?c.b:Math.max(o.max,c.b);m.set(k,o)});
+  // v139: ปริมาณจากแท็บ ⑥ งานระบายน้ำ (ตามรหัสงานของท่อ/บ่อพัก/คืนผิว/ท่อสาขา)
+  try{drBoqLines().forEach(l=>{const k=l.code+'|'+l.un;const o=m.get(k)||{code:l.code,qty:0,n:0,min:null,max:null,un:l.un};o.qty+=l.qty;o.dr=(o.dr||0)+l.qty;o.n+=1;
+    if(l.a!=null){o.min=o.min==null?l.a:Math.min(o.min,l.a);o.max=o.max==null?l.b:Math.max(o.max,l.b)}m.set(k,o)})}catch(e){}
   return[...m.values()].map(o=>{const it=BYCODE[o.code];return{...o,name:it?it.name:'! ไม่พบรหัสนี้',unit:o.un!=null?o.un:(it?it.unit:''),cat:it?it.cat:null,ord:it?ITEMS.indexOf(it):9999}}).sort((a,b)=>a.ord-b.ord||a.code.localeCompare(b.code))}
 function renderSummary(){const s=summary();
   let h='<tr><th>ลำดับ</th><th>รหัสงาน</th><th>ชื่อรายการงาน</th><th class="r">ปริมาณงานรวม</th><th>หน่วย</th><th>หมวดงาน</th><th class="r">จำนวนที่สำรวจ</th><th>ช่วง STA</th></tr>';
-  s.forEach((o,i)=>h+=`<tr><td>${i+1}</td><td>${esc(o.code)}</td><td>${esc(o.name)}</td><td class="r"><b>${nf(o.qty)}</b></td><td>${esc(o.unit)}</td><td>${o.cat?`<span class="sw" style="background:${o.cat.color}"></span>${esc(o.cat.name)}`:''}</td><td class="r">${o.n}</td><td>${o.min==null?'-':fmtSta(o.min)+' – '+fmtSta(o.max)}</td></tr>`);
+  s.forEach((o,i)=>h+=`<tr><td>${i+1}</td><td>${esc(o.code)}</td><td>${esc(o.name)}${o.dr>0?'<br><span class="chip">⚙ จากงานระบายน้ำ '+nf(o.dr)+'</span>':''}${o.dr>0&&o.mj>0?' <span class="chip fl">⚠ รวม MAKE JOB '+nf(o.mj)+' + งานระบายน้ำ '+nf(o.dr)+' — ตรวจว่านับซ้ำหรือไม่</span>':''}</td><td class="r"><b>${nf(o.qty)}</b></td><td>${esc(o.unit)}</td><td>${o.cat?`<span class="sw" style="background:${o.cat.color}"></span>${esc(o.cat.name)}`:''}</td><td class="r">${o.n}</td><td>${o.min==null?'-':fmtSta(o.min)+' – '+fmtSta(o.max)}</td></tr>`);
   if(!s.length)h+='<tr><td colspan="8" class="mute">ยังไม่มีรายการ</td></tr>';
   $('sumT').innerHTML=h;return s}
 // ---- plan ----
@@ -4565,8 +4568,8 @@ function drItemQ(r){drMigrate(r);const g=G(),per=[];let pipe=0,mh=0,area=0,piece
   (r.br||[]).forEach(b=>{const L=drN(b.len,0);if(!(L>0))return;if(!drBrParent(r,b)){brs.push({b,L,bad:true});warn.push('แขนง '+(b.name||'')+': ไม่พบบ่อพักต้นทาง');return}
     const q=drBrQty(r,b,L);brs.push({b,L,q});bP+=q.pipeLen;bM+=q.mhs;bA+=q.net;bPc+=q.pieces;q.warn.forEach(w=>warn.push('แขนง '+(b.name||'')+': '+w))});
   return{per,pipe:drR2(pipe),mh:mh+bM,area:drR2(area+bA),pieces,br:drR2(br),brPieces:brP,warn,len:drR2(len),ok:per.some(p=>p.L>0)||brs.length>0,brs,brPipe:drR2(bP),brPieces2:bPc}}
-function drCodeInfo(code,qty){const c=String(code||'').trim().toUpperCase();if(!c)return'<span class="mute">ยังไม่ระบุรหัสงาน (ไม่บังคับ)</span>';const it=BYCODE[c];
-  return it?'<b>'+esc(it.code)+'</b> '+esc(it.name)+(qty!=null?' · ปริมาณ <b>'+f2d(qty)+'</b> '+esc(it.unit||''):''):'<span class="warn">! ไม่พบรหัส '+esc(c)+' ใน JOB LIST</span>'}
+function drCodeInfo(code,qty){const c=String(code||'').trim().toUpperCase();if(!c)return'<span class="mute">ยังไม่ระบุรหัสงาน — ระบุเพื่อให้ปริมาณเข้า ⑧ BOQ FIELD</span>';const it=BYCODE[c];
+  return it?'<b>'+esc(it.code)+'</b> '+esc(it.name)+(qty!=null?' · ปริมาณ <b>'+f2d(qty)+'</b> '+esc(it.unit||''):'')+(G().drBoq!==false?' <span style="color:#2e7d32">→ เข้า BOQ</span>':''):'<span class="warn">! ไม่พบรหัส '+esc(c)+' ใน JOB LIST</span>'}
 const sdOK=r=>drSides(r).length>0;
 function drEndInfo(p){const q=p.q,d=Math.round((q.act-p.L)*100)/100;if(!q||!(q.act>0))return'';const a0=p.a0;
   return`<div style="color:#0d47a1">📍 จุดสิ้นสุดตามผังท่อ/บ่อจริง: <b>${a0==null?'ยาว '+f2d(q.act)+' ม.':'STA '+esc(fmtSta(a0+q.act))}</b> (แนวท่อจริง ${f2d(q.act)} ม.${Math.abs(d)<0.005?' · ตรงกับที่ระบุ':' · '+(d>0?'เกิน':'สั้นกว่า')+'จุดสิ้นสุดที่ระบุ '+f2d(Math.abs(d))+' ม.'}${a0==null?'':' · ที่ระบุไว้ STA '+esc(fmtSta(a0+p.L))}) · ท่อท่อนสุดท้ายเป็นจำนวนท่อนเต็ม</div>`}
@@ -4637,7 +4640,7 @@ function drRender(){
   const g=G();try{compilePL(g)}catch(e){}
   drRuns().forEach(r=>{if(!r.id)r.id='d'+Math.random().toString(36).slice(2,8);drMigrate(r,g)});
   const segs=(g.pl||[]).filter(p=>!p.lead&&p._b>p._a),runs=drRuns();
-  $('drLayer').checked=!g.hideDR;
+  $('drLayer').checked=!g.hideDR;if($('drBoq'))$('drBoq').checked=g.drBoq!==false;
   const dl=$('dlJobDR');if(dl)dl.innerHTML=ITEMS.map(it=>`<option value="${esc(it.code)}" label="${esc(it.code+' — '+it.name)}">${esc(it.name)}</option>`).join('');
   const ds=$('dlStaDR');if(ds)ds.innerHTML=segs.map(p=>`<option value="${fmtSta(p._a)}">`).join('')+(segs.length?`<option value="${fmtSta(segs[segs.length-1]._b)}">`:'');
   const segIds=new Set(segs.map(p=>p.id)),free=runs.filter(r=>!r.sg||!segIds.has(r.sg));
@@ -4655,6 +4658,18 @@ function drRender(){
 function drAllUpd(){const e=$('drAll');if(e)e.innerHTML=drAllHtml();const v=$('drOv');if(v)v.innerHTML=drOverlapHtml()}
 
 // ===== v138: ตารางรายละเอียดท่อแขนง / คืนผิวรายช่วง / สรุปตาม STA =====
+
+// ===== v139: ปริมาณงานระบายน้ำ → BOQ FIELD =====
+function drBoqLines(){const g=G();if(g.drBoq===false)return[];const out=[];
+  drRuns().forEach(r=>{const x=drItemQ(r);if(!x.ok)return;
+    let a=null,b=null;x.per.forEach(p=>{if(p.L>0&&p.a0!=null){a=a==null?p.a0:Math.min(a,p.a0);b=b==null?p.a0+p.L:Math.max(b,p.a0+p.L)}});
+    const mk=(f,defUn,qm,qp)=>{const c=String(r[f]||'').trim().toUpperCase();if(!c)return;const it=BYCODE[c],un=(it&&it.unit)||defUn,pc=/ท่อน|ต้น/.test(un);
+      const q=pc?qp:qm;if(!(q>0))return;out.push({code:c,qty:drR2(q),un,a,b,run:r.name||'ท่อระบายน้ำ',f})};
+    mk('jp','ม.',x.pipe+x.brPipe,x.pieces+x.brPieces2);
+    mk('jm','บ่อ',x.mh,x.mh);
+    mk('jr','ตร.ม.',x.area,x.area);
+    mk('jb','ม.',x.br,x.brPieces)});
+  return out}
 function drGroups(){const g=G(),out=[];
   drRuns().forEach(r=>{const x=drItemQ(r);
     x.per.forEach(p=>{if(p.L>0)out.push({kind:'run',r,k:p.k,a0:p.a0,L:p.L,q:p.q,tl:drN(r.tl,1.5),tw:drN(r.tw,1.5),title:(r.name||'ท่อระบายน้ำ')+' · '+sdName(p.k)})});
@@ -4714,6 +4729,7 @@ function drUpd(id,skipMh){const r=drRuns().find(x=>x.id===id);if(!r)return;save(
 (function(){const w=()=>{
   const body=$('drBody');if(!body)return;
   $('drLayer').onchange=()=>{G().hideDR=!$('drLayer').checked;save(true)};
+  if($('drBoq'))$('drBoq').onchange=()=>{G().drBoq=$('drBoq').checked;save(true);try{renderSummary()}catch(e){}};
   const find=id=>drRuns().find(x=>x.id===id);
   const onIn=e=>{const el=e.target,id=el.dataset.dr;if(!id)return;const r=find(id);if(!r)return;
     if(el.dataset.bf!==undefined){const b=(r.br||[]).find(x=>x.id===el.dataset.br);if(!b)return;const f=el.dataset.bf;if(f==='par'){const p=String(el.value).split(':');if(p.length===3){b.pr=p[0]===r.id?'':p[0];b.k=p[1];b.i=+p[2]}}else b[f]=el.value;drUpd(id);return}
