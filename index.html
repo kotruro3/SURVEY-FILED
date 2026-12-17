@@ -4227,7 +4227,8 @@ function drQty(r,L,side){
     gross+=wAt(e.a,e.b);
     const sa=e.a+(e.mL?ov:0),sb=e.b-(e.mR?ov:0),ar=sb>sa?wAt(sa,sb):0;if(sb>sa)net+=ar;
     segs.push({a:e.a,b:e.b,fm:mhs,hasN:!!e.mR,len:e.b-e.a,pl:len,sa,sb,rl:Math.max(0,sb-sa),area:ar})});
-  return{segs,el,spans:lay.spans||[],cor:lay.cor||[],warn:lay.warn.concat(minDepth<1.2-1e-9&&mhs?['ความลึกบ่อพักน้อยกว่า 1.20 ม.']:[]),
+  const mhE_=el.filter(e=>e.t==='MH'),e1=mhE_.length?(mhE_[0].a+mhE_[0].b)/2-tl/2:0,e2=mhE_.length?(mhE_[mhE_.length-1].a+mhE_[mhE_.length-1].b)/2+tl/2:0,rlSum=segs.reduce((n,y)=>n+y.rl,0);
+  return{e1,e2,edgeLen:drR2(Math.max(0,e2-e1)),rlen:drR2(rlSum),mhBody:drR2(mhs*bl),mhTop:drR2(mhs*tl),segs,el,spans:lay.spans||[],cor:lay.cor||[],warn:lay.warn.concat(minDepth<1.2-1e-9&&mhs?['ความลึกบ่อพักน้อยกว่า 1.20 ม.']:[]),
     pipeLen:drR2(pipeLen),pieces,mhs,brN,brLen:drR2(brN*bln),brPieces:brN*Math.ceil(bln/unit-1e-6),act:drR2(el.length?el[el.length-1].b:0),total:drR2(L),gross:drR2(gross),net:drR2(net),deduct:drR2(gross-net)}}
 
 // ===== v96: ⑩ งานระบายน้ำ — ข้อมูล/แปลน/PROFILE =====
@@ -4413,6 +4414,15 @@ function drSvg(c){
     Q.el.forEach(e=>{if(!inV(e.a,e.b))return;const A=Math.max(e.a,vis[0]),B=Math.min(e.b,vis[1]);if(B<=A)return;const m=(A+B)/2,sm=sOf(m),p=P(sm,lo),len=(e.b-e.a)*k;
       let t=null;if(e.t==='P'){if(len>=150)t='ท่อ Ø'+f2(dia)+' ม. L='+f2(e.b-e.a)+' ม.';else if(len>=70)t='L='+f2(e.b-e.a)+' ม.'}else if(mhStep<=1||e.i%mhStep===0||e.i===mhLast)t='MH-'+(e.i+1);
       if(t)o.push(`<text transform="translate(${p[0].toFixed(1)},${p[1].toFixed(1)}) rotate(${ang(sm).toFixed(1)})" font-size="${e.t==='MH'?11:10.5}" font-weight="${e.t==='MH'?700:600}" fill="${e.t==='MH'?'#0d47a1':'#1565c0'}" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">${esc(t)}</text>`)});
+
+    // v140: ระยะขอบปากบ่อพัก MH-1 → MH สุดท้าย + ความยาวงานคืนผิว (ตรวจวัดจริงบนผิวดิน)
+    if(Q.mhs>0&&Q.e2>Q.e1){const ua=Math.max(Q.e1,vis[0]),ub=Math.min(Q.e2,vis[1]);
+      if(ub-ua>1e-6){const dOff=lo+side*3.6,us=[];for(let u=ua;u<ub;u+=Math.max(.5,3/k*2))us.push(u);us.push(ub);
+        o.push(`<polyline points="${pstr(us.map(u=>P(sOf(u),dOff)))}" fill="none" stroke="#6a1b9a" stroke-width="1.4"/>`);
+        [[Q.e1,'ขอบ MH-1'],[Q.e2,'ขอบ MH-'+Q.mhs]].forEach(([u,t])=>{if(u<vis[0]-1e-6||u>vis[1]+1e-6)return;const sm=sOf(u),a=P(sm,dOff-side*.9),b=P(sm,dOff+side*.9);
+          o.push(`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="#6a1b9a" stroke-width="1.6"/>`)});
+        if((ub-ua)*k>=150){const um=(ua+ub)/2,sm=sOf(um),pp=P(sm,dOff+side*1.5);
+          o.push(`<text transform="translate(${pp[0].toFixed(1)},${pp[1].toFixed(1)}) rotate(${ang(sm).toFixed(1)})" font-size="11" font-weight="700" fill="#6a1b9a" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">ขอบ MH-1 → MH-${Q.mhs} = ${f2(Q.edgeLen)} ม. · ยาวคืนผิว ${f2(Q.rlen)} ม.</text>`)}}}
     const mu=(Math.max(0,vis[0])+Math.min(Lm,vis[1]))/2;
     if((vis[1]-vis[0])*k>=160){const sm=sOf(mu),pp=P(sm,lo+side*1.6);o.push(`<text transform="translate(${pp[0].toFixed(1)},${pp[1].toFixed(1)}) rotate(${ang(sm).toFixed(1)})" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">${esc(r.name)}${multi||sdk==='C'?' ('+DR_SIDE[sdk]+')':''} · ยาว ${f2(Lm)} ม. · บ่อพัก ${Q.mhs} แห่ง · คืนผิว ${f2(Q.net)} ตร.ม.</text>`)}});
   return o.join('')}
@@ -4544,6 +4554,12 @@ function drStaSheets(){
         else if(pw>=70)T(X(m),Y(off-Math.max(dia,rw,tw)/2)+30,'L='+f2(e.b-e.a),11,'text-anchor="middle" fill="#1565c0" paint-order="stroke" stroke="#fff" stroke-width="3"')});
       // ขนาดระยะห่างจาก CL
       if(sg&&offm*k>30){const x=xb-30;o.push(`<line x1="${x}" y1="${Y(0)}" x2="${x}" y2="${Y(off)}" stroke="#555" stroke-width="1"/><line x1="${x-5}" y1="${Y(0)}" x2="${x+5}" y2="${Y(0)}" stroke="#555"/><line x1="${x-5}" y1="${Y(off)}" x2="${x+5}" y2="${Y(off)}" stroke="#555"/>`);T(x-6,Y(off)+(Y(0)-Y(off))*.8,f2(offm)+' ม.',12,'text-anchor="end" fill="#333" paint-order="stroke" stroke="#fff" stroke-width="3"')}
+
+      // v140: ระยะขอบ MH-1 → MH สุดท้าย + ยาวคืนผิว
+      if(Q.mhs>0&&Q.e2>Q.e1){const ua=Math.max(Q.e1,ps),ub=Math.min(Q.e2,pe);if(ub-ua>1e-6){const yd=Y(off)+Math.max(dia,rw,tw)/2*k+100;
+        o.push(`<line x1="${X(ua).toFixed(1)}" y1="${yd}" x2="${X(ub).toFixed(1)}" y2="${yd}" stroke="#6a1b9a" stroke-width="1.5"/>`);
+        [[Q.e1,'ขอบ MH-1'],[Q.e2,'ขอบ MH-'+Q.mhs]].forEach(([u,t])=>{if(u<ps-1e-6||u>pe+1e-6)return;o.push(`<line x1="${X(u).toFixed(1)}" y1="${yd-8}" x2="${X(u).toFixed(1)}" y2="${yd+8}" stroke="#6a1b9a" stroke-width="1.8"/>`);T(X(u),yd+22,t,10.5,'text-anchor="middle" fill="#6a1b9a" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="3"')});
+        T((X(ua)+X(ub))/2,yd-6,'ขอบ MH-1 → MH-'+Q.mhs+' = '+f2(Q.edgeLen)+' ม. · ยาวคืนผิว '+f2(Q.rlen)+' ม. · พื้นที่ '+f2(Q.net)+' ตร.ม.',12,'text-anchor="middle" fill="#6a1b9a" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="3"')}}
       // แกน STA ด้านล่าง
       const yA=860;o.push(`<line x1="${xa}" y1="${yA}" x2="${xb}" y2="${yA}" stroke="#222" stroke-width="1.4"/>`);
       const stp=Nh<=100?5:Nh<=200?10:20,big=stp*(Nh<=100?4:5);
@@ -4670,6 +4686,15 @@ function drBoqLines(){const g=G();if(g.drBoq===false)return[];const out=[];
     mk('jr','ตร.ม.',x.area,x.area);
     mk('jb','ม.',x.br,x.brPieces)});
   return out}
+
+function drMhSizeHtml(){const gs=drGroups();if(!gs.length)return'';
+  let h='<div style="font-weight:700;margin-top:10px">ขนาดบ่อพักที่เลือก · ความยาวงานบ่อพักตามแนว STA · ระยะขอบบ่อพักถึงขอบบ่อพัก</div><div style="overflow:auto"><table class="mjT"><tr><th>รายการ</th><th>Ø ท่อ (ม.)</th><th>ตัวบ่อ ยาว×กว้าง (ม.)</th><th>ปากบ่อ ยาว×กว้าง (ม.)</th><th>ผนัง (ม.)</th><th>ลึก (ม.)</th><th class="r">บ่อพัก (แห่ง)</th><th class="r">รวมยาวตัวบ่อตามแนว (ม.)</th><th class="r">รวมยาวปากบ่อตามแนว (ม.)</th><th class="r">ระยะขอบ MH-1 → MH สุดท้าย (ม.)</th><th class="r">ยาวคืนผิวรวม (ม.)</th><th class="r">พื้นที่คืนผิว (ตร.ม.)</th></tr>';
+  let tM=0,tB=0,tT=0,tR=0,tA=0;
+  gs.forEach(x=>{const q=x.q,r0=x.kind==='br'?drBrRun(x.r,x.z.b):x.r,side=x.kind==='br'?'B':x.k,ds=q.el.filter(e=>e.t==='MH').map(e=>drDepth(r0,e.i,side));
+    const dep=ds.length?(Math.min(...ds)===Math.max(...ds)?f2d(ds[0]):f2d(Math.min(...ds))+'–'+f2d(Math.max(...ds))):'-',dd=drDepSet(r0,0,side)||ds.length===0?'':' <span class="mute">(ค่าตั้งต้น 1.00)</span>';
+    tM+=q.mhs;tB+=q.mhBody;tT+=q.mhTop;tR+=q.rlen;tA+=q.net;
+    h+=`<tr${x.kind==='br'?' style="background:rgba(21,101,192,.07)"':''}><td>${esc(x.title)}</td><td>Ø${f2d(drN(r0.dia,.6))}</td><td>${f2d(drN(r0.bl,1.1))} × ${f2d(drN(r0.bw,1.1))}</td><td>${f2d(drN(r0.tl,1.5))} × ${f2d(drN(r0.tw,1.5))}</td><td>${f2d(drN(r0.wall,.15))}</td><td>${dep}${ds.length&&!drDepSet(r0,0,side)?' <span class="mute">(ตั้งต้น)</span>':''}</td><td class="r">${q.mhs}</td><td class="r">${f2d(q.mhBody)}</td><td class="r">${f2d(q.mhTop)}</td><td class="r">${q.mhs?f2d(q.edgeLen):'-'}</td><td class="r">${f2d(q.rlen)}</td><td class="r">${f2d(q.net)}</td></tr>`});
+  h+=`<tr style="font-weight:700"><td colspan="6">รวม (รวมท่อแขนง)</td><td class="r">${tM}</td><td class="r">${f2d(tB)}</td><td class="r">${f2d(tT)}</td><td></td><td class="r">${f2d(tR)}</td><td class="r">${f2d(tA)}</td></tr></table></div><div class="mute">ระยะขอบ MH-1 → MH สุดท้าย = จากขอบปากบ่อพักใบแรกถึงขอบปากบ่อพักใบสุดท้าย วัดตามแนวท่อ (ใช้ตรวจความยาวจริงบนผิวดิน) · ยาวคืนผิว = ผลรวมช่วงระหว่างขอบปากบ่อพัก · ตัวบ่อ/ปากบ่อวัดตามแนวท่อ × ขวางแนวท่อ</div>`;return h}
 function drGroups(){const g=G(),out=[];
   drRuns().forEach(r=>{const x=drItemQ(r);
     x.per.forEach(p=>{if(p.L>0)out.push({kind:'run',r,k:p.k,a0:p.a0,L:p.L,q:p.q,tl:drN(r.tl,1.5),tw:drN(r.tw,1.5),title:(r.name||'ท่อระบายน้ำ')+' · '+sdName(p.k)})});
@@ -4688,6 +4713,7 @@ function drStaTablesHtml(){const gs=drGroups();if(!gs.length)return'';
     let tl=0,tp=0,ta=0,tm=0;brs.forEach(x=>{const z=x.z,q=x.q,b0=drBrRun(x.r,z.b),pr=x.pi.pr;tl+=z.L;tp+=q.pipeLen;ta+=q.net;tm+=q.mhs;
       h+=`<tr><td><b>${esc(z.b.name||'แขนง')}</b></td><td>${esc(pr.name||'ท่อระบายน้ำ')} · ${sdName(z.b.k)} · MH-${x.pi.e.i+1}</td><td>${x.a0==null?'—':esc(fmtSta(x.a0))}</td><td>${z.b.dir==='L'?'ซ้าย':'ขวา'}${drN(z.b.ang,0)?' · '+drN(z.b.ang,0)+'°':''}</td><td>Ø${f2d(drN(b0.dia,.6))}</td><td class="r">${f2d(z.L)}${Math.abs(q.act-z.L)>=.005?'<br><span class="mute" style="font-size:.85em">จริง '+f2d(q.act)+'</span>':''}</td><td class="r">${f2d(q.pipeLen)}</td><td class="r">${q.pieces}</td><td class="r">${q.mhs}</td><td class="r">${f2d(drN(b0.rw,0))}</td><td class="r">${f2d(q.net)}</td></tr>`});
     h+=`<tr style="font-weight:700"><td colspan="5">รวมท่อแขนง</td><td class="r">${f2d(tl)}</td><td class="r">${f2d(tp)}</td><td></td><td class="r">${tm}</td><td></td><td class="r">${f2d(ta)}</td></tr></table></div>`}
+  h+=drMhSizeHtml();
   h+='<div style="font-weight:700;margin-top:10px">2) พื้นที่คืนผิวจราจรรายช่วง (กว้าง × ยาว วัดระหว่างขอบปากบ่อพัก)</div><div style="overflow:auto"><table class="mjT"><tr><th>ช่วง</th><th>จาก → ถึง</th><th>STA / ระยะ</th><th class="r">ท่อ (ม.)</th><th class="r">ยาวคืนผิว (ม.)</th><th class="r">กว้าง (ม.)</th><th class="r">พื้นที่ (ตร.ม.)</th></tr>';
   let TA=0,TL=0;gs.forEach(G1=>{const rows=drGSegs(G1);if(!rows.length)return;
     h+=`<tr style="background:${G1.kind==='br'?'rgba(21,101,192,.09)':'rgba(46,117,182,.14)'}"><td colspan="7"><b>${esc(G1.title)}</b>${G1.a0!=null&&G1.kind==='run'?' · เริ่ม STA '+esc(fmtSta(G1.a0)):''}</td></tr>`;
@@ -4695,13 +4721,15 @@ function drStaTablesHtml(){const gs=drGroups();if(!gs.length)return'';
     TA+=a;TL+=l;h+=`<tr style="font-weight:600"><td colspan="4" class="r">รวม</td><td class="r">${f2d(l)}</td><td></td><td class="r">${f2d(a)}</td></tr>`});
   h+=`<tr style="font-weight:700;background:#fff3cd"><td colspan="4" class="r">รวมงานคืนผิวทั้งหมด</td><td class="r">${f2d(TL)}</td><td></td><td class="r">${f2d(TA)}</td></tr></table></div><div class="mute">กว้างคืนผิวเป็นค่าเฉลี่ยของช่วง (ถ้ามีโซนกว้างต่างกัน) · ตัวเลขชุดเดียวกับตาราง "สรุปงานระบายน้ำตาม STA" ในแท็บ ⑥</div></div>`;return h}
 function drSum2Html(){const gs=drGroups();if(!gs.length)return'';
-  let h='<div style="font-weight:700;margin-top:12px">สรุปความยาวตาม STA · ท่อที่ใช้ · ปากบ่อพัก · งานคืนผิว</div><div style="overflow:auto"><table class="mjT"><tr><th>รายการ</th><th>STA เริ่ม – สิ้นสุด (ที่ระบุ)</th><th class="r">ความยาวแนวตาม STA (ม.)</th><th class="r">ท่อที่ใช้ (ม.)</th><th class="r">ท่อน</th><th class="r">บ่อพัก (แห่ง)</th><th class="r">ปากบ่อพัก/ชุด (ม.)</th><th class="r">รวมปากบ่อ (ม.)</th><th class="r">ยาวคืนผิวรวม (ม.)</th><th class="r">พื้นที่คืนผิว (ตร.ม.)</th></tr>';
+  const K=gs.reduce((a,x)=>{a.rl+=x.q.rlen;a.ar+=x.q.net;a.mh+=x.q.mhs;a.bd+=x.q.mhBody;a.tp+=x.q.mhTop;return a},{rl:0,ar:0,mh:0,bd:0,tp:0});
+  let h=`<div style="margin-top:12px;padding:8px 10px;background:#fff8e1;border:2px solid #f9a825;border-radius:8px"><b>รวมงานคืนผิว:</b> ยาว <b>${f2d(K.rl)}</b> ม. · พื้นที่ <b>${f2d(K.ar)}</b> ตร.ม. &nbsp;|&nbsp; <b>งานบ่อพัก:</b> <b>${K.mh}</b> แห่ง · รวมยาวตัวบ่อตามแนว <b>${f2d(K.bd)}</b> ม. · รวมยาวปากบ่อตามแนว <b>${f2d(K.tp)}</b> ม.</div>`+'<div style="font-weight:700;margin-top:12px">สรุปความยาวตาม STA · ท่อที่ใช้ · ปากบ่อพัก · งานคืนผิว</div><div style="overflow:auto"><table class="mjT"><tr><th>รายการ</th><th>STA เริ่ม – สิ้นสุด (ที่ระบุ)</th><th class="r">ความยาวแนวตาม STA (ม.)</th><th class="r">ท่อที่ใช้ (ม.)</th><th class="r">ท่อน</th><th class="r">บ่อพัก (แห่ง)</th><th class="r">ปากบ่อพัก/ชุด (ม.)</th><th class="r">รวมปากบ่อ (ม.)</th><th class="r">ยาวคืนผิวรวม (ม.)</th><th class="r">พื้นที่คืนผิว (ตร.ม.)</th></tr>';
   let tL=0,tP=0,tPc=0,tM=0,tO=0,tR=0,tA=0;
   gs.forEach(x=>{const q=x.q,rl=q.segs.reduce((n,y)=>n+y.rl,0),op=x.tl*q.mhs;tL+=x.L;tP+=q.pipeLen;tPc+=q.pieces;tM+=q.mhs;tO+=op;tR+=rl;tA+=q.net;
     const sta=x.kind==='run'&&x.a0!=null?esc(fmtSta(x.a0))+' – '+esc(fmtSta(x.a0+x.L))+(Math.abs(q.act-x.L)>=.005?'<br><span class="mute" style="font-size:.85em">จริง '+esc(fmtSta(x.a0+q.act))+'</span>':''):(x.kind==='br'&&x.a0!=null?'ออกที่ '+esc(fmtSta(x.a0)):'—');
     h+=`<tr${x.kind==='br'?' style="background:rgba(21,101,192,.07)"':''}><td>${esc(x.title)}</td><td>${sta}</td><td class="r">${f2d(x.L)}</td><td class="r">${f2d(q.pipeLen)}</td><td class="r">${q.pieces}</td><td class="r">${q.mhs}</td><td class="r">${f2d(x.tl)}</td><td class="r">${f2d(op)}</td><td class="r">${f2d(rl)}</td><td class="r">${f2d(q.net)}</td></tr>`});
   h+=`<tr style="font-weight:700"><td colspan="2">รวม (รวมท่อแขนง)</td><td class="r">${f2d(tL)}</td><td class="r">${f2d(tP)}</td><td class="r">${tPc}</td><td class="r">${tM}</td><td></td><td class="r">${f2d(tO)}</td><td class="r">${f2d(tR)}</td><td class="r">${f2d(tA)}</td></tr></table></div>`;
   h+='<div class="mute" style="margin-top:3px">ปากบ่อพัก/ชุด = ความยาวปากบ่อพัก (ด้านตามแนวท่อ) ต่อ 1 บ่อ · รวมปากบ่อ = ปากบ่อ × จำนวนบ่อ · ยาวคืนผิว = ผลรวมความยาวคืนผิวระหว่างขอบปากบ่อพักของทุกช่วง</div>';
+  h+=drMhSizeHtml();
   h+='<div style="font-weight:700;margin-top:10px">งานคืนผิวรายช่วง (ยาว × กว้าง = พื้นที่)</div><div style="overflow:auto"><table class="mjT"><tr><th>รายการ</th><th>ช่วง</th><th>จาก → ถึง</th><th>STA / ระยะ</th><th class="r">ยาว (ม.)</th><th class="r">กว้าง (ม.)</th><th class="r">พื้นที่ (ตร.ม.)</th></tr>';
   let sA=0;gs.forEach(x=>{drGSegs(x).forEach(w=>{sA+=w.area;h+=`<tr><td>${esc(x.title)}</td><td>${w.no}</td><td>${esc(w.from)} → ${esc(w.to)}</td><td>${esc(w.sta)}</td><td class="r">${f2d(w.rl)}</td><td class="r">${f2d(w.w)}</td><td class="r">${f2d(w.area)}</td></tr>`})});
   h+=`<tr style="font-weight:700"><td colspan="6" class="r">รวมพื้นที่คืนผิว</td><td class="r">${f2d(sA)}</td></tr></table></div>`;return h}
@@ -4709,14 +4737,14 @@ function drAllHtml(){const rows=[];
   drRuns().forEach(r=>{const x=drItemQ(r);x.per.forEach(p=>{if(p.L>0)rows.push({r,p,a0:p.a0,key:p.a0==null?1e12:p.a0})});
     x.brs.forEach(z=>{if(z.bad)return;const pr=drBrParent(r,z.b),a0=drStartOf(pr.pr,z.b.k,G());rows.push({r,z,a0:null,key:(a0==null?1e12:a0+pr.e.a)+.001,txt:'จาก '+(pr.pr!==r?(pr.pr.name||'รายการ')+' · ':'')+'MH-'+(pr.e.i+1)+' ('+sdName(z.b.k)+')'})})});
   if(!rows.length)return'<div class="mute">ยังไม่มีข้อมูลสรุป</div>';rows.sort((a,b)=>a.key-b.key);
-  let tp=0,tm=0,tn=0,tb=0;const byDia={};
+  let tp=0,tm=0,tn=0,tb=0,trl=0;const byDia={};
   const body=rows.map(row=>{const r=row.r;
-    if(row.z){const z=row.z,q=z.q,dd=f2d(drN(drBrRun(r,z.b).dia,.6));tp+=q.pipeLen;tm+=q.mhs;tn+=q.net;byDia[dd]=(byDia[dd]||0)+q.pipeLen;
-      return`<tr style="background:rgba(21,101,192,.07)"><td>${esc(row.txt)}</td><td>${esc(r.name||'')} · ${esc(z.b.name||'แขนง')}</td><td>แขนง${z.b.dir==='L'?'ซ้าย':'ขวา'}${drN(z.b.ang,0)?' '+drN(z.b.ang,0)+'°':''}</td><td>Ø${dd}</td><td class="r">${f2d(z.L)}</td><td class="r">${f2d(q.pipeLen)}</td><td class="r">${q.mhs}</td><td class="r">-</td><td class="r">${f2d(q.net)}</td></tr>`}
-    const p=row.p,q=p.q,a0=row.a0;tp+=q.pipeLen;tm+=q.mhs;tn+=q.net;tb+=q.brLen;const d=f2d(drN(r.dia,.6));byDia[d]=(byDia[d]||0)+q.pipeLen;
+    if(row.z){const z=row.z,q=z.q,dd=f2d(drN(drBrRun(r,z.b).dia,.6));tp+=q.pipeLen;tm+=q.mhs;tn+=q.net;trl+=q.rlen;byDia[dd]=(byDia[dd]||0)+q.pipeLen;
+      return`<tr style="background:rgba(21,101,192,.07)"><td>${esc(row.txt)}</td><td>${esc(r.name||'')} · ${esc(z.b.name||'แขนง')}</td><td>แขนง${z.b.dir==='L'?'ซ้าย':'ขวา'}${drN(z.b.ang,0)?' '+drN(z.b.ang,0)+'°':''}</td><td>Ø${dd}</td><td class="r">${f2d(z.L)}</td><td class="r">${f2d(q.pipeLen)}</td><td class="r">${q.mhs}</td><td class="r">-</td><td class="r">${f2d(q.rlen)}</td><td class="r">${f2d(q.net)}</td></tr>`}
+    const p=row.p,q=p.q,a0=row.a0;tp+=q.pipeLen;tm+=q.mhs;tn+=q.net;trl+=q.rlen;tb+=q.brLen;const d=f2d(drN(r.dia,.6));byDia[d]=(byDia[d]||0)+q.pipeLen;
     if(q.brLen>0){const bd=f2d(drN(r.bdia,drN(r.dia,.6)));byDia[bd]=(byDia[bd]||0)+q.brLen}
-    return`<tr><td>${a0==null?'—':esc(fmtSta(a0))}</td><td>${esc(r.name||'')}</td><td>${sdName(p.k)}</td><td>Ø${d}</td><td class="r">${f2d(p.L)}${Math.abs(q.act-p.L)>=0.005?'<br><span class="mute" style="font-size:.85em">จริง '+f2d(q.act)+(a0==null?'':' · '+esc(fmtSta(a0+q.act)))+'</span>':''}</td><td class="r">${f2d(q.pipeLen)}</td><td class="r">${q.mhs}</td><td class="r">${q.brLen?f2d(q.brLen):'-'}</td><td class="r">${f2d(q.net)}</td></tr>`}).join('');
-  return`<table class="mjT"><tr><th>เริ่มที่ STA</th><th>งาน</th><th>ตำแหน่ง</th><th>ท่อ</th><th class="r">ความยาวแนว (ม.)</th><th class="r">ท่อ (ม.)</th><th class="r">บ่อพัก (แห่ง)</th><th class="r">ท่อสาขา (ม.)</th><th class="r">คืนผิว (ตร.ม.)</th></tr>${body}<tr style="font-weight:700"><td colspan="5">รวม (รวมท่อแขนง)</td><td class="r">${f2d(tp)}</td><td class="r">${tm}</td><td class="r">${f2d(tb)}</td><td class="r">${f2d(tn)}</td></tr></table>`+
+    return`<tr><td>${a0==null?'—':esc(fmtSta(a0))}</td><td>${esc(r.name||'')}</td><td>${sdName(p.k)}</td><td>Ø${d}</td><td class="r">${f2d(p.L)}${Math.abs(q.act-p.L)>=0.005?'<br><span class="mute" style="font-size:.85em">จริง '+f2d(q.act)+(a0==null?'':' · '+esc(fmtSta(a0+q.act)))+'</span>':''}</td><td class="r">${f2d(q.pipeLen)}</td><td class="r">${q.mhs}</td><td class="r">${q.brLen?f2d(q.brLen):'-'}</td><td class="r">${f2d(q.rlen)}</td><td class="r">${f2d(q.net)}</td></tr>`}).join('');
+  return`<table class="mjT"><tr><th>เริ่มที่ STA</th><th>งาน</th><th>ตำแหน่ง</th><th>ท่อ</th><th class="r">ความยาวแนว (ม.)</th><th class="r">ท่อ (ม.)</th><th class="r">บ่อพัก (แห่ง)</th><th class="r">ท่อสาขา (ม.)</th><th class="r">ยาวคืนผิว (ม.)</th><th class="r">คืนผิว (ตร.ม.)</th></tr>${body}<tr style="font-weight:700"><td colspan="5">รวม (รวมท่อแขนง)</td><td class="r">${f2d(tp)}</td><td class="r">${tm}</td><td class="r">${f2d(tb)}</td><td class="r">${f2d(trl)}</td><td class="r">${f2d(tn)}</td></tr></table>`+
     '<div class="mute" style="margin-top:4px">ท่อแยกตามขนาด (รวมท่อแขนงและท่อสาขา): '+Object.keys(byDia).map(d=>'Ø'+d+' = '+f2d(byDia[d])+' ม.').join(' · ')+'</div>'+drSum2Html()}
 document.addEventListener('change',e=>{const el=e.target;if(!el||!el.dataset||el.dataset.spn==null)return;const r=drRuns().find(x=>x.id===el.dataset.spn);if(!r)return;r.spn=r.spn||{};const v=parseFloat(el.value);
   if(el.value===''||!(v>0))delete r.spn[el.dataset.sk];else r.spn[el.dataset.sk]=String(v);save(true);drUpd(r.id);setTimeout(()=>{const c=$('drsp-'+r.id);if(c){try{if(document.activeElement&&c.contains(document.activeElement))document.activeElement.blur()}catch(x){}c.innerHTML=drSpBlock(r)}},0)});
