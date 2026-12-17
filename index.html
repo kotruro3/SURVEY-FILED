@@ -401,7 +401,7 @@ input.ovr{border-color:#e08a00!important;background:#fff6e0!important}.mjtop{mar
    <div class="mute" id="mmNote"></div>
    <div id="mmCtl" style="display:none">
     <div class="bar"><label style="margin:0">มาตราส่วน</label><select id="mmScale" style="width:auto"></select></div>
-    <div class="bar"><label style="margin:0">ภาพพื้นหลังแผนที่</label><select id="mmBg" style="width:auto"><option value="">ไม่ใช้ (ใช้พื้นสีสังเขป)</option><option value="osm">OpenStreetMap มาตรฐาน</option><option value="esritopo">Esri World Topo (ภูมิประเทศ)</option><option value="esristreet">Esri World Street (ถนน)</option><option value="esrisat">Esri ภาพถ่ายดาวเทียม</option><option value="esrigray">Esri เทาอ่อน (พื้นหลังเรียบ)</option><option value="otm">OpenTopoMap (เส้นชั้นความสูง)</option><option value="carto">CARTO Voyager (ถนนสะอาด)</option><option value="cartolt">CARTO Positron (ขาว-เทาอ่อน)</option></select><label class="mch">ความเข้ม <input type="range" id="mmBgO" min="0.1" max="1" step="0.05" value="1" style="width:110px"> <b id="mmBgOv">100%</b></label><label class="mck"><input type="checkbox" id="mmIll"><span>วาดสภาพแวดล้อมสังเขปจาก OSM ทับ (วัด โรงเรียน ถนน แม่น้ำ ฯลฯ)</span></label></div>
+    <div class="bar"><label style="margin:0">ภาพพื้นหลังแผนที่</label><select id="mmBg" style="width:auto"><option value="">ไม่ใช้ (ใช้พื้นสีสังเขป)</option><option value="osm">OpenStreetMap มาตรฐาน</option><option value="esritopo">Esri World Topo (ภูมิประเทศ)</option><option value="esristreet">Esri World Street (ถนน)</option><option value="esrisat">Esri ภาพถ่ายดาวเทียม</option><option value="esrigray">Esri เทาอ่อน (พื้นหลังเรียบ)</option><option value="otm">OpenTopoMap (เส้นชั้นความสูง)</option><option value="carto">CARTO Voyager (ถนนสะอาด)</option><option value="cartolt">CARTO Positron (ขาว-เทาอ่อน)</option></select><label class="mch">ความเข้ม <input type="range" id="mmBgO" min="0.1" max="1" step="0.05" value="1" style="width:110px"> <b id="mmBgOv">100%</b></label><label class="mck"><input type="checkbox" id="mmDp"><span>แสดงกรอบ DATA PROJECT + ลูกศรชี้จุดก่อสร้าง</span></label><label class="mck"><input type="checkbox" id="mmIll"><span>วาดสภาพแวดล้อมสังเขปจาก OSM ทับ (วัด โรงเรียน ถนน แม่น้ำ ฯลฯ)</span></label></div>
     <div class="mute">ฟรีทุกแหล่ง ไม่ต้องใช้ key (ต้องมีอินเทอร์เน็ต) · ใส่เครดิตแหล่งข้อมูลบนแผ่นให้อัตโนมัติ · เหมาะกับใช้ภายในหน่วยงาน/งานสำรวจ ไม่ควรโหลดซ้ำถี่ๆ</div>
     <div class="bar" id="mmLayers"></div>
     <details style="margin:6px 0"><summary style="cursor:pointer;font-weight:700">🎨 เปลี่ยนสีแผนที่ให้ชัดเจนขึ้น</summary><div id="mmColors" style="margin-top:6px"></div></details>
@@ -2903,7 +2903,7 @@ function mmPanelInner(){const{PX,PW,FY,FH}=A4;return tbV(PX,FY,PW,FH,{cols:1,leg
 function mmDrawPanel(){const el=$('mmPanel');if(el&&MMB)el.innerHTML=mmPanelInner()}
 // ---- ประกอบแผ่น ----
 function mmBuildBase(){const ma=maGet(),g=G(),V=mmView2(gnum(g.mpScale,0)||0);MMV=V;
-  const key=JSON.stringify([ma,g.mpScale,g.mpC,g.mpL,g.mpBg,g.mpBgO,g.mpIll,g.mpSites,MMT.key+(MMT.tiles?1:0),g.osm&&g.osm.t,g.osm&&(g.osm.pois||[]).length,g.osm&&(g.osm.lines||[]).length,g.osm&&(g.osm.polys||[]).length]);if(MMB&&MMB.key===key)return MMB;
+  const key=JSON.stringify([ma,g.mpScale,g.mpC,g.mpL,g.mpBg,g.mpBgO,g.mpIll,g.mpSites,g.mpDp,S.code,S.proj,MMT.key+(MMT.tiles?1:0),g.osm&&g.osm.t,g.osm&&(g.osm.pois||[]).length,g.osm&&(g.osm.lines||[]).length,g.osm&&(g.osm.polys||[]).length]);if(MMB&&MMB.key===key)return MMB;
   const{FX,FY,FW,FH}=A4,X=lo=>FX+FW/2+(lo-V.clon)*V.kx/V.mpp,Y=la=>FY+FH/2-(la-V.clat)*V.ky/V.mpp,o=[],used=new Set(),labs=[],HALO='stroke="#fff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round"';
   const T=(x,y,t,sz,ex)=>o.push(`<text x="${x}" y="${y}" font-size="${sz||12}" ${ex||''}>${esc(t)}</text>`);
   const lab=(x,y,t,sz,ex)=>{if(!t)return;const w=t.length*sz*.55,r=[x-2,y-sz,x+w+2,y+3];if(labs.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]))return;labs.push(r);o.push(`<text x="${x}" y="${y}" font-size="${sz}" ${ex||''} ${HALO}>${esc(t)}</text>`)};
@@ -2915,6 +2915,18 @@ function mmBuildBase(){const ma=maGet(),g=G(),V=mmView2(gnum(g.mpScale,0)||0);MM
     o.push(`<text x="${cx}" y="${cy-rp-8}" font-size="12.5" font-weight="700" text-anchor="middle" fill="${shade(ac,-40)}" ${HALO}>บริเวณสถานที่ก่อสร้าง (โดยสังเขป)</text>`)}
   sitesGet().forEach((s,i)=>{const x=X(s.lon),y=Y(s.lat),nm=s.name||('จุดก่อสร้างที่ '+(i+1));o.push(`<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) scale(1.05)">${mmPinG('#1565c0','num',String(i+1))}</g>`);
     o.push(`<text x="${(x+19).toFixed(1)}" y="${(y-24).toFixed(1)}" font-size="12.5" font-weight="700" fill="#0d47a1" ${HALO}>${esc(nm)}</text><text x="${(x+19).toFixed(1)}" y="${(y-10).toFixed(1)}" font-size="10.5" fill="#222" ${HALO}>${s.lat.toFixed(6)}, ${s.lon.toFixed(6)}</text>`)});
+
+  // v143: กรอบ DATA PROJECT (ไฮไลท์) + ลูกศรชี้จุดที่ตั้งก่อสร้าง
+  if(g.mpDp!==false&&sitesGet().length){const P_=S.proj||{},ss=sitesGet(),pts=ss.map(s=>[X(s.lon),Y(s.lat)]);
+    const dl=[['โครงการ',P_.name],['สายทาง/ตอน',P_.route],['หน่วยงาน',P_.agency],['ที่ตั้ง',locText()],['ผู้สำรวจ',P_.who],['วันที่',P_.date]].filter(r=>r[1]);
+    const ln=[];dl.forEach(([k,v])=>{const t=k+': '+v,mx=46;for(let i=0;i<t.length;i+=mx)ln.push((i?'   ':'')+t.slice(i,i+mx))});
+    ss.forEach((s,i)=>{ln.push('จุด '+(i+1)+': '+s.lat.toFixed(6)+', '+s.lon.toFixed(6))});
+    const bw=330,bh=30+ln.length*15+8,m=14,cs=[[FX+m,FY+m],[FX+FW-m-bw,FY+m],[FX+m,FY+FH-m-bh-26],[FX+FW-m-bw,FY+FH-m-bh-26]];
+    let best=cs[0],bd=-1;cs.forEach(c=>{const cx=c[0]+bw/2,cy=c[1]+bh/2,d=Math.min(...pts.map(p=>Math.hypot(p[0]-cx,p[1]-cy)));if(d>bd){bd=d;best=c}});
+    const [bx,by]=best,cx=bx+bw/2,cy=by+bh/2;
+    pts.forEach((p,i)=>{let dx=p[0]-cx,dy=p[1]-cy;const t=Math.min(dx?Math.abs(bw/2/dx):1e9,dy?Math.abs(bh/2/dy):1e9),sx=cx+dx*t,sy=cy+dy*t,L=Math.hypot(p[0]-sx,p[1]-sy);if(L<30)return;const ux=(p[0]-sx)/L,uy=(p[1]-sy)/L,ex=p[0]-ux*26,ey=p[1]-uy*26,ah=12,nx=-uy,ny=ux;
+      o.push(`<line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${(ex-ux*ah*.6).toFixed(1)}" y2="${(ey-uy*ah*.6).toFixed(1)}" stroke="#fff" stroke-width="5" stroke-linecap="round"/><line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${(ex-ux*ah*.6).toFixed(1)}" y2="${(ey-uy*ah*.6).toFixed(1)}" stroke="#d32f2f" stroke-width="2.4" stroke-linecap="round"/><polygon points="${ex.toFixed(1)},${ey.toFixed(1)} ${(ex-ux*ah+nx*ah*.45).toFixed(1)},${(ey-uy*ah+ny*ah*.45).toFixed(1)} ${(ex-ux*ah-nx*ah*.45).toFixed(1)},${(ey-uy*ah-ny*ah*.45).toFixed(1)}" fill="#d32f2f" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/>`)});
+    o.push(`<g class="mmDp"><rect x="${bx+3}" y="${by+3}" width="${bw}" height="${bh}" rx="6" fill="#000" opacity=".18"/><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="6" fill="#fff8c4" stroke="#e65100" stroke-width="3"/><rect x="${bx}" y="${by}" width="7" height="${bh}" rx="3" fill="#d32f2f"/><text x="${bx+16}" y="${by+19}" font-size="13" font-weight="700" fill="#b71c1c">DATA PROJECT — ${esc(S.code||'')}</text>`+ln.map((t,i)=>`<text x="${bx+16}" y="${by+38+i*15}" font-size="11" fill="#222" xml:space="preserve">${esc(t)}</text>`).join('')+`</g>`)}
   o.push(`<g class="mmCompass" transform="translate(${FX+FW-44},${FY+44})" opacity=".9"><circle r="27" fill="#fbf8ef" stroke="#8d8672" stroke-width="1.2"/><circle r="22" fill="none" stroke="#b9b29a" stroke-dasharray="2 3"/><polygon points="0,-24 5,0 0,24 -5,0" fill="#6f6a58"/><polygon points="-24,0 0,-5 24,0 0,5" fill="#9a947e"/><polygon points="0,-24 5,0 -5,0" fill="#b71c1c"/><text y="-30" font-size="13" font-weight="700" text-anchor="middle" fill="#333">N</text></g>`);
   MMB={key,html:o.join(''),used,V};return MMB}
 function mmFullSvg(B){const{W,H,FX,FY,FW,FH}=A4,V=B.V,g=G();
@@ -3018,7 +3030,7 @@ async function renderMapSheet(){const box=$('mmSheet');if(!box)return;if(MMBUSY)
   if(!$('mmLayers').dataset.ok){$('mmLayers').innerHTML=MM_LAY.map(([k,t])=>`<label class="mch"><input type="checkbox" data-ml="${k}" style="width:auto"> ${t}</label>`).join('');$('mmLayers').dataset.ok=1;
     $('mmScale').innerHTML='<option value="">อัตโนมัติ (พอดีกระดาษ A4)</option>'+MM_SCALES.map(s=>`<option value="${s}">1:${s.toLocaleString()}</option>`).join('')}
   $('mmLayers').querySelectorAll('[data-ml]').forEach(c=>c.checked=mmLayOn(c.dataset.ml));$('mmScale').value=g.mpScale||'';mmColorUI();
-  $('mmBg').value=g.mpBg||'';$('mmBgO').value=g.mpBgO==null?1:g.mpBgO;$('mmBgOv').textContent=Math.round(($('mmBgO').value)*100)+'%';$('mmIll').checked=g.mpIll!==false;
+  $('mmBg').value=g.mpBg||'';$('mmBgO').value=g.mpBgO==null?1:g.mpBgO;$('mmBgOv').textContent=Math.round(($('mmBgO').value)*100)+'%';$('mmIll').checked=g.mpIll!==false;$('mmDp').checked=g.mpDp!==false;
   if(g.mpBg){const V0=mmView2(gnum(g.mpScale,0)||0),k=[g.mpBg,V0.clat,V0.clon,V0.N].join('|');
     if(MMT.key!==k){$('mmNote').textContent='กำลังโหลดภาพพื้นหลัง '+MM_SRC[g.mpBg].n+'…';let t=null;try{t=await mmTiles(V0,g.mpBg)}catch(e){}MMT={key:k,tiles:t};MMB=null;
       if(!t)toast('โหลดภาพพื้นหลังไม่สำเร็จ (ต้องมีอินเทอร์เน็ต/เว็บต้นทางอาจถูกบล็อก) — ลองเลือกแหล่งอื่น',true)}}
@@ -3041,7 +3053,8 @@ $('mmFetch').onclick=async()=>{const ma=maGet();if(!ma){toast('กำหนด�
     MMB=null;await renderMapSheet()}catch(e){problem('OSM_FAIL',e&&e.message)}
   bt.disabled=false;bt.textContent=old};
 (()=>{const e=$('mmBg');e.innerHTML='<option value="">ไม่ใช้ (ใช้พื้นสีสังเขป)</option>'+Object.keys(MM_SRC).map(k=>`<option value="${k}">${esc(MM_SRC[k].n)}</option>`).join('')})();
-$('mmBg').onchange=e=>{G().mpBg=e.target.value;save(true);MMB=null;renderMapSheet()};$('mmBgO').oninput=e=>{G().mpBgO=parseFloat(e.target.value);$('mmBgOv').textContent=Math.round(e.target.value*100)+'%';clearTimeout(window._mmO);window._mmO=setTimeout(()=>{save(true);MMB=null;renderMapSheet()},120)};$('mmIll').onchange=e=>{G().mpIll=e.target.checked;save(true);MMB=null;renderMapSheet()};
+$('mmBg').onchange=e=>{G().mpBg=e.target.value;save(true);MMB=null;renderMapSheet()};$('mmBgO').oninput=e=>{G().mpBgO=parseFloat(e.target.value);$('mmBgOv').textContent=Math.round(e.target.value*100)+'%';clearTimeout(window._mmO);window._mmO=setTimeout(()=>{save(true);MMB=null;renderMapSheet()},120)};$('mmDp').onchange=e=>{G().mpDp=e.target.checked;save(true);MMB=null;renderMapSheet()};
+$('mmIll').onchange=e=>{G().mpIll=e.target.checked;save(true);MMB=null;renderMapSheet()};
 $('mmScale').onchange=e=>{G().mpScale=e.target.value;save(true);renderMapSheet()};
 $('mmLayers').onchange=e=>{const k=e.target.dataset.ml;if(!k)return;const g=G();g.mpL=g.mpL||{};g.mpL[k]=e.target.checked;save(true);renderMapSheet()};
 
