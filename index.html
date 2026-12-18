@@ -508,6 +508,13 @@ input.ovr{border-color:#e08a00!important;background:#fff6e0!important}.mjtop{mar
     <div class="bar"><button class="b" data-pdf>📄 ส่งออก PDF</button><span class="pz"><button class="b ghost sm" id="pzO" title="ซูมออก">−</button><b id="pzv">100%</b><button class="b ghost sm" id="pzI" title="ซูมเข้า">＋</button><button class="b ghost sm" id="pzF">พอดี</button></span></div><div class="mute" style="margin:-4px 0 6px">🔍 ซูมตรวจแปลน: ปุ่ม − ＋ / บีบสองนิ้ว / Ctrl+ลูกกลิ้งเมาส์ · ลากเพื่อเลื่อนดู (ซูมเฉพาะตอนดู ไม่กระทบมาตราส่วนตอนพิมพ์/ส่งออก)</div>
   </div>
   <div class="card">
+    <h3 style="margin:0 0 8px">📘 ปกรูปเล่มโครงการ (A4 แนวนอน)</h3>
+    <div class="mute">สร้างจาก DATA PROJECT (ชื่อโครงการ · หน่วยงาน · สายทาง · ที่ตั้ง · ผู้สำรวจ · วันที่ · รหัส) และ LOGO หน่วยงาน (ใส่โลโก้ที่แท็บ ② LOCATION → ตารางมุมแบบ)</div>
+    <div class="bar"><label style="margin:0">หัวเรื่องรอง</label><input id="cvSub" style="flex:1;min-width:200px" placeholder="เช่น รูปเล่มแบบแปลนและประมาณราคา"></div>
+    <div id="cvBox" style="border:1px solid var(--line);margin:8px 0;max-width:760px"></div>
+    <div class="bar"><button class="b" id="cvPngB">⬇ ปก PNG</button><button class="b" id="cvPdfB">⬇ ปก PDF</button><button class="b" id="cvBook">📘 รวมเล่ม PDF (ปก + แผนที่ + PLAN + PROFILE)</button></div>
+  </div>
+  <div class="card">
     <h3 style="margin:0 0 8px">📦 แฟ้มโครงการ (แนะนำ — ไฟล์เดียวครบทุกอย่าง)</h3>
     <div class="mute">รวมทุกอย่างของโครงการนี้เป็น .zip เดียว แตกออกมาได้โฟลเดอร์ <b id="pkgName">SV01_ชื่อโครงการ</b> ภายในแยกเป็น 01_Excel · 02_Photos · 03_GIS · 04_PLAN · 05_Backup เก็บเข้า Google Drive โฟลเดอร์เดียวได้เลย</div>
     <div class="bar"><button class="b" id="pkgBtn">📦 ดาวน์โหลดแฟ้มโครงการ (.zip)</button></div>
@@ -933,6 +940,52 @@ async function zipAll(){const its=photoItems();if(!its.length){problem('NO_PHOTO
   for(const x of its){for(let k=0;k<x.ph.length;k++){const r=await pGet(x.ph[k]);if(!r)continue;const fn=safe(x.file)+'_'+(k+1)+'.jpg';z.file(fn,r.blob);rows.push([q(fn),q(x.code),q(x.sta),q(x.ll),q(x.note)].join(','))}}
   z.file('index.csv','﻿'+rows.join('\r\n'));
   dl(await z.generateAsync({type:'blob'}),fname()+'_photos.zip')}
+
+// ---------- v144: ปกรูปเล่มโครงการ (A4 แนวนอน) + PDF รวมเล่ม ----------
+function thWrap(t,n){t=String(t||'').trim();const out=[];while(t.length>n){let k=t.lastIndexOf(' ',n);if(k<n*.5)k=n;out.push(t.slice(0,k).trim());t=t.slice(k).trim()}if(t)out.push(t);return out}
+function thDate(d){if(!d)return'';const x=new Date(d);return isNaN(x)?String(d):x.toLocaleDateString('th-TH',{day:'numeric',month:'long',year:'numeric'})}
+function coverSvg(){const P=S.proj||{},g=G(),d=tbD(),W=1123,H=794,o=[],cx=W/2,sub=(g.cvSub==null?'รูปเล่มแบบแปลนและประมาณราคา':g.cvSub),ma=maGet();
+  const T=(x,y,t,sz,ex)=>o.push(`<text x="${x}" y="${y}" font-size="${sz}" ${ex||''}>${esc(t)}</text>`);
+  o.push(`<svg class="sheet" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="Sarabun,Tahoma,sans-serif"><rect width="${W}" height="${H}" fill="#fff"/>
+<rect x="18" y="18" width="${W-36}" height="${H-36}" fill="none" stroke="#1f3a5f" stroke-width="5"/><rect x="30" y="30" width="${W-60}" height="${H-60}" fill="none" stroke="#1f3a5f" stroke-width="1.2"/>
+<rect x="30" y="30" width="${W-60}" height="10" fill="#1f3a5f"/><rect x="30" y="${H-40}" width="${W-60}" height="10" fill="#1f3a5f"/>`);
+  const ls=128,ly=62;if(d.logo)o.push(`<image href="${d.logo}" x="${cx-ls/2}" y="${ly}" width="${ls}" height="${ls}" preserveAspectRatio="xMidYMid meet"/>`);
+  else o.push(`<rect x="${cx-ls/2}" y="${ly}" width="${ls}" height="${ls}" fill="none" stroke="#bbb" stroke-dasharray="5 4"/><text x="${cx}" y="${ly+ls/2+5}" font-size="14" fill="#aaa" text-anchor="middle">LOGO หน่วยงาน</text>`);
+  let y=ly+ls+42;const ag=thWrap(P.agency||'หน่วยงาน',46);ag.forEach(t=>{T(cx,y,t,28,'text-anchor="middle" font-weight="700" fill="#1f3a5f"');y+=34});
+  y+=2;o.push(`<line x1="${cx-260}" y1="${y}" x2="${cx+260}" y2="${y}" stroke="#c9a227" stroke-width="3"/>`);y+=44;
+  if(sub){T(cx,y,sub,24,'text-anchor="middle" fill="#555"');y+=22}
+  y+=26;const nm=thWrap(P.name||'ชื่อโครงการ',36).slice(0,3),fs=nm.length>2?34:42;nm.forEach(t=>{T(cx,y,t,fs,'text-anchor="middle" font-weight="700" fill="#111"');y+=fs+14});
+  y+=2;[P.route,locText(P)].filter(Boolean).forEach(t=>thWrap(t,70).slice(0,2).forEach(u=>{T(cx,y,u,21,'text-anchor="middle" fill="#333"');y+=28}));
+  const by=H-150,cols=[['รหัสโครงการ',S.code||'-'],['ผู้สำรวจ / ผู้จัดทำ',P.who||'-'],['วันที่',thDate(P.date)||'-']];if(ma)cols.push(['พิกัดบริเวณ',ma.lat.toFixed(5)+', '+ma.lon.toFixed(5)]);
+  const cw=(W-120)/cols.length;o.push(`<rect x="60" y="${by}" width="${W-120}" height="78" rx="8" fill="#f4f7fb" stroke="#9db3cf"/>`);
+  cols.forEach((c,i)=>{const x=60+cw*i+cw/2;if(i)o.push(`<line x1="${60+cw*i}" y1="${by+12}" x2="${60+cw*i}" y2="${by+66}" stroke="#c5d2e3"/>`);T(x,by+28,c[0],14,'text-anchor="middle" fill="#666"');T(x,by+56,thWrap(c[1],Math.floor(cw/11))[0]||'',20,'text-anchor="middle" font-weight="700" fill="#1f3a5f"')});
+  o.push('</svg>');return o.join('')}
+function cvRender(){const b=$('cvBox');if(b)b.innerHTML=coverSvg();const i=$('cvSub');if(i&&document.activeElement!==i)i.value=G().cvSub==null?'รูปเล่มแบบแปลนและประมาณราคา':G().cvSub}
+function svgToJpg(svg,q){return new Promise(res=>{const vb=svg.viewBox.baseVal,sc=2,img=new Image();
+  img.onload=()=>{const cv=document.createElement('canvas');cv.width=vb.width*sc;cv.height=vb.height*sc;const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.drawImage(img,0,0,cv.width,cv.height);cv.toBlob(async b=>{if(!b)return res(null);res({bytes:new Uint8Array(await b.arrayBuffer()),pw:cv.width,ph:cv.height,w:vb.width*.75,h:vb.height*.75})},'image/jpeg',q||.92)};img.onerror=()=>res(null);
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg))})}
+function pdfFromJpgs(pgs){const enc=new TextEncoder(),ch=[];let len=0;const push=b=>{if(typeof b==='string')b=enc.encode(b);ch.push(b);len+=b.length},offs=[];
+  const n=pgs.length,obj=(id,fn)=>{offs[id]=len;push(id+' 0 obj\n');fn();push('\nendobj\n')};
+  push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  obj(1,()=>push('<</Type/Catalog/Pages 2 0 R>>'));
+  obj(2,()=>push('<</Type/Pages/Count '+n+'/Kids['+pgs.map((_,i)=>(3+i*3)+' 0 R').join(' ')+']>>'));
+  pgs.forEach((p,i)=>{const a=3+i*3,c=a+1,m=a+2,W=p.w.toFixed(2),H=p.h.toFixed(2),ct='q '+W+' 0 0 '+H+' 0 0 cm /Im0 Do Q';
+    obj(a,()=>push('<</Type/Page/Parent 2 0 R/MediaBox[0 0 '+W+' '+H+']/Resources<</XObject<</Im0 '+m+' 0 R>>>>/Contents '+c+' 0 R>>'));
+    obj(c,()=>push('<</Length '+ct.length+'>>\nstream\n'+ct+'\nendstream'));
+    obj(m,()=>{push('<</Type/XObject/Subtype/Image/Width '+p.pw+'/Height '+p.ph+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+p.bytes.length+'>>\nstream\n');push(p.bytes);push('\nendstream')})});
+  const x=len,tot=3+n*3;let t='xref\n0 '+tot+'\n0000000000 65535 f \n';for(let i=1;i<tot;i++)t+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+  push(t+'trailer\n<</Size '+tot+'/Root 1 0 R>>\nstartxref\n'+x+'\n%%EOF');return new Blob(ch,{type:'application/pdf'})}
+// รวมหน้าทั้งหมดของเล่ม: {cover,map,plan[],prof[]}
+async function bookPages(){const par=t=>new DOMParser().parseFromString(t,'image/svg+xml').documentElement,r={cover:null,map:null,plan:[],prof:[]};
+  r.cover=await svgToJpg(par(coverSvg()));
+  try{if(maGet()){await renderMapSheet();const m=mmSvgStr();if(m)r.map=await svgToJpg(par(m))}}catch(e){}
+  renderPlan();for(const sv of planSvgs()){const j=await svgToJpg(sv);if(j)r.plan.push(j)}
+  try{for(const x of profSvgs(G())){const j=await svgToJpg(par(x));if(j)r.prof.push(j)}}catch(e){}
+  return r}
+async function cvBook(){const bt=$('cvBook');bt.disabled=true;const old=bt.textContent;bt.textContent='กำลังสร้าง PDF…';
+  try{const B=await bookPages(),all=[B.cover,B.map,...B.plan,...B.prof].filter(Boolean);dl(pdfFromJpgs(all),fname()+'_BOOK.pdf')}catch(e){problem('EXPORT_FAIL',e.message)}bt.textContent=old;bt.disabled=false}
+async function cvPng(){const j=document.createElement('div');const b=await svgToPng(new DOMParser().parseFromString(coverSvg(),'image/svg+xml').documentElement);if(b)dl(b,fname()+'_COVER.png')}
+async function cvPdf(){const j=await svgToJpg(new DOMParser().parseFromString(coverSvg(),'image/svg+xml').documentElement);if(j)dl(pdfFromJpgs([j]),fname()+'_COVER.pdf')}
 async function pkgZip(){
   if(!window.JSZip){problem('ZIP_LIB');return}
   const bt=$('pkgBtn');bt.disabled=true;const old=bt.textContent;bt.textContent='กำลังรวมไฟล์…';
@@ -947,11 +1000,16 @@ async function pkgZip(){
      try{const dx=dxfBuild({th:2.5,utm:!!G().mp,jobs:true,osm:true});if(dx)f.folder('06_CAD').file(base+'_PLAN.dxf',dx.text)}catch(e){}
      try{const g0=G();const ps=profSvgs(g0);if(ps.length){let n=0;for(const x of ps){const d=new DOMParser().parseFromString(x,'image/svg+xml').documentElement,b=await svgToPng(d);if(b)f.folder('04_PLAN').file(base+'_PROFILE_'+(++n)+'.png',b)}f.file(base+'_PROFILE.csv',profCsv(g0))}}catch(e){}
      const pbs=await pngBlobs();pbs.forEach((pb,i)=>f.folder('04_PLAN').file(base+'_PLAN'+(pbs.length>1?'_'+(i+1):'')+'.png',pb));
+     try{const B=await bookPages(),p4=f.folder('04_PLAN'),pn=(a)=>a.length?pdfFromJpgs(a):null;
+      if(B.cover){const cb=await svgToPng(new DOMParser().parseFromString(coverSvg(),'image/svg+xml').documentElement);if(cb)p4.file(base+'_00_COVER.png',cb);p4.file(base+'_00_COVER.pdf',pdfFromJpgs([B.cover]))}
+      const pl=[B.map,...B.plan].filter(Boolean);if(pl.length)p4.file(base+'_PLAN.pdf',pdfFromJpgs(pl));if(B.prof.length)p4.file(base+'_PROFILE.pdf',pdfFromJpgs(B.prof));
+      const all=[B.cover,B.map,...B.plan,...B.prof].filter(Boolean);if(all.length)p4.file(base+'_BOOK_รวมเล่ม.pdf',pdfFromJpgs(all))}catch(e){}
     if(((G().ob||[]).length||(G().pc||[]).length))f.folder('01_Excel').file(base+'_ExistingSurvey.csv',obCsv(G()));
     const o={...S,jobs:usedJobs([S]),photos:await photoMap(photoIds(S))};f.folder('05_Backup').file(base+'_backup.json',JSON.stringify(o));
-    f.file('README.txt',`รหัสโครงการ: ${S.code}\nโครงการ: ${S.proj.name||''}\nสายทาง/ตอน: ${S.proj.route||''}\nหน่วยงาน: ${S.proj.agency||''}\nที่ตั้ง: ${locText()}\nผู้สำรวจ: ${S.proj.who||''}\nวันที่สำรวจ: ${S.proj.date||''}\nสร้างแฟ้มเมื่อ: ${new Date().toLocaleString('th-TH')}\n\n01_Excel  = ตารางสำรวจ / สรุป BOQ / จุดสำคัญ\n02_Photos = รูปภาพ (index.csv บอกว่ารูปไหนอยู่รายการใด)\n03_GIS    = KML (Google Earth) / GeoJSON (QGIS)\n04_PLAN   = ภาพ PLAN\n05_Backup = ไฟล์สำรอง เปิดกลับในแอปได้ (ปุ่ม เปิดไฟล์ .json)\n`);
+    f.file('README.txt',`รหัสโครงการ: ${S.code}\nโครงการ: ${S.proj.name||''}\nสายทาง/ตอน: ${S.proj.route||''}\nหน่วยงาน: ${S.proj.agency||''}\nที่ตั้ง: ${locText()}\nผู้สำรวจ: ${S.proj.who||''}\nวันที่สำรวจ: ${S.proj.date||''}\nสร้างแฟ้มเมื่อ: ${new Date().toLocaleString('th-TH')}\n\n01_Excel  = ตารางสำรวจ / สรุป BOQ / จุดสำคัญ\n02_Photos = รูปภาพ (index.csv บอกว่ารูปไหนอยู่รายการใด)\n03_GIS    = KML (Google Earth) / GeoJSON (QGIS)\n04_PLAN   = ภาพ PLAN (PNG) + PDF แยกหมวด + _BOOK_รวมเล่ม.pdf (ปก+แผนที่+PLAN+PROFILE)\n05_Backup = ไฟล์สำรอง เปิดกลับในแอปได้ (ปุ่ม เปิดไฟล์ .json)\n`);
     dl(await z.generateAsync({type:'blob',compression:'DEFLATE'}),root+'_'+stamp+'.zip')}catch(e){problem('EXPORT_FAIL',e.message)}
   bt.textContent=old;bt.disabled=false}
+$('cvSub').oninput=e=>{G().cvSub=e.target.value;save(true);cvRender()};$('cvPngB').onclick=cvPng;$('cvPdfB').onclick=cvPdf;$('cvBook').onclick=cvBook;
 async function storeInfo(){try{const e=await navigator.storage.estimate();$('storeInfo').textContent=`พื้นที่เก็บในเครื่อง: ใช้ ${(e.usage/1048576).toFixed(1)} MB จาก ${(e.quota/1048576).toFixed(0)} MB · รูปทั้งหมดในเครื่อง ${Object.values(LIB.list).reduce((a,p)=>a+photoIds(p).length,0)} รูป`}catch(x){}}
 // ---- job reference images ----
 const JIMG={};
@@ -1226,7 +1284,7 @@ function provFill(){const sel=$('p_province');if(!sel)return;const v=S.proj.prov
 function locShow(){const e=$('locLine');if(e)e.textContent=locText()?'ที่ตั้ง: '+locText():''}
 const locText=(P)=>{P=P||S.proj;return[P.moo?'หมู่ที่ '+P.moo:'',P.village?'บ้าน'+String(P.village).replace(/^บ้าน/,''):'',P.tambon?'ต.'+String(P.tambon).replace(/^(ต\.|ตำบล)\s*/,''):'',P.amphoe?'อ.'+String(P.amphoe).replace(/^(อ\.|อำเภอ)\s*/,''):'',P.province?(P.province==='กรุงเทพมหานคร'?P.province:'จ.'+P.province):''].filter(Boolean).join(' ')};
 // ---- wiring ----
-async function showTab(t){document.querySelectorAll('nav button,.tab').forEach(e=>e.classList.remove('on'));document.querySelector(`nav button[data-t=${t}]`).classList.add('on');$(t).classList.add('on');refresh();if(t==='t0'&&typeof tbFill==='function')tbFill();if(t==='t5'){setTimeout(()=>renderMap(true),30);if(typeof renderMapSheet==='function')renderMapSheet()}if(t==='t3'){geoUI();renderPlan();try{xsInit();xsInfo();xsLLFill()}catch(e){}}if(t==='t1'&&typeof mjBaseRender==='function')mjBaseRender();if(t==='t6')renderPhotos();if(t==='t7')renderJobs();if(t==='t8')ucRender();if(t==='t9')drRender();if(t==='t10')mrRender();if(t==='t4')storeInfo();SN.act=null;SN.pin=false;setTimeout(()=>snBuild(true),80);setTimeout(()=>snBuild(true),500)}
+async function showTab(t){document.querySelectorAll('nav button,.tab').forEach(e=>e.classList.remove('on'));document.querySelector(`nav button[data-t=${t}]`).classList.add('on');$(t).classList.add('on');refresh();if(t==='t0'&&typeof tbFill==='function')tbFill();if(t==='t5'){setTimeout(()=>renderMap(true),30);if(typeof renderMapSheet==='function')renderMapSheet()}if(t==='t3'){geoUI();renderPlan();try{xsInit();xsInfo();xsLLFill()}catch(e){}}if(t==='t1'&&typeof mjBaseRender==='function')mjBaseRender();if(t==='t6')renderPhotos();if(t==='t7')renderJobs();if(t==='t8')ucRender();if(t==='t9')drRender();if(t==='t10')mrRender();if(t==='t4'){storeInfo();cvRender()}SN.act=null;SN.pin=false;setTimeout(()=>snBuild(true),80);setTimeout(()=>snBuild(true),500)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
 [['p_name','name'],['p_agency','agency'],['p_route','route'],['p_moo','moo'],['p_village','village'],['p_tambon','tambon'],['p_amphoe','amphoe'],['p_province','province'],['p_who','who'],['p_date','date']].forEach(([id,k])=>{$(id).oninput=()=>{S.proj[k]=$(id).value;save();curLabel();$('pkgName').textContent=folderName();locShow()}});
 $('u_pre').oninput=()=>{const v=$('u_pre').value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,3);$('u_pre').value=v;try{localStorage.setItem(UPKEY,v||'A')}catch(e){}showCodeEx()};
@@ -1666,7 +1724,7 @@ function renderSheets(){
   {const OM=ovModel(M);h+=`<div class="shw"><div class="mute" style="margin:6px 0 2px;font-weight:700;color:var(--brand)">🗺 แผ่นแรก: ผังบริเวณดำเนินการ (ภาพรวมทั้งโครงการ) · STA ${fmtSta(M.sta0)} – ${fmtSta(M.sta0+M.total)} · มาตราส่วน 1:${OM.N} </div>${sheetSvg(OM,0)}</div>`}
   M.chunks.forEach((c,i)=>{M.idx=i;h+=`<div class="shw"><div class="mute" style="margin:6px 0 2px">แผ่นที่ ${i+1} / ${M.chunks.length} · STA ${fmtSta(c[0]+M.sta0)} – ${fmtSta(c[1]+M.sta0)} · มาตราส่วน 1:${M.N} · รวม ${(g.pl||[]).filter(p=>!p.lead&&p._b>p._a&&p._a<M.sta0+c[1]-1e-6&&p._b>M.sta0+c[0]+1e-6).length} ช่วงทางในแผ่นนี้ (จัดรวมอัตโนมัติตามมาตราส่วน)</div>${sheetSvg(M,i)}</div>`});
   {const ss=secSheets(M);if(ss.length){h+=`<div id="secSheets" class="mute" style="margin:14px 0 2px;font-weight:700;color:var(--brand)">▼ แผ่นรูปตัด SECTION (ต่อท้ายแผ่น PLAN / PROFILE) · ${ss.length} แผ่น</div>`+ss.map((x,i)=>`<div class="shw"><div class="mute" style="margin:6px 0 2px">แผ่นรูปตัดที่ ${i+1} / ${ss.length}</div>${x}</div>`).join('')}}
-  {const dp=drStaSheets();if(dp.length)h+=`<div id="drStaSheets" class="mute" style="margin:14px 0 2px;font-weight:700;color:var(--brand)">▼ ผัง STA เฉพาะงานระบายน้ำ · ${dp.length} แผ่น</div>`+drStaTablesHtml()+dp.map((x,i)=>`<div class="shw"><div class="mute" style="margin:6px 0 2px">ผัง STA งานระบายน้ำ แผ่นที่ ${i+1} / ${dp.length}</div>${x}</div>`).join('')}
+  {const dp=drStaSheets();if(dp.length)h+=`<div id="drStaSheets" class="mute" style="margin:14px 0 2px;font-weight:700;color:var(--brand)">▼ ผัง STA เฉพาะงานระบายน้ำ · ${dp.length} แผ่น</div>`+dp.map((x,i)=>`<div class="shw"><div class="mute" style="margin:6px 0 2px">ผัง STA งานระบายน้ำ แผ่นที่ ${i+1} / ${dp.length}</div>${x}</div>`).join('')}
   {const ds=drProfSheets();if(ds.length)h+=`<div id="drSheets" class="mute" style="margin:14px 0 2px;font-weight:700;color:var(--brand)">▼ แผ่น PROFILE ระบบระบายน้ำ · ${ds.length} แผ่น</div>`+ds.map((x,i)=>`<div class="shw"><div class="mute" style="margin:6px 0 2px">PROFILE ระบบระบายน้ำ แผ่นที่ ${i+1} / ${ds.length}</div>${x}</div>`).join('')}
   box.innerHTML=h;[['showPC','hidePC'],['showPT','hidePT'],['showDR','hideDR']].forEach(([i,k])=>{const c=$(i);if(c){c.checked=!G()[k];c.onchange=()=>{G()[k]=!c.checked;save(true);renderPlan()}}});{const ce=$('ovEnvT');if(ce){ce.checked=!!G().ovEnv;ce.onchange=()=>{G().ovEnv=ce.checked;save(true);renderPlan()}}}
   $('legend').innerHTML=M.un?`<span class="warn">ไม่แสดงใน PLAN ${M.un} รายการ (ยังไม่ระบุ STA หรือ L/C/R)</span>`:'';
@@ -4472,7 +4530,7 @@ function drProfSheets(){
       T(W-36,52,`แผ่นที่ ${sheetNo} / ${tot}`,16,'text-anchor="end"');
       T(32,80,`${r.name||'ท่อระบายน้ำ'} · ${DR_SIDE[sdk]||''} · เริ่มที่ STA ${fmtSta(a0)} · ความยาวแนวท่อ ${f2(Lm)} ม. (แสดงระยะ ${f2(ps)} – ${f2(pe)} ม.) · ท่อ Ø${f2(dia)} ม. · มาตราส่วน แนวนอน 1:${Nh} แนวตั้ง 1:50`,15,'fill="#333"');
       T(32,100,`${P0.name||''}${P0.route?' · '+P0.route:''}`,13,'fill="#666"');
-      const xa=X(ps),xb=X(pe);
+      const pad=Math.min(70,Math.max(tl,bl+2*wall)/2*mhk+14),xa=Math.max(26,X(ps)-pad),xb=Math.min(W-26,X(pe)+pad);
       o.push(`<clipPath id="k${id}"><rect x="${(xa-4).toFixed(1)}" y="110" width="${(xb-xa+8).toFixed(1)}" height="700"/></clipPath><g clip-path="url(#k${id})">`);
       o.push(`<rect x="${xa}" y="${Y0}" width="${xb-xa}" height="330" fill="url(#e${id})"/>`);
       const mhX=e=>X((e.a+e.b)/2),hO=(bl/2+wall)*mhk,hI=bl/2*mhk,hS=Math.max(tl,bl+2*wall)/2*mhk,hOp=Math.min(.30,bl/2-.05)*mhk;
@@ -4498,9 +4556,9 @@ function drProfSheets(){
       o.push(`<line x1="${xa}" y1="${Y0}" x2="${xb}" y2="${Y0}" stroke="#222" stroke-width="2"/>`);T(xa+4,Y0+16,'ระดับดินเดิม',11,'fill="#666" paint-order="stroke" stroke="#fff" stroke-width="3"');
       const yA=Y0+365;o.push(`<line x1="${xa}" y1="${yA}" x2="${xb}" y2="${yA}" stroke="#222"/>`);
       const stp=Nh<=250?5:10;for(let s=Math.ceil(ps/stp)*stp;s<=pe+1e-6;s+=stp){const x=X(s);o.push(`<line x1="${x.toFixed(1)}" y1="${yA}" x2="${x.toFixed(1)}" y2="${yA+8}" stroke="#c0392b" stroke-width="1.4"/>`);T(x,yA+24,f2(s),11,'text-anchor="middle"')}
-      o.push('</g>');T(X0,yA+56,'หมายเหตุ: แกนนอนคือระยะตามแนวท่อ (ม.) นับจากจุดเริ่มที่ผู้ใช้ระบุ · ระยะทั้งหมดวัดขอบถึงขอบ · ความลึกบ่อพักวัดจากระดับดินเดิม (ไม่ระบุ = 1.00 ม.) · ท่อ Ø'+f2(dia)+' ม. วาดตามขนาดจริง ท้องท่อยกสูงจากพื้นบ่อพัก '+f2(LF)+' ม. · ลาดตามความลึกบ่อแต่ละใบ · บ่อพักวาดกว้างขยายเพื่อให้สัดส่วนสมดุล (ความลึก/ท่อ 1:50) ขนาดบ่อในรูปกว้างใน '+f2(bl)+' ม. ผนัง '+f2(wall)+' ม. ปากบ่อ Ø'+f2(2*hOp/mhk)+' ม. · ท่อสาขาไม่แสดงในแผ่นนี้',11,'fill="#555"');
+      o.push('</g>');{const nt='หมายเหตุ: แกนนอนคือระยะตามแนวท่อ (ม.) นับจากจุดเริ่มที่ผู้ใช้ระบุ · ระยะทั้งหมดวัดขอบถึงขอบ · ความลึกบ่อพักวัดจากระดับดินเดิม (ไม่ระบุ = 1.00 ม.) · ท่อ Ø'+f2(dia)+' ม. วาดตามขนาดจริง ท้องท่อยกสูงจากพื้นบ่อพัก '+f2(LF)+' ม. · ลาดตามความลึกบ่อแต่ละใบ · บ่อพักวาดกว้างขยายเพื่อให้สัดส่วนสมดุล (ความลึก/ท่อ 1:50) ขนาดบ่อในรูปกว้างใน '+f2(bl)+' ม. ผนัง '+f2(wall)+' ม. ปากบ่อ Ø'+f2(2*hOp/mhk)+' ม. · ท่อสาขาไม่แสดงในแผ่นนี้';thWrap(nt,125).forEach((u,i)=>T(X0,yA+56+i*15,u,11,'fill="#555"'))}
       {const need=wall+LF+dia,bad=Q.el.filter(e=>e.t==='MH'&&e.b>=ps&&e.a<=pe&&mhD(e)<need-1e-9);
-       if(bad.length)T(X0,yA+76,'⚠ '+bad.map(e=>'MH-'+(e.i+1)).join(', ')+' ลึกไม่พอสำหรับท่อ Ø'+f2(dia)+' ม. (ต้องลึกอย่างน้อย '+f2(need)+' ม. จากระดับดิน) — ระบุความลึกบ่อเพิ่ม',12,'fill="#b3261e" font-weight="700"')}
+       if(bad.length)T(X0,yA+104,'⚠ '+bad.map(e=>'MH-'+(e.i+1)).join(', ')+' ลึกไม่พอสำหรับท่อ Ø'+f2(dia)+' ม. (ต้องลึกอย่างน้อย '+f2(need)+' ม. จากระดับดิน) — ระบุความลึกบ่อเพิ่ม',12,'fill="#b3261e" font-weight="700"')}
       o.push('</svg>');out.push(o.join(''))}});
   return out}
 
