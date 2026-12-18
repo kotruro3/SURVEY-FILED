@@ -2975,10 +2975,10 @@ function mmBuildBase(){const ma=maGet(),g=G(),V=mmView2(gnum(g.mpScale,0)||0);MM
     o.push(`<text x="${(x+19).toFixed(1)}" y="${(y-24).toFixed(1)}" font-size="12.5" font-weight="700" fill="#0d47a1" ${HALO}>${esc(nm)}</text><text x="${(x+19).toFixed(1)}" y="${(y-10).toFixed(1)}" font-size="10.5" fill="#222" ${HALO}>${s.lat.toFixed(6)}, ${s.lon.toFixed(6)}</text>`)});
 
   // v143: กรอบ DATA PROJECT (ไฮไลท์) + ลูกศรชี้จุดที่ตั้งก่อสร้าง
-  if(g.mpDp!==false&&sitesGet().length){const P_=S.proj||{},ss=sitesGet(),pts=ss.map(s=>[X(s.lon),Y(s.lat)]);
+  if(g.mpDp!==false&&(sitesGet().length||ma)){const P_=S.proj||{},ss0=sitesGet(),ss=ss0.length?ss0:[{lat:ma.lat,lon:ma.lon,c:1}],pts=ss.map(s=>[X(s.lon),Y(s.lat)]);
     const dl=[['โครงการ',P_.name],['สายทาง/ตอน',P_.route],['หน่วยงาน',P_.agency],['ที่ตั้ง',locText()],['ผู้สำรวจ',P_.who],['วันที่',P_.date]].filter(r=>r[1]);
     const ln=[];dl.forEach(([k,v])=>{const t=k+': '+v,mx=46;for(let i=0;i<t.length;i+=mx)ln.push((i?'   ':'')+t.slice(i,i+mx))});
-    ss.forEach((s,i)=>{ln.push('จุด '+(i+1)+': '+s.lat.toFixed(6)+', '+s.lon.toFixed(6))});
+    ss.forEach((s,i)=>{ln.push((s.c?'ศูนย์กลางบริเวณ: ':'จุด '+(i+1)+': ')+s.lat.toFixed(6)+', '+s.lon.toFixed(6))});
     const bw=330,bh=30+ln.length*15+8,m=14,cs=[[FX+m,FY+m],[FX+FW-m-bw,FY+m],[FX+m,FY+FH-m-bh-26],[FX+FW-m-bw,FY+FH-m-bh-26]];
     let best=cs[0],bd=-1;cs.forEach(c=>{const cx=c[0]+bw/2,cy=c[1]+bh/2,d=Math.min(...pts.map(p=>Math.hypot(p[0]-cx,p[1]-cy)));if(d>bd){bd=d;best=c}});
     const [bx,by]=best,cx=bx+bw/2,cy=by+bh/2;
