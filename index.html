@@ -297,8 +297,8 @@ input.ovr{border-color:#e08a00!important;background:#fff6e0!important}.mjtop{mar
 <nav>
   <button data-t="t0" class="on" title="ขั้นที่ 1 — ข้อมูลโครงการ โลโก้ ผู้ลงนาม และ Title block">① DATA PROJECT</button>
   <button data-t="t5" title="ขั้นที่ 2 — กำหนดพิกัดและบริเวณสถานที่ก่อสร้าง ว่าอยู่ตรงส่วนไหนของโลก">② LOCATION</button>
-  <button data-t="t3" title="ขั้นที่ 3 — วาดแปลนและรูปตัด แล้วดูว่า PLAN อยู่ส่วนไหนของพื้นที่">③ STA</button>
-  <button data-t="t10" title="ขั้นที่ 4 — แนวทางและ STA จากแผนที่ออนไลน์ (ขั้นประมาณการก่อนลงสำรวจจริง)">④ MAP ROUTE</button>
+  <button data-t="t10" title="ขั้นที่ 3 — แนวทางและ STA จากแผนที่ออนไลน์ (ขั้นประมาณการก่อนลงสำรวจจริง)">③ MAP ROUTE</button>
+  <button data-t="t3" title="ขั้นที่ 4 — วาดแปลนและรูปตัด แล้วดูว่า PLAN อยู่ส่วนไหนของพื้นที่">④ STA</button>
   <button data-t="t1" title="ขั้นที่ 5 — กำหนดงาน/ออกแบบ จากข้อมูลสำรวจ STA แล้วคิดปริมาณ-ราคา">⑤ MAKE JOB</button>
   <button data-t="t9" title="ขั้นที่ 6 — งานระบายน้ำ (ท่อ + บ่อพัก + คืนผิว) ตาม STA">⑥ งานระบายน้ำ</button>
   <button data-t="t6" title="ขั้นที่ 7 — รูปถ่ายสภาพปัจจุบันภาคสนามเพื่อวิเคราะห์">⑦ PHOTO</button>
@@ -356,7 +356,7 @@ input.ovr{border-color:#e08a00!important;background:#fff6e0!important}.mjtop{mar
    <div class="bar" style="align-items:center"><img id="tbLogoImg" style="display:none;height:64px;max-width:160px;object-fit:contain;border:1px solid var(--line);background:#fff;border-radius:6px"><span id="tbLogoNo" class="mute">ยังไม่มีโลโก้</span>
     <label class="b ghost sm" style="cursor:pointer;margin:0">📷 เพิ่มรูป / เลือกไฟล์<input type="file" id="tbLogoFile" accept="image/*" style="display:none"></label><button class="b ghost sm" id="tbLogoDel" style="display:none;color:#b3261e">🗑 ลบโลโก้</button></div>
    <div style="font-weight:700;margin-top:8px">2) แผนที่สังเขปและที่ตั้ง</div>
-   <div class="mute">แผนที่สังเขปสร้างจากแท็บ ② LOCATION (บริเวณ จุดที่ตั้ง และเส้นที่วาด) · ในแผ่นแบบของแท็บ ③ STA (PLAN / PROFILE / SECTION) <b>ไม่แสดงช่องแผนที่สังเขป</b> เพื่อเพิ่มพื้นที่ให้ข้อความของ Title block</div>
+   <div class="mute">แผนที่สังเขปสร้างจากแท็บ ② LOCATION (บริเวณ จุดที่ตั้ง และเส้นที่วาด) · ในแผ่นแบบของแท็บ ④ STA (PLAN / PROFILE / SECTION) <b>ไม่แสดงช่องแผนที่สังเขป</b> เพื่อเพิ่มพื้นที่ให้ข้อความของ Title block</div>
    <div style="font-weight:700;margin-top:8px">3) โครงการ / ชื่องาน</div>
    <div class="grid g2"><div><label>โครงการ / ชื่องาน (เว้นว่าง = ใช้ชื่อโครงการด้านบน)</label><input data-tb="work" type="text" placeholder=""></div><div><label>ชื่อแผ่นงานแผนที่</label><input data-tb="sheetName" type="text" placeholder="แผนที่สังเขปที่ตั้งโครงการ"></div></div>
    <div style="font-weight:700;margin-top:8px">4) ผู้ลงนาม</div><div style="border:1px solid var(--line);border-radius:8px;padding:8px;margin:6px 0"><div style="font-weight:700;margin-bottom:4px">เขียนแบบ / สำรวจ</div><div class="mute" style="margin:0 0 4px">ลงชื่อ ........................ (เซ็นด้วยมือบนแบบพิมพ์)</div><div class="grid g2"><div><label>ชื่อ</label><input data-tb="r.draw.n" type="text" placeholder="ชื่อ-นามสกุล"></div><div><label>ตำแหน่ง</label><input data-tb="r.draw.p" type="text" placeholder="ตำแหน่ง"></div></div></div><div style="border:1px solid var(--line);border-radius:8px;padding:8px;margin:6px 0"><div style="font-weight:700;margin-bottom:4px">วิศวกร</div><div class="mute" style="margin:0 0 4px">ลงชื่อ ........................ (เซ็นด้วยมือบนแบบพิมพ์)</div><div class="grid g2"><div><label>ชื่อ</label><input data-tb="r.eng.n" type="text" placeholder="ชื่อ-นามสกุล"></div><div><label>ตำแหน่ง</label><input data-tb="r.eng.p" type="text" placeholder="ตำแหน่ง"></div></div></div><div style="border:1px solid var(--line);border-radius:8px;padding:8px;margin:6px 0"><div style="font-weight:700;margin-bottom:4px">ตรวจสอบ</div><div class="mute" style="margin:0 0 4px">ลงชื่อ ........................ (เซ็นด้วยมือบนแบบพิมพ์)</div><div class="grid g2"><div><label>ชื่อ</label><input data-tb="r.chk.n" type="text" placeholder="ชื่อ-นามสกุล"></div><div><label>ตำแหน่ง</label><input data-tb="r.chk.p" type="text" placeholder="ตำแหน่ง"></div></div></div><div style="border:1px solid var(--line);border-radius:8px;padding:8px;margin:6px 0"><div style="font-weight:700;margin-bottom:4px">เห็นชอบ</div><div class="mute" style="margin:0 0 4px">ลงชื่อ ........................ (เซ็นด้วยมือบนแบบพิมพ์)</div><div class="grid g2"><div><label>ชื่อ</label><input data-tb="r.agr.n" type="text" placeholder="ชื่อ-นามสกุล"></div><div><label>ตำแหน่ง</label><input data-tb="r.agr.p" type="text" placeholder="ตำแหน่ง"></div></div></div><div style="border:1px solid var(--line);border-radius:8px;padding:8px;margin:6px 0"><div style="font-weight:700;margin-bottom:4px">อนุมัติ</div><div class="mute" style="margin:0 0 4px">ลงชื่อ ........................ (เซ็นด้วยมือบนแบบพิมพ์)</div><div class="grid g2"><div><label>ชื่อ</label><input data-tb="r.apv.n" type="text" placeholder="ชื่อ-นามสกุล"></div><div><label>ตำแหน่ง</label><input data-tb="r.apv.p" type="text" placeholder="ตำแหน่ง"></div></div></div>
@@ -424,7 +424,7 @@ input.ovr{border-color:#e08a00!important;background:#fff6e0!important}.mjtop{mar
    <div class="bar" style="gap:6px 18px;margin:6px 0"><label class="mck"><input type="checkbox" id="xpOsm" checked><span>รวมข้อมูลสภาพแวดล้อมจาก OSM (ถนน แม่น้ำ พื้นที่ สถานที่)</span></label><label class="mck"><input type="checkbox" id="xpAnn" checked><span>รวมสิ่งที่วาดเอง (เส้น รูปทรง ข้อความ หมุด)</span></label></div>
    <div class="bar"><button class="b" id="xpDxf">⬇ ดาวน์โหลด .dxf</button></div>
    <div class="mute">ไฟล์เป็น 2 มิติ แยกเลเยอร์ (บริเวณ, จุดที่ตั้ง, แนวทาง PL_*, OSM_*, ANN_*) · พื้นหลังภาพถ่าย/แผนที่ในรูปเป็นภาพ ไม่ใช่เส้น จึงไม่อยู่ใน DXF (ข้อมูลเส้นมาจาก OSM) · SketchUp ฟรีรุ่นเว็บนำเข้า DXF ไม่ได้ ต้องเป็น SketchUp Pro หรือเปิดใน AutoCAD แล้วบันทึกเป็น DWG</div></div>
-  <div class="bar" style="margin:14px 0"><button class="b" id="xpNext">ขั้นตอนถัดไป → ③ STA</button></div>
+  <div class="bar" style="margin:14px 0"><button class="b" id="xpNext">ขั้นตอนถัดไป → ③ MAP ROUTE</button></div>
 </section>
 
 <section class="tab" id="t6">
@@ -517,7 +517,7 @@ input.ovr{border-color:#e08a00!important;background:#fff6e0!important}.mjtop{mar
   </div>
   <div class="card">
     <h3 style="margin:0 0 8px">📘 ปกรูปเล่มโครงการ (A4 แนวนอน)</h3>
-    <div class="mute">สร้างจาก DATA PROJECT (ชื่อโครงการ · หน่วยงาน · สายทาง · ที่ตั้ง · ผู้สำรวจ · วันที่ · รหัส) และ LOGO หน่วยงาน (ใส่โลโก้ที่แท็บ ② LOCATION → ตารางมุมแบบ)</div>
+    <div class="mute">สร้างจาก DATA PROJECT (ชื่อโครงการ · หน่วยงาน · สายทาง · ที่ตั้ง · ผู้สำรวจ · วันที่ · รหัส) และ LOGO หน่วยงาน (ใส่โลโก้ที่แท็บ ① DATA PROJECT → ตารางมุมแบบ)</div>
     <div class="bar"><label style="margin:0">หัวเรื่องรอง</label><input id="cvSub" style="flex:1;min-width:200px" placeholder="เช่น รูปเล่มแบบแปลนและประมาณราคา"></div>
     <div class="bar"><button class="b" id="cvPngB">⬇ ปก PNG</button><button class="b" id="cvPdfB">⬇ ปก PDF</button><button class="b" id="cvBook">📘 รวมเล่ม PDF (ปก + แผนที่ + PLAN + PROFILE)</button></div>
   </div>
@@ -1635,7 +1635,7 @@ function sheetSvg(M,idx){
   o.push(`<text x="${(bx+4*sb*k+12).toFixed(1)}" y="${by+9}" font-size="12">ม.</text>`);
   // ---- right panel: legend + items ----
   const px=1125,pw=340;
-  o.push(`<rect x="${px}" y="60" width="${pw}" height="550" fill="#f7f9fb" stroke="#333"/><text x="${px+12}" y="86" font-size="17" font-weight="700" fill="#1f3a5f">สัญลักษณ์ / รายการงาน</text>`);
+  o.push(`<rect x="${px}" y="60" width="${pw}" height="430" fill="#f7f9fb" stroke="#333"/><text x="${px+12}" y="86" font-size="17" font-weight="700" fill="#1f3a5f">สัญลักษณ์ / รายการงาน</text>`);
   const cats=new Map();inR.forEach(b=>{const c=b.it?b.it.cat:{k:'?',name:'ไม่พบรหัส',color:'#8e8e8e'};cats.set(c.k,c)});
   let y=110;[...cats.values()].slice(0,8).forEach(c=>{o.push(`<rect x="${px+12}" y="${y-12}" width="22" height="14" fill="${c.color}" stroke="#333"/><text x="${px+44}" y="${y}" font-size="13">${esc(cut(c.name,32))}</text>`);y+=22});
   o.push(`<rect x="${px+12}" y="${y-12}" width="22" height="14" fill="#a9b1ba" stroke="#2b2f36"/><text x="${px+44}" y="${y}" font-size="13">ผิวทาง (กว้างตามช่วงที่กรอก)</text>`);y+=22;
@@ -1646,7 +1646,7 @@ function sheetSvg(M,idx){
   y=drLegend(g,o,px,y);y=obLegend(g,o,px,y);y+=6;if(!M.ov)y=segNote(M,o,px,pw,y,s0,s1);o.push(`<line x1="${px+10}" y1="${y-10}" x2="${px+pw-10}" y2="${y-10}" stroke="#bbb"/><text x="${px+12}" y="${y+8}" font-size="14" font-weight="700" fill="#1f3a5f">${M.ov?'ข้อมูลภาพรวมโครงการ':'รายการงานในแผ่นนี้'}</text>`);y+=30;
   if(M.ov){ovPanel(M,o,px,pw,y,inR,secIn)}else{
   const seen=new Set(),list=[];inR.forEach(b=>{const key=b.code+'|'+b.i;if(seen.has(key))return;seen.add(key);list.push(b)});
-  const maxRows=Math.floor((600-y)/21);
+  const maxRows=Math.floor((480-y)/21);
   list.slice(0,maxRows).forEach(b=>{o.push(`<rect x="${px+12}" y="${y-10}" width="10" height="10" fill="${b.it?b.it.cat.color:'#888'}"/><text x="${px+28}" y="${y}" font-size="12"><tspan font-weight="700">${esc(b.code)}</tspan> ${esc(cut(b.it?b.it.name:'ไม่พบรหัส',17))}</text><text x="${px+pw-10}" y="${y}" font-size="11" fill="#555" text-anchor="end">${fmtSta(b.a)}–${fmtSta(b.b)}</text>`);y+=21});
   if(list.length>maxRows)o.push(`<text x="${px+12}" y="${y}" font-size="12" fill="#777">… และอีก ${list.length-maxRows} รายการ (ดูในตารางสำรวจ)</text>`);
   }
@@ -1659,7 +1659,7 @@ function sheetSvg(M,idx){
     else if(M.pfV)o.push(profV(g,{id:'v'+sid,x:780,y:60,w:330,h:hasSec?640:960,sa,sb,ps}))}
   // title block
   const tbc={cols:2,sheet:M.ov?'ผังบริเวณภาพรวม':`${idx+1} / ${chunks.length}  (STA ${fmtSta(s0+sta0)}–${fmtSta(s1+sta0)})`,scale:'1:'+N};
-  o.push(tbV(px,620,pw,400,{...tbc,keyH:84}));
+  o.push(tbVs(px,500,pw,520,{...tbc,keyH:84},1.25));
   // sections panel
   if(hasSec&&!M.pfB){o.push(`<rect x="30" y="710" width="1080" height="310" fill="#fff" stroke="#333"/>`);
     if(!secIn.length)o.push(`<text x="570" y="870" font-size="15" fill="#888" text-anchor="middle">ไม่มีรูปตัดที่ตำแหน่งในแผ่นนี้</text>`);
@@ -1759,7 +1759,7 @@ function renderSheets(){
   {const ss=secSheets(M);if(ss.length){h+=`<div id="secSheets" class="mute" style="margin:14px 0 2px;font-weight:700;color:var(--brand)">▼ แผ่นรูปตัด SECTION (ต่อท้ายแผ่น PLAN / PROFILE) · ${ss.length} แผ่น</div>`+ss.map((x,i)=>`<div class="shw"><div class="mute" style="margin:6px 0 2px">แผ่นรูปตัดที่ ${i+1} / ${ss.length}</div>${x}</div>`).join('')}}
   {const dp=drStaSheets();if(dp.length)h+=`<div id="drStaSheets" class="mute" style="margin:14px 0 2px;font-weight:700;color:var(--brand)">▼ ผัง STA เฉพาะงานระบายน้ำ · ${dp.length} แผ่น</div>`+dp.map((x,i)=>`<div class="shw"><div class="mute" style="margin:6px 0 2px">ผัง STA งานระบายน้ำ แผ่นที่ ${i+1} / ${dp.length}</div>${x}</div>`).join('')}
   {const ds=drProfSheets();if(ds.length)h+=`<div id="drSheets" class="mute" style="margin:14px 0 2px;font-weight:700;color:var(--brand)">▼ แผ่น PROFILE ระบบระบายน้ำ · ${ds.length} แผ่น</div>`+ds.map((x,i)=>`<div class="shw"><div class="mute" style="margin:6px 0 2px">PROFILE ระบบระบายน้ำ แผ่นที่ ${i+1} / ${ds.length}</div>${x}</div>`).join('')}
-  box.innerHTML=h;[['showPC','hidePC'],['showPT','hidePT'],['showDR','hideDR']].forEach(([i,k])=>{const c=$(i);if(c){c.checked=!G()[k];c.onchange=()=>{G()[k]=!c.checked;save(true);renderPlan()}}});{const ce=$('ovEnvT');if(ce){ce.checked=!!G().ovEnv;ce.onchange=()=>{G().ovEnv=ce.checked;save(true);renderPlan()}}}
+  box.innerHTML=pkTxt(h);[['showPC','hidePC'],['showPT','hidePT'],['showDR','hideDR']].forEach(([i,k])=>{const c=$(i);if(c){c.checked=!G()[k];c.onchange=()=>{G()[k]=!c.checked;save(true);renderPlan()}}});{const ce=$('ovEnvT');if(ce){ce.checked=!!G().ovEnv;ce.onchange=()=>{G().ovEnv=ce.checked;save(true);renderPlan()}}}
   $('legend').innerHTML=M.un?`<span class="warn">ไม่แสดงใน PLAN ${M.un} รายการ (ยังไม่ระบุ STA หรือ L/C/R)</span>`:'';
   const gi=$('geoInfo');if(gi)gi.innerHTML=`ได้ <b>1 แผ่นผังบริเวณภาพรวม + ${M.chunks.length} แผ่นแยกช่วง</b> · มาตราส่วน <b>1:${M.N}</b> (${g.scale?'กำหนดเอง':'อัตโนมัติ'}) · ความยาวแนวทาง ${Math.round(M.total*10)/10} ม. (STA ${fmtSta(M.sta0)} – ${fmtSta(M.sta0+M.total)})`+(()=>{const pls=(g.pl||[]).filter(p=>!p.lead&&p._b>p._a);return `<div class="mute" style="margin-top:4px">แผ่นแยกช่วง (รวมหลายช่วง STA ไว้ในแผ่นเดียวอัตโนมัติตามมาตราส่วน): ${M.chunks.map((c,i)=>{const n=pls.filter(p=>p._a<M.sta0+c[1]-1e-6&&p._b>M.sta0+c[0]+1e-6).length;return `<b>แผ่น ${i+1}</b> STA ${fmtSta(M.sta0+c[0])}–${fmtSta(M.sta0+c[1])} (${n} ช่วงทาง)`}).join(' · ')}</div>`})()}
 function planSvgs(){return [...$('planbox').querySelectorAll('svg.sheet')]}
@@ -2439,10 +2439,10 @@ const HELP={
  PLAN_EMPTY:d=>{const s=[];const g=(typeof S!=='undefined'&&S.geo)||{};
   let nb=0,nsv=0;try{nb=geoBars().bars.length}catch(e){}try{nsv=planSvgs().length}catch(e){}
   if(nsv>0)return{t:'สร้างภาพ PLAN เป็นไฟล์ภาพไม่สำเร็จ',w:'แปลนแสดงบนหน้าจอได้ แต่เบราว์เซอร์แปลงเป็นไฟล์ PNG ไม่ได้ (พบบ่อยในเบราว์เซอร์ที่จำกัดหน่วยความจำ หรือแผ่นใหญ่มาก)',s:['ลองกดอีกครั้ง 1 ครั้ง','ปิดแท็บอื่นๆ เพื่อคืนหน่วยความจำ แล้วลองใหม่','ใช้ปุ่ม PDF แทน (ได้ภาพแปลนเหมือนกัน)','ลองเปิดแอปด้วย Chrome / Safari เวอร์ชันล่าสุด']};
-  s.push('เปิดแท็บ ③ STA แล้วดูว่ากรอบภาพแปลนแสดงภาพจริงหรือขึ้นข้อความ "ยังไม่มีข้อมูลสำหรับสร้างแปลน"');
+  s.push('เปิดแท็บ ④ STA แล้วดูว่ากรอบภาพแปลนแสดงภาพจริงหรือขึ้นข้อความ "ยังไม่มีข้อมูลสำหรับสร้างแปลน"');
   s.push('มี 2 วิธีให้ภาพแปลนขึ้น — เลือกวิธีใดวิธีหนึ่ง:');
   s.push('  วิธี ก) ไปแท็บ ⑤ MAKE JOB กรอกอย่างน้อย 1 แถวที่มี "STA เริ่ม/สิ้นสุด" และเลือกตำแหน่ง L / C / R แล้ว (แถวที่ว่างจะไม่ถูกนำมาวาด)');
-  s.push('  วิธี ข) (แนะนำ) ในแท็บ ③ STA ขั้น ① กด "＋ ช่วงตรง" เพื่อบันทึกผังช่วงแรก แล้วภาพแปลนจะขึ้นทันที');
+  s.push('  วิธี ข) (แนะนำ) ในแท็บ ④ STA ขั้น ① กด "＋ ช่วงตรง" เพื่อบันทึกผังช่วงแรก แล้วภาพแปลนจะขึ้นทันที');
   s.push('ตรวจว่าแถวในตาราง ⑤ มีข้อมูลครบ: STA ใส่ในรูปแบบ 0+000 หรือ 0+120 และเลือก L/C/R อย่างน้อย 1 ช่อง');
   s.push('กลับมากดปุ่มเดิมอีกครั้ง');
   return{t:'ยังไม่มีภาพ PLAN',w:'แอปยังไม่มีข้อมูลพอสำหรับวาดแปลน ('+(nb?'พบ '+nb+' แถวในตาราง':'ยังไม่พบแถวที่ใช้วาดได้')+', แนวทาง '+((g.segs||[]).length)+' ช่วง, รูปตัด '+((g.secs||[]).length)+' จุด)',s}},
@@ -2990,7 +2990,7 @@ function mmLegendFn(x,y0,w,hAv){const g=G(),ma=maGet(),B=MMB,o=[],{PX}=A4;let y=
       const ll=a.pts[0];T(x+32,y+3,ll[0].toFixed(6)+', '+ll[1].toFixed(6),8.5,'fill="#555"');y+=13}}
   if(!g.osm&&y<lim-10)T(x+6,y+8,'(ยังไม่ได้ดึงข้อมูล OSM)',9,'fill="#b3261e"');
   return o.join('')}
-function mmPanelInner(){const{PX,PW,FY,FH}=A4;return tbV(PX,FY,PW,FH,{cols:1,legend:mmLegendFn,scale:'1:'+MMV.N+' ('+paperId()+')',coord:tbCoord()})}
+function mmPanelInner(){const{PX,PW,FY,FH}=A4;return tbVs(PX,FY,PW,FH,{cols:1,legend:mmLegendFn,scale:'1:'+MMV.N+' ('+paperId()+')',coord:tbCoord()})}
 function mmDrawPanel(){const el=$('mmPanel');if(el&&MMB)el.innerHTML=mmPanelInner()}
 // ---- ประกอบแผ่น ----
 function mmBuildBase(){const ma=maGet(),g=G(),V=mmView2(gnum(g.mpScale,0)||0);MMV=V;
@@ -3020,7 +3020,8 @@ function mmBuildBase(){const ma=maGet(),g=G(),V=mmView2(gnum(g.mpScale,0)||0);MM
     o.push(`<g class="mmDp"><rect x="${bx+3}" y="${by+3}" width="${bw}" height="${bh}" rx="6" fill="#000" opacity=".18"/><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="6" fill="#fff8c4" stroke="#e65100" stroke-width="3"/><rect x="${bx}" y="${by}" width="7" height="${bh}" rx="3" fill="#d32f2f"/><text x="${bx+16}" y="${by+19}" font-size="13" font-weight="700" fill="#b71c1c">DATA PROJECT — ${esc(S.code||'')}</text>`+ln.map((t,i)=>`<text x="${bx+16}" y="${by+38+i*15}" font-size="11" fill="#222" xml:space="preserve">${esc(t)}</text>`).join('')+`</g>`)}
   o.push(`<g class="mmCompass" transform="translate(${FX+FW-44},${FY+44})" opacity=".9"><circle r="27" fill="#fbf8ef" stroke="#8d8672" stroke-width="1.2"/><circle r="22" fill="none" stroke="#b9b29a" stroke-dasharray="2 3"/><polygon points="0,-24 5,0 0,24 -5,0" fill="#6f6a58"/><polygon points="-24,0 0,-5 24,0 0,5" fill="#9a947e"/><polygon points="0,-24 5,0 -5,0" fill="#b71c1c"/><text y="-30" font-size="13" font-weight="700" text-anchor="middle" fill="#333">N</text></g>`);
   MMB={key,html:o.join(''),used,V};return MMB}
-function mmFullSvg(B){const{W,H,FX,FY,FW,FH}=A4,V=B.V,g=G();
+function mmFullSvg(B){return pkTxt(mmFullSvg0(B))}
+function mmFullSvg0(B){const{W,H,FX,FY,FW,FH}=A4,V=B.V,g=G();
   const nice=[5,10,20,50,100,200,500,1000,2000,5000,10000],nb=nice.reduce((p,c)=>Math.abs(c/V.mpp-150)<Math.abs(p/V.mpp-150)?c:p),bw=nb/V.mpp,bx=FX+18,by=FY+FH-30;
   const sb=`<rect x="${bx-8}" y="${by-24}" width="${bw+76}" height="44" fill="#fff" fill-opacity=".88"/><rect x="${bx}" y="${by}" width="${bw/2}" height="6" fill="#000"/><rect x="${bx+bw/2}" y="${by}" width="${bw/2}" height="6" fill="#fff" stroke="#000"/><text x="${bx}" y="${by-6}" font-size="11">0</text><text x="${bx+bw}" y="${by-6}" font-size="11" text-anchor="middle">${nb>=1000?nb/1000+' กม.':nb+' ม.'}</text><text x="${bx}" y="${by+18}" font-size="11" font-weight="700">มาตราส่วน 1:${V.N} (A4)</text>`;
   const bgA=g.mpBg&&MMT.tiles&&MM_SRC[g.mpBg]?MM_SRC[g.mpBg].a:'',cr=(g.osm||bgA)?`<text x="${FX+FW-6}" y="${FY+FH-5}" font-size="9" text-anchor="end" fill="#333" stroke="#fff" stroke-width="3.5" paint-order="stroke">${[bgA&&'ภาพพื้นหลัง '+bgA,g.osm&&g.mpIll!==false&&'ข้อมูลสภาพแวดล้อม © OpenStreetMap contributors (ODbL) ดึงเมื่อ '+g.osm.t].filter(Boolean).join(' · ')}</text>`:'';
@@ -3485,7 +3486,8 @@ function profV(g,B){const{x,y,w,h,sa,sb,ps,id}=B,D=ps.D,o=[],T=(px,py,t,sz,ex)=>
     if(D){const z=D.f(v.s);if(z!=null)T(tx+colW*2.5,yy+3.5,elF(z),10,`text-anchor="middle" fill="${FNC}" font-weight="700"`)}});
   return o.join('')}
 // ---- แผ่น PROFILE แยก ----
-function profSvgs(g){const e=elN(g),ps=profScale(g);if(!ps)return[];
+function profSvgs(g){return profSvgs0(g).map(pkTxt)}
+function profSvgs0(g){const e=elN(g),ps=profScale(g);if(!ps)return[];
   const W=1485,H=1050,Nh=gnum(e.hs,1000),ph=U5()/Nh,iv=Math.max(1,gnum(e.iv,20)),LW=100,bx=30,bw=W-60,cx0=bx+LW;
   const Ls=Math.max(1,Math.floor((bw-LW-30)/ph/iv))*iv,[ss,se]=elRange(g),sheets=[];let a=ss;while(a<se-1e-6||!sheets.length){sheets.push([a,Math.min(se,a+Ls)]);a+=Ls;if(sheets.length>200)break}
   return sheets.map(([sa,sb],idx)=>{const o=[];const X=s=>cx0+14+(s-sa)*ph;
@@ -3759,7 +3761,7 @@ function shMode(on){SH.on=on;if(on&&typeof LBL!=='undefined'&&LBL.on)lblMode(fal
 })();
 
 
-// ===== v113: ④ MAP ROUTE — แนวทาง/STA จากแผนที่ออนไลน์ (ขั้นประมาณการ) แยกจากขั้นสำรวจจริง =====
+// ===== v113: ③ MAP ROUTE — แนวทาง/STA จากแผนที่ออนไลน์ (ขั้นประมาณการ) แยกจากขั้นสำรวจจริง =====
 const MR_ST={map:['MAP','ประมาณการจากแผนที่ (ยังไม่ได้ลงสำรวจ)','#b36b00'],field:['FIELD','สำรวจจริงภาคสนาม','#1e7a3c']};
 function mrData(){const g=G();if(!g.mr)g.mr={pts:[],R:''};if(!g.mr.pts)g.mr.pts=[];if(!g.mr.br)g.mr.br=[];return g.mr}
 let MR={map:null,lay:null,add:true,sel:null,cur:null};
@@ -3801,9 +3803,9 @@ function mrAct(){const box=$('mrAct');if(!box)return;const d=mrData(),rows=mrCal
   else box.innerHTML=d.pts.length?'<div class="mute">แตะหมุดบนสายหลักเพื่อเลือก แล้วกด "สร้างทางแยกที่จุดนี้" เพื่อวางแนวแขนง</div>':''}
 function mrTable(){const box=$('mrTbl');if(!box)return;const rows=mrCalc(),g=G(),d=mrData(),brs=mrBr(rows);
   box.innerHTML=`<h3 style="margin:0 0 6px">รายการจุดและระยะ — สายหลัก</h3>`+(rows.length?`<div style="overflow:auto"><table><thead><tr><th>จุด</th><th>ละติจูด, ลองจิจูด</th><th>ระยะช่วง (ม.)</th><th>ระยะสะสม (ม.)</th><th>STA</th><th></th></tr></thead><tbody>${rows.map(r=>{const bs=d.br.filter(b=>b.ref===r.q.id).map(b=>b.name);return`<tr><td>${r.i+1}${bs.length?` <span style="color:#8e44ad;font-weight:700">⑂ ${esc(bs.join(', '))}</span>`:''}</td><td>${r.q.lat.toFixed(6)}, ${r.q.lon.toFixed(6)}</td><td>${r.i?nf(r.seg,1):'-'}</td><td>${nf(r.cum,1)}</td><td>${fmtSta(r.sta)}</td><td style="white-space:nowrap"><button class="b ghost sm" data-mr="goto" data-i="${r.i}" title="เลื่อนแผนที่ไปที่จุดนี้">🔍</button><button class="b ghost sm" data-mr="sel" data-i="${r.i}" title="เลือกจุดนี้ (เพื่อสร้างทางแยก)">⑂</button>${r.i<rows.length-1?`<button class="b ghost sm" data-mr="ins" data-i="${r.i}" title="แทรกจุดตรงกลางระหว่างจุดนี้กับจุดถัดไป">＋</button>`:''}<button class="b ghost sm" data-mr="del" data-i="${r.i}" style="color:#b3261e" title="ลบจุดนี้">✕</button></td></tr>`}).join('')}</tbody></table></div>`:'<div class="mute">ยังไม่มีจุด</div>')+
-  `<h3 style="margin:14px 0 6px">แขนง / ทางแยก</h3>`+(d.br.length?`<div style="overflow:auto"><table><thead><tr><th>แขนง</th><th>จุดแยกที่ STA (สายหลัก)</th><th>จำนวนจุด</th><th>ความยาว (ม.)</th><th>STA ของแขนง</th><th>STA ปลายแขนง</th><th></th></tr></thead><tbody>${brs.map(B=>{const b=B.b,end=B.rows[B.rows.length-1];return`<tr><td><span style="color:${B.col};font-weight:700">●</span> <input data-mrbn="${b.id}" value="${esc(b.name)}" style="width:110px"></td><td>${B.jr?'<b>'+fmtSta(B.jr.sta)+'</b> (จุดที่ '+(B.jr.i+1)+')':'<span style="color:#b3261e">ไม่พบจุดแยก</span>'}</td><td>${b.pts.length}</td><td><b>${nf(B.len,1)}</b></td><td><select data-mrbm="${b.id}"><option value="sep"${b.mode==='cont'?'':' selected'}>เริ่ม 0+000 ที่จุดแยก</option><option value="cont"${b.mode==='cont'?' selected':''}>สืบต่อจาก STA จุดแยก</option></select></td><td>${end?fmtSta(end.sta):'-'}</td><td style="white-space:nowrap"><button class="b ghost sm" data-mr="bcont" data-id="${b.id}" title="วางจุดต่อของแขนงนี้">✏ วางจุดต่อ</button><button class="b ghost sm" data-mr="bgoto" data-id="${b.id}">🔍</button><button class="b ghost sm" data-mr="bdel" data-id="${b.id}" style="color:#b3261e">✕</button></td></tr>`}).join('')}</tbody></table></div><div class="mute">ปุ่ม "สร้างผัง STA ในแท็บ ③" ใช้เฉพาะสายหลัก แขนงเก็บไว้เป็นแนวและระยะบนแผนที่ (ยังไม่แปลงเป็นผังแปลน)</div>`:'<div class="mute">ยังไม่มีแขนง — แตะหมุดบนแผนที่แล้วกด "สร้างทางแยกที่จุดนี้"</div>')+
-  `<div class="mute" style="margin-top:6px">STA เริ่มต้น = ${esc(g.sta0||'0+000')} (ตั้งค่าได้ที่แท็บ ③ STA) · ระยะที่แสดงเป็นระยะตรงระหว่างจุด เมื่อสร้างผังจะใส่โค้งตามรัศมีที่ตั้ง ความยาวรวมจึงต่างเล็กน้อย</div>
-  <div class="bar" style="flex-wrap:wrap;margin-top:8px"><button class="b" data-mr="apply"${rows.length>1?'':' disabled'}>✔ สร้างผัง STA ในแท็บ ③ จากสายหลัก</button></div>`}
+  `<h3 style="margin:14px 0 6px">แขนง / ทางแยก</h3>`+(d.br.length?`<div style="overflow:auto"><table><thead><tr><th>แขนง</th><th>จุดแยกที่ STA (สายหลัก)</th><th>จำนวนจุด</th><th>ความยาว (ม.)</th><th>STA ของแขนง</th><th>STA ปลายแขนง</th><th></th></tr></thead><tbody>${brs.map(B=>{const b=B.b,end=B.rows[B.rows.length-1];return`<tr><td><span style="color:${B.col};font-weight:700">●</span> <input data-mrbn="${b.id}" value="${esc(b.name)}" style="width:110px"></td><td>${B.jr?'<b>'+fmtSta(B.jr.sta)+'</b> (จุดที่ '+(B.jr.i+1)+')':'<span style="color:#b3261e">ไม่พบจุดแยก</span>'}</td><td>${b.pts.length}</td><td><b>${nf(B.len,1)}</b></td><td><select data-mrbm="${b.id}"><option value="sep"${b.mode==='cont'?'':' selected'}>เริ่ม 0+000 ที่จุดแยก</option><option value="cont"${b.mode==='cont'?' selected':''}>สืบต่อจาก STA จุดแยก</option></select></td><td>${end?fmtSta(end.sta):'-'}</td><td style="white-space:nowrap"><button class="b ghost sm" data-mr="bcont" data-id="${b.id}" title="วางจุดต่อของแขนงนี้">✏ วางจุดต่อ</button><button class="b ghost sm" data-mr="bgoto" data-id="${b.id}">🔍</button><button class="b ghost sm" data-mr="bdel" data-id="${b.id}" style="color:#b3261e">✕</button></td></tr>`}).join('')}</tbody></table></div><div class="mute">ปุ่ม "สร้างผัง STA ในแท็บ ④" ใช้เฉพาะสายหลัก แขนงเก็บไว้เป็นแนวและระยะบนแผนที่ (ยังไม่แปลงเป็นผังแปลน)</div>`:'<div class="mute">ยังไม่มีแขนง — แตะหมุดบนแผนที่แล้วกด "สร้างทางแยกที่จุดนี้"</div>')+
+  `<div class="mute" style="margin-top:6px">STA เริ่มต้น = ${esc(g.sta0||'0+000')} (ตั้งค่าได้ที่แท็บ ④ STA) · ระยะที่แสดงเป็นระยะตรงระหว่างจุด เมื่อสร้างผังจะใส่โค้งตามรัศมีที่ตั้ง ความยาวรวมจึงต่างเล็กน้อย</div>
+  <div class="bar" style="flex-wrap:wrap;margin-top:8px"><button class="b" data-mr="apply"${rows.length>1?'':' disabled'}>✔ สร้างผัง STA ในแท็บ ④ จากสายหลัก</button></div>`}
 function mrInit(){if(MR.map)return true;if(!window.L){problem('MAP_LIB');return false}
   MR.map=L.map('mrMap');
   // v116: แหล่งแผนที่ฟรีชุดเดียวกับแท็บ ② LOCATION (OSM, Esri ดาวเทียม/ถนน/ภูมิประเทศ, OpenTopoMap, CARTO ...) จำตัวที่เลือกไว้ล่าสุด
@@ -3818,9 +3820,9 @@ function mrFit(){if(!MR.map)return;const p=mrData().pts;if(p.length>1)MR.map.fit
   else if(p.length===1)MR.map.setView([p[0].lat,p[0].lon],18);else{const c=[];S.rows.forEach(r=>{const a=parseLL(r.g1),b=parseLL(r.g2);if(a)c.push(a);if(b)c.push(b)});if(c.length)MR.map.setView([c[0].lat,c[0].lon],17);else MR.map.setView([13.75,100.5],6)}}
 function mrRender(){const box=$('mrBox');if(!box)return;const st=S.stage||'';
   const chip=k=>`<button class="b ${st===k?'':'ghost'}" data-mr="stage" data-v="${k}" style="${st===k?'background:'+MR_ST[k][2]+';border-color:'+MR_ST[k][2]+';color:#fff':''}">${MR_ST[k][0]} · ${MR_ST[k][1]}</button>`;
-  box.innerHTML=`<h3 style="margin:0 0 6px">④ MAP ROUTE — วัดแนวทางและสร้าง STA จากแผนที่ออนไลน์</h3>
+  box.innerHTML=`<h3 style="margin:0 0 6px">③ MAP ROUTE — วัดแนวทางและสร้าง STA จากแผนที่ออนไลน์</h3>
   <div class="mute">ใช้ตอนยังไม่ได้ลงพื้นที่ เพื่อทำแผน/เสนอของบประมาณ · เมื่อได้งบและต้องลงสำรวจจริง ให้ทำสำเนาโครงการเป็นชุด FIELD (ปุ่มด้านล่าง) ชุด MAP ยังอยู่เป็นหลักฐานเดิม</div>
-  <div class="bar" style="flex-wrap:wrap;margin-top:8px"><b>ขั้นตอนของโครงการนี้:</b>${chip('map')}${chip('field')}${st?'<button class="b ghost sm" data-mr="stage" data-v="">ไม่ระบุ</button>':''}<button class="b ghost" data-mr="tofield">⧉ ทำสำเนาเป็นโครงการสำรวจจริง (FIELD)</button><button class="b ghost" data-mr="gostasta">ไปแท็บ ③ STA</button></div>`;
+  <div class="bar" style="flex-wrap:wrap;margin-top:8px"><b>ขั้นตอนของโครงการนี้:</b>${chip('map')}${chip('field')}${st?'<button class="b ghost sm" data-mr="stage" data-v="">ไม่ระบุ</button>':''}<button class="b ghost" data-mr="tofield">⧉ ทำสำเนาเป็นโครงการสำรวจจริง (FIELD)</button><button class="b ghost" data-mr="gostasta">ไปแท็บ ④ STA</button></div>`;
   const ok=mrInit();$('mrR').value=mrData().R||G().rcurve||15;$('mrMode').textContent=MR.add?'✋ หยุดวางจุด (เลื่อนแผนที่)':'📍 กลับไปวางจุด';
   mrTable();mrAct();mrlUI();if(ok){mrDraw();setTimeout(()=>{MR.map.invalidateSize();mrFit()},80)}else{$('mrInfo').textContent=''}}
 async function mrToField(){const p=S;if(!confirm('ทำสำเนา "'+(p.proj.name||'โครงการ')+'" เป็นโครงการสำรวจจริง (FIELD)?\n\nชุดนี้จะไม่ถูกแก้ไข'))return;
@@ -3843,7 +3845,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   else if(a==='bcont'){MR.cur=b.dataset.id;MR.sel=null;mrDraw();mrAct();toast('แตะแผนที่เพื่อวางจุดต่อของแขนง')}
   else if(a==='bgoto'){const bb=d.br.find(x=>x.id===b.dataset.id);if(bb&&MR.map){const pts=[d.pts.find(x=>x.id===bb.ref)].concat(bb.pts).filter(Boolean);if(pts.length>1)MR.map.fitBounds(pts.map(q=>[q.lat,q.lon]),{padding:[30,30],maxZoom:19});else if(pts[0])MR.map.setView([pts[0].lat,pts[0].lon],19);window.scrollTo({top:$('mrMap').getBoundingClientRect().top+scrollY-80,behavior:'smooth'})}}
   else if(a==='bdel'){const bb=d.br.find(x=>x.id===b.dataset.id);if(!bb||!confirm('ลบ '+bb.name+' ('+bb.pts.length+' จุด)?'))return;d.br=d.br.filter(x=>x!==bb);if(MR.cur===bb.id)MR.cur=null;save(true);mrDraw();mrTable();mrAct()}
-  else if(a==='clear'){if(d.pts.length&&!confirm('ล้างจุดบนแผนที่ทั้งหมด ('+d.pts.length+' จุด)? (ผังใน ③ ไม่ถูกแก้)'))return;d.pts=[];d.br=[];MR.cur=null;MR.sel=null;save(true);mrDraw();mrTable();mrAct()}
+  else if(a==='clear'){if(d.pts.length&&!confirm('ล้างจุดบนแผนที่ทั้งหมด ('+d.pts.length+' จุด)? (ผังใน ④ ไม่ถูกแก้)'))return;d.pts=[];d.br=[];MR.cur=null;MR.sel=null;save(true);mrDraw();mrTable();mrAct()}
   else if(a==='fit')mrFit();
   else if(a==='gps'||a==='gpsadd'){if(!navigator.geolocation){problem('GPS_UNSUPPORTED');return}navigator.geolocation.getCurrentPosition(p=>{const la=p.coords.latitude,lo=p.coords.longitude;if(a==='gpsadd'){d.pts.push({id:uid(),lat:la,lon:lo});save(true);mrDraw();mrTable()}if(MR.map)MR.map.setView([la,lo],19)},er=>problem('GPS_FAIL',er&&er.message),{enableHighAccuracy:true,timeout:15000})}
   else if(a==='go'){const q=parseLL($('mrGo').value);if(!q){toast('อ่านพิกัดไม่ได้ — ตัวอย่าง 13.7563, 100.5018',true);return}if(MR.map)MR.map.setView([q.lat,q.lon],18)}
@@ -3852,7 +3854,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   else if(a==='ins'){const p=d.pts[i],q=d.pts[i+1];if(p&&q){d.pts.splice(i+1,0,{id:uid(),lat:(p.lat+q.lat)/2,lon:(p.lon+q.lon)/2});save(true);mrDraw();mrTable()}}
   else if(a==='apply'){if(d.pts.length<2){problem('TR_FEW');return}d.R=gnum($('mrR').value,15);
     const o=d.pts[0],xy=d.pts.map(p=>llToXY(p,o)),r=polyToSegs(xy,d.R);if(!r){problem('TR_DUP');return}
-    const g=G();if(g.segs&&g.segs.length&&!confirm('แทนที่แนวทางเดิมในแท็บ ③ STA ด้วยแนวจากจุดบนแผนที่นี้?'))return;
+    const g=G();if(g.segs&&g.segs.length&&!confirm('แทนที่แนวทางเดิมในแท็บ ④ STA ด้วยแนวจากจุดบนแผนที่นี้?'))return;
     g.hd=r.hd;plFromSegs(g,r.segs);if(parseSta(g.sta0)==null)g.sta0='0+000';g.rcurve=d.R;save(true);toast('✔ สร้างผัง STA จากแผนที่แล้ว ('+r.segs.length+' ช่วง)');showTab('t3')}});
 document.addEventListener('change',e=>{const t=e.target;if(!t)return;if(t.id==='mrR'){mrData().R=gnum(t.value,15);save(true)}
   else if(t.dataset&&t.dataset.mrbn){const b=mrData().br.find(x=>x.id===t.dataset.mrbn);if(b){b.name=t.value.trim()||b.name;save(true);mrDraw();mrTable();mrAct()}}
@@ -3939,7 +3941,7 @@ async function mrlBuild(){
         q.push(`<polyline points="${P.map(p=>(kx_+(p[0]-mx)*sc).toFixed(1)+','+(ky_-(p[1]-my)*sc).toFixed(1)).join(' ')}" fill="none" stroke="#d32f2f" stroke-width="1.4"/>`);
         wins.forEach((u,ui)=>q.push(`<rect x="${(kx_+(u.cx-fwm/2-mx)*sc).toFixed(1)}" y="${(ky_-(u.cy+fhm/2-my)*sc).toFixed(1)}" width="${(fwm*sc).toFixed(1)}" height="${(fhm*sc).toFixed(1)}" fill="${ui===wi?'#f1c40f':'none'}" fill-opacity=".3" stroke="${ui===wi?'#c0392b':'#888'}" stroke-width="${ui===wi?1.6:.7}"/>`))}
       return q.join('')};
-    o.push(tbV(PX,FY,PW,FH,{cols:1,legend,scale:'1:'+N+' ('+c.paper+')',coord:rows[0].q.lat.toFixed(6)+', '+rows[0].q.lon.toFixed(6),sheet:(wi+1)+' / '+n}));
+    o.push(tbVs(PX,FY,PW,FH,{cols:1,legend,scale:'1:'+N+' ('+c.paper+')',coord:rows[0].q.lat.toFixed(6)+', '+rows[0].q.lon.toFixed(6),sheet:(wi+1)+' / '+n}));
     out.push({svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Sarabun,Tahoma,sans-serif">${o.join('')}</svg>`,tiles:!!tiles,s0:w.s0,s1:w.s1})}
   return{sheets:out,N,n,fitNote,paper:c.paper,bg:bgk}}
 async function mrlRun(){if(MRL.busy)return;const box=$('mrlView');if(!box)return;MRL.busy=true;$('mrlNote').textContent='กำลังสร้างหน้าพิมพ์…'+(mrlCfg().bg?' (โหลดภาพพื้นหลังต้องใช้อินเทอร์เน็ต)':'');
@@ -4682,7 +4684,7 @@ function drStaSheets(){
         if(isB||stp>=10||Nh<=100)T(x,yA+(isB?32:24),fmtSta(a0+u),isB?12:10,'text-anchor="middle" fill="#222"'+(isB?' font-weight="700"':''))}
       o.push('</g>');
       T(X0,yA+64,'STA',12,'font-weight="700"');
-      T(xa,yA+84,'หมายเหตุ: ผังนี้แสดงเฉพาะงานระบายน้ำ วาดเป็นแนวตรงตามระยะตามแนวท่อ (ไม่ตามความโค้งของทาง) · STA = STA เริ่มต้นที่ระบุ + ระยะตามแนวท่อ · ระยะห่างจากแนวศูนย์กลางทางตามที่ระบุ · แขนงที่ออกจากบ่อพักแสดงด้วย (ตัดตามขอบแผ่นถ้ายาวเกิน)',11,'fill="#555"');T(xa,yA+102,'รายละเอียดท่อแขนงและงานคืนผิวรายช่วง ดูตารางใต้หัวข้อ "ผัง STA เฉพาะงานระบายน้ำ" ในแท็บ ③ และตารางสรุปในแท็บ ⑥',11,'fill="#555"');
+      T(xa,yA+84,'หมายเหตุ: ผังนี้แสดงเฉพาะงานระบายน้ำ วาดเป็นแนวตรงตามระยะตามแนวท่อ (ไม่ตามความโค้งของทาง) · STA = STA เริ่มต้นที่ระบุ + ระยะตามแนวท่อ · ระยะห่างจากแนวศูนย์กลางทางตามที่ระบุ · แขนงที่ออกจากบ่อพักแสดงด้วย (ตัดตามขอบแผ่นถ้ายาวเกิน)',11,'fill="#555"');T(xa,yA+102,'รายละเอียดท่อแขนงและงานคืนผิวรายช่วง ดูตารางใต้หัวข้อ "ผัง STA เฉพาะงานระบายน้ำ" ในแท็บ ④ และตารางสรุปในแท็บ ⑥',11,'fill="#555"');
       o.push('</svg>');out.push(o.join(''))}});
   return out}
 // ---------- หน้าจอ v96: ผู้ใช้ระบุความยาวเอง (ตาราง STA เป็นแนวทางอ้างอิง) ----------
@@ -4782,7 +4784,7 @@ function drRender(){
       const obT=Object.keys(ob).map(k=>esc(k)+' ×'+ob[k]).join('<br>');
       return `<tr><td><b>${i+1}</b></td><td>${esc(fmtSta(p._a))} – ${esc(fmtSta(p._b))}<br><span class="mute">${tn} · ยาวตามแนวกึ่งกลาง ${f2d(p._b-p._a)} ม.</span></td><td class="r">${f2d((p._wl||0)+(p._wr||0))}<br><span class="mute">ซ้าย ${f2d(p._wl||0)} / ขวา ${f2d(p._wr||0)}</span></td><td>${obT||'<span class="mute">ไม่ระบุ</span>'}</td>
        <td>${items.map(r=>drItemHtml(r,p)).join('')}${items.length?'':'<div class="mute" style="margin-bottom:6px">ยังไม่มีงานระบายน้ำในช่วงนี้</div>'}<div class="bar"><button class="b sm" data-act="addSeg" data-sg="${p.id}">＋ เพิ่มงานระบายน้ำในช่วงนี้</button>${i>0?`<button class="b ghost sm" data-act="cpSeg" data-sg="${p.id}" data-from="${segs[i-1].id}">คัดลอกรายการจากช่วงที่ ${i}</button>`:''}</div></td></tr>`}).join('')+'</table></div>'}
-  else h+='<div class="mute" style="padding:8px">ยังไม่มีผังช่วงในแท็บ ③ STA — สร้างผังช่วงก่อน หรือเพิ่มงานโดยระบุ STA เองด้านล่าง</div>';
+  else h+='<div class="mute" style="padding:8px">ยังไม่มีผังช่วงในแท็บ ④ STA — สร้างผังช่วงก่อน หรือเพิ่มงานโดยระบุ STA เองด้านล่าง</div>';
   h+=`<div style="margin-top:10px"><b>รายการที่ระบุ STA เอง (ไม่ผูกกับช่วงในผัง)</b>${free.map(r=>drItemHtml(r,null)).join('')}<div class="bar"><button class="b ghost sm" data-act="addFree">＋ เพิ่มงานระบายน้ำโดยระบุ STA เอง</button></div></div>`;
   $('drBody').innerHTML=h;drAllUpd()}
 function drAllUpd(){const e=$('drAll');if(e)e.innerHTML=drAllHtml();const v=$('drOv');if(v)v.innerHTML=drOverlapHtml()}
@@ -5137,7 +5139,7 @@ $('xpDxf').onclick=async()=>{if(!maGet()){toast('ยังไม่มีแผ�
       else{bt.textContent='กำลังดึงข้อมูล OSM…';try{const V=mmView2(gnum(G().mpScale,0)||0);G().osm=await mmFetchOsm(V.view);save(true)}catch(e){note=' · ⚠ ดึง OSM ไม่สำเร็จ'}}}
     const r=mmDxfBuild({utm:$('xpCoord').value==='utm',osm:$('xpOsm').checked,ann:$('xpAnn').checked,n:gnum($('xpN').value,0)||0});dl(new Blob([r.text],{type:'application/dxf'}),fname()+'_MAP.dxf');toast('✔ ได้ไฟล์ DXF '+r.layers.length+' เลเยอร์ ('+($('xpCoord').value==='utm'?'UTM '+r.zone:'พิกัดท้องถิ่น')+')'+note,!!note)}catch(e){problem('MAPDXF_FAIL',e&&e.message)}
   bt.disabled=false;bt.textContent=old};
-$('xpNext').onclick=()=>showTab('t3');
+$('xpNext').onclick=()=>showTab('t10');
 mmXpInit();
 
 // ===== v42: TITLE BLOCK กลาง (ข้อมูลจากแท็บ ① DATA PROJECT) =====
@@ -5159,6 +5161,10 @@ function tbCell(x,y,w,h,r,fs){const o=[],e=esc,hh=mmFit(r.h,w-8,fs+1.5,fs),y0=y+
     if(v){const f=mmFit(v,w-lw-12,fs,fs-3);o.push(`<text x="${(x+5+lw).toFixed(1)}" y="${yy.toFixed(1)}" font-size="${f.f}" font-weight="700">${e(f.t)}</text>`)}else o.push(`<line x1="${(x+5+lw).toFixed(1)}" y1="${(yy+1).toFixed(1)}" x2="${x+w-6}" y2="${(yy+1).toFixed(1)}" stroke="#444" stroke-dasharray="1.5 2.5"/>`)});
   return o.join('')}
 const tbLV=(o,x,y,w,l,v,fs,max)=>{o.push(`<text x="${x+5}" y="${y+8}" font-size="7.5" fill="#666">${esc(l)}</text>`);const f=mmFit(String(v||''),w-10,fs||11,8);o.push(`<text x="${x+5}" y="${y+8+(fs||11)+1}" font-size="${f.f}" font-weight="700">${esc(f.t)}</text>`)};
+// v149: ขยาย Title block — วาดที่ขนาดเสมือน (w/s × h/s) แล้วขยาย s เท่า → ตัวอักษรใหญ่ขึ้น s เท่าในพื้นที่ที่ใหญ่ขึ้น
+function tbVs(x,y,w,h,c,sc){sc=sc||((c&&c.cols===1)?1.15:1.25);return `<g transform="translate(${x},${y}) scale(${sc})">${tbV(0,0,w/sc,h/sc,c)}</g>`}
+// v149: ขนาดตัวอักษร/ความหนาเส้น คงที่บนกระดาษทุกขนาด (A3 หน่วยผังใหญ่ขึ้น PK เท่า → หาร PK)
+function pkTxt(h){const k=PK();if(k===1||!h)return h;return h.replace(/font-size="([\d.]+)"/g,(m,v)=>'font-size="'+(v/k).toFixed(2)+'"').replace(/stroke-width="([\d.]+)"/g,(m,v)=>'stroke-width="'+(v/k).toFixed(2)+'"')}
 // แนวตั้ง (แผงด้านขวา) — cols 1 = แผ่นแผนที่ / cols 2 = แผงแปลน
 function tbV(x,y,w,h,c){c=c||{};const d=tbD(),o=[],cols=c.cols||1,fs=cols===2?9:10,dense=false,E=esc;
   o.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" stroke="#000" stroke-width="1.5"/>`);const hr=yy=>o.push(`<line x1="${x}" y1="${yy.toFixed(1)}" x2="${x+w}" y2="${yy.toFixed(1)}" stroke="#000"/>`);let cy=y;
@@ -5200,7 +5206,7 @@ $('tbLogoFile').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.
 $('tbLogoDel').onclick=()=>{delete mmTB().logo;save(true);tbFill()};
 $('t0Next').onclick=()=>showTab('t5');
 
-// ===== v43: ส่งออกจากแท็บ ③ STA (รูปภาพ PLAN/PROFILE/SECTION + DXF) =====
+// ===== v43: ส่งออกจากแท็บ ④ STA (รูปภาพ PLAN/PROFILE/SECTION + DXF) =====
 function xsSize(){const P=MM_PAPER.find(p=>p[0]===$('xsPaper').value)||MM_PAPER[0],D=MM_DPI[+$('xsRes').value]||MM_DPI[1],slide=P[0][0]==='s'||P[0]==='sq';let w,h;
   if(slide){w=D[2];h=Math.round(w*P[3]/P[2])}else{w=Math.round(P[2]/25.4*D[0]);h=Math.round(P[3]/25.4*D[0])}
   let cap=false;if(w*h>30e6){const k=Math.sqrt(30e6/(w*h));w=Math.floor(w*k);h=Math.floor(h*k);cap=true}return{w,h,cap}}
@@ -5251,7 +5257,7 @@ function mjTargets(g,only){const T=[];compilePL(g);
   return T}
 function mjPull(only){const g=G();compilePL(g);
   const segs=(g.pl||[]).filter(p=>!p.lead&&p._b>p._a);
-  if(!segs.length){toast('ยังไม่มีผังช่วง — ไปแท็บ ③ STA ขั้น ① สร้างผังช่วงก่อน');return 0}
+  if(!segs.length){toast('ยังไม่มีผังช่วง — ไปแท็บ ④ STA ขั้น ① สร้างผังช่วงก่อน');return 0}
   // 1 ช่วง STA ในตารางด้านบน = 1 แถวว่างให้ผู้ใช้ระบุรายการงานเอง (ไม่ใช้ข้อมูลรูปตัด SECTION)
   let made=0,upd=0,del=0;const keep=new Set();
   segs.forEach((p,i)=>{const src='S:'+p.id;keep.add(src);
@@ -5287,9 +5293,9 @@ function mjBaseRender(){const box=$('mjBase');if(!box||!S)return;const g=G();
   try{compilePL(g)}catch(e){}
   const segs=(g.pl||[]).filter(p=>!p.lead&&p._b>p._a);
   const nr=S.rows.filter(r=>r.sv).length,nov=S.rows.filter(r=>mjOvList(r).length).length,nf2=S.rows.filter(r=>mjOvList(r).length).reduce((a,r)=>a+mjOvList(r).length,0);
-  const _op=window._mjClosed?false:!!segs.length;box.innerHTML=`<details ${_op?'open':''}><summary style="font-weight:700;color:var(--brand);cursor:pointer">📐 ฐานข้อมูลจากการสำรวจ ③ STA (${segs.length} ช่วง)</summary>
-   <div class="mute" style="margin:6px 0">ตารางนี้ดึงจากผังช่วง STA ของแท็บ ③ และข้อมูลสำรวจสภาพเดิม · กดปุ่ม <b>ดึงข้อมูลสำรวจ</b> ด้านล่าง เพื่อสร้าง <b>1 แถวต่อ 1 ช่วง STA</b> ในตารางรายการงาน แล้วให้ผู้ใช้<b>ระบุรหัสรายการงานเอง</b> (ระบบไม่สร้างรายการงานจากรูปตัด SECTION) · ต้องการหลายรายการในช่วงเดียว ให้เพิ่มแถวเองพร้อมระบุ STA</div>
-   ${segs.length?`<div style="overflow:auto"><table class="mjT"><tr><th>#</th><th>ช่วง STA</th><th class="r">กว้างรวม (ม.)</th><th>ผิวทางเดิม / รองพื้นทางเดิม (ไม่สร้างรายการ)</th><th>ชั้นทางใหม่ (ฐานรายการงาน)</th><th>รายการงาน (สร้างใหม่ / เลือก)</th></tr>${segs.map((p,i)=>mjSegCard(g,p,i)).join('')}</table></div>`:'<div class="mute" style="padding:8px">ยังไม่มีผังช่วงในแท็บ ③ STA</div>'}
+  const _op=window._mjClosed?false:!!segs.length;box.innerHTML=`<details ${_op?'open':''}><summary style="font-weight:700;color:var(--brand);cursor:pointer">📐 ฐานข้อมูลจากการสำรวจ ④ STA (${segs.length} ช่วง)</summary>
+   <div class="mute" style="margin:6px 0">ตารางนี้ดึงจากผังช่วง STA ของแท็บ ④ และข้อมูลสำรวจสภาพเดิม · กดปุ่ม <b>ดึงข้อมูลสำรวจ</b> ด้านล่าง เพื่อสร้าง <b>1 แถวต่อ 1 ช่วง STA</b> ในตารางรายการงาน แล้วให้ผู้ใช้<b>ระบุรหัสรายการงานเอง</b> (ระบบไม่สร้างรายการงานจากรูปตัด SECTION) · ต้องการหลายรายการในช่วงเดียว ให้เพิ่มแถวเองพร้อมระบุ STA</div>
+   ${segs.length?`<div style="overflow:auto"><table class="mjT"><tr><th>#</th><th>ช่วง STA</th><th class="r">กว้างรวม (ม.)</th><th>ผิวทางเดิม / รองพื้นทางเดิม (ไม่สร้างรายการ)</th><th>ชั้นทางใหม่ (ฐานรายการงาน)</th><th>รายการงาน (สร้างใหม่ / เลือก)</th></tr>${segs.map((p,i)=>mjSegCard(g,p,i)).join('')}</table></div>`:'<div class="mute" style="padding:8px">ยังไม่มีผังช่วงในแท็บ ④ STA</div>'}
    <div class="bar" style="margin-top:8px"><button class="b" id="mjPull" ${segs.length?'':'disabled'}>⤓ ดึงข้อมูลสำรวจทุกช่วง (1 ช่วง = 1 แถว) / อัปเดต</button><span class="mute" id="mjSt">${nr?`มี ${nr} รายการผูกกับค่าสำรวจ · แก้ต่างจากสำรวจ ${nov} รายการ (${nf2} ช่อง) · กดอัปเดตซ้ำได้ ระบบ<b>ไม่ทับค่าที่คุณแก้ไว้</b>`:'ยังไม่ได้ดึง — กดเพื่อสร้างแถวว่าง 1 แถวต่อ 1 ช่วง STA'}</span></div></details>`;
   {const d0=box.querySelector('details');if(d0)d0.addEventListener('toggle',()=>{window._mjClosed=!d0.open})}
   const dl=document.createElement('datalist');dl.id='dlJobMJ';dl.innerHTML=ITEMS.map(it=>`<option value="${esc(it.code)}" label="${esc(it.code+' — '+it.name)}">${esc(it.name)}</option>`).join('');box.appendChild(dl);
