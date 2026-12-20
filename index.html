@@ -281,6 +281,11 @@ input.ovr{border-color:#e08a00!important;background:#fff6e0!important}.mjtop{mar
 :root .plseg[data-k]>.plh b{color:var(--kt);font-size:1.22em}
 :root .plseg[data-k]>.plh .plsta{font-size:1.15em;font-weight:700}
 :root .plseg[data-k]>.plh .mute,:root .plseg[data-k]>.plh small{color:var(--kt);opacity:.95}
+
+/* v151: โหมด LOCATE (?mode=locate) */
+body.loc nav button:not([data-t=t0]):not([data-t=t5]),body.loc .hbtns,body.loc #curChip,body.loc #subnav,body.loc #mjDock,body.loc #t0Next,body.loc #xpNext{display:none!important}
+#locBar{display:none}body.loc #locBar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9000;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 12px;background:#0d2540;color:#fff;box-shadow:0 -2px 10px rgba(0,0,0,.4)}
+body.loc{padding-bottom:70px}#locBar button{padding:9px 16px;border-radius:8px;border:0;font:inherit;font-weight:700;cursor:pointer}#locBar .ok{background:#2e9e4f;color:#fff}#locBar .sec{background:#e3ecf7;color:#10283f}
 </style>
 </head>
 <body>
@@ -294,6 +299,7 @@ input.ovr{border-color:#e08a00!important;background:#fff6e0!important}.mjtop{mar
   </div>
   <span id="saved" class="saved"></span>
 </header>
+<div id="locBar"><button class="ok" id="locUse">✔ ใช้ตำแหน่งนี้ (ส่งกลับ)</button><button class="sec" id="locJson">⬇ ดาวน์โหลด JSON</button><button class="sec" id="locCopy">📋 คัดลอกพิกัด</button><label class="sec" style="padding:9px 16px;border-radius:8px;cursor:pointer;font-weight:700">⬆ เปิด JSON<input type="file" id="locOpen" accept=".json,application/json" hidden></label><span id="locMsg" style="font-size:13px;opacity:.9"></span></div>
 <nav>
   <button data-t="t0" class="on" title="ขั้นที่ 1 — ข้อมูลโครงการ โลโก้ ผู้ลงนาม และ Title block">① DATA PROJECT</button>
   <button data-t="t5" title="ขั้นที่ 2 — กำหนดพิกัดและบริเวณสถานที่ก่อสร้าง ว่าอยู่ตรงส่วนไหนของโลก">② LOCATION</button>
@@ -627,7 +633,9 @@ function nextCode(){const key=codeKey(),re=new RegExp('^'+key+'(\\d+)$','i');LIB
   LIB.seqs[key]=mx;return key+String(mx).padStart(2,'0')}
 function showCodeEx(){const e=$('codeEx');if(e)e.textContent='โครงการถัดไป: '+codeKey()+String(((LIB.seqs||{})[codeKey()]||0)+1).padStart(2,'0')+'  (พ.ศ. 25'+beYY()+')'}
 function ensureCodes(){Object.values(LIB.list).sort((a,b)=>a.created-b.created).forEach(p=>{if(!p.code)p.code=nextCode()})}
+const LOC=new URLSearchParams(location.search),LOC_MODE=LOC.get('mode')==='locate';
 function loadLib(){
+  if(LOC_MODE){LIB={cur:null,list:{},seqs:{}};const p=newProj();LIB.list[p.id]=p;LIB.cur=p.id;S=p;S.rows=S.rows.map(r=>({...newRow(),...r}));return}
   try{const t=localStorage.getItem(KEY);if(t)LIB=JSON.parse(t)}catch(e){}
   if(!LIB.list||!Object.keys(LIB.list).length){
     LIB={cur:null,list:{}};
@@ -638,7 +646,7 @@ function loadLib(){
 }
 let tmr;
 function setSaveStat(kind,txt){try{showCodeEx()}catch(e){}const e=$('saved');e.className='saved '+kind;e.textContent=txt}
-function doSave(){try{S.updated=Date.now();LIB.list[S.id]=S;LIB.cur=S.id;const s=JSON.stringify(LIB);localStorage.setItem(KEY,s);if(localStorage.getItem(KEY)!==s)throw new Error('verify');
+function doSave(){if(LOC_MODE){S.updated=Date.now();setSaveStat('ok','โหมด LOCATE — ไม่บันทึกลงคลังโครงการ');return true}try{S.updated=Date.now();LIB.list[S.id]=S;LIB.cur=S.id;const s=JSON.stringify(LIB);localStorage.setItem(KEY,s);if(localStorage.getItem(KEY)!==s)throw new Error('verify');
     setSaveStat('ok','✔ Save Complete · '+new Date().toLocaleTimeString('th-TH'));return true}
   catch(e){setSaveStat('err','✖ Save Failed — ใช้ปุ่มสำรองข้อมูลเป็นไฟล์');return false}}
 function save(now){clearTimeout(tmr);if(now)return doSave();setSaveStat('pend','● กำลังบันทึก…');tmr=setTimeout(doSave,300);return true}
@@ -4407,11 +4415,7 @@ function drAlign(){const g=G();try{compilePL(g)}catch(e){}const s0=parseSta(g.st
 function drAncPos(r){if(!r.anc||_ancBusy>3)return null;const p=String(r.anc).split(':');if(p.length!==3)return null;
   const or=drRuns().find(x=>x.id===p[0]);if(!or||or===r)return null;const b=(or.br||[]).find(x=>x.id===p[1]);if(!b)return null;
   _ancBusy++;try{const Lb=drN(b.len,0);if(!(Lb>0))return null;const pi=drBrParent(or,b);if(!pi)return null;const A=drAlign();if(!A)return null;
-    const g=G(),pr=pi.pr,a0p=drStartOf(pr,pi.k,g);if(a0p==null)return null;
-    const sg=pi.k==='L'?1:pi.k==='R'?-1:0,offP=sg*drOff(pr,pi.k,g),T=drMapU(A.pts,a0p-A.sta0,offP,pi.L,A.tot,drRev(pr)),e=pi.e,sc=T.sOf((e.a+e.b)/2);
-    const pt=ptAt(A.pts,sc),pc=offPt(pt,offP),n=[-Math.sin(pt.a),Math.cos(pt.a)],t=[Math.cos(pt.a),Math.sin(pt.a)];
-    const sgn=b.dir==='L'?1:-1,an=drN(b.ang,0)*Math.PI/180,d=[sgn*Math.cos(an)*n[0]+Math.sin(an)*t[0],sgn*Math.cos(an)*n[1]+Math.sin(an)*t[1]];
-    const u0=drN(pr.bw,1.1)/2;let x;
+    const F=drBrFrame(or,b);if(!F)return null;const pc=F.pc,d=F.d,u0=F.u0;let x;
     if(p[2]==='E')x=Lb;else{const m=drBrQty(or,b,Lb).el.find(z=>z.t==='MH'&&z.i===+p[2]);if(!m)return null;x=(m.a+m.b)/2}
     const W=[pc[0]+d[0]*(u0+x),pc[1]+d[1]*(u0+x)];let bi=0,bd=1e18;
     for(let i=0;i<A.pts.length;i++){const q=A.pts[i],dd=(q.x-W[0])**2+(q.y-W[1])**2;if(dd<bd){bd=dd;bi=i}}
@@ -4421,7 +4425,7 @@ function drAncSync(r){const a=drAncPos(r);r._ai=!!a;if(!a)return;const K=Math.ab
   if(old&&old!==K&&!r['len'+K]&&r['len'+old]){r['len'+K]=r['len'+old]}
   r.sides={};r.sides[K]=true;r['a'+K]=fmtSta(a.sta0+a.s);if(K!=='C')r['off'+K]=String(Math.round(Math.abs(a.o)*100)/100)}
 function drAncOpts(r){const o=[],g=G();drRuns().forEach(or=>{if(or===r)return;(or.br||[]).forEach(b=>{const Lb=drN(b.len,0);if(!(Lb>0))return;const pi=drBrParent(or,b);if(!pi)return;
-  const nm=(or.name||'รายการ')+' · '+(b.name||'แขนง');drBrQty(or,b,Lb).el.filter(x=>x.t==='MH').forEach(x=>o.push({v:or.id+':'+b.id+':'+x.i,t:nm+' · MH-'+(pi.e.i+1)+'.'+(x.i+1)}));o.push({v:or.id+':'+b.id+':E',t:nm+' · ปลายแขนง (ปลายท่อ)'})})});return o}
+  const nm=(or.name||'รายการ')+' · '+(b.name||'แขนง');drBrQty(or,b,Lb).el.filter(x=>x.t==='MH').forEach(x=>o.push({v:or.id+':'+b.id+':'+x.i,t:nm+' · '+pi.pre+'.'+(x.i+1)}));o.push({v:or.id+':'+b.id+':E',t:nm+' · ปลายแขนง (ปลายท่อ)'})})});return o}
 function drAncBlock(r){const op=drAncOpts(r),has=!r.anc||op.some(o=>o.v===r.anc),lock=!!(r.anc&&r._ai);
   return`<div class="grid g3" style="margin-top:4px;border-left:3px solid #2e7d32;padding-left:6px"><div><label>เริ่มแนวท่อจาก (วางขนานทางหลัก)</label><select data-dr="${r.id}" data-f="anc"><option value="">ตามปกติ — ระบุ STA/ระยะเอง</option>${has?'':'<option value="'+esc(r.anc)+'" selected>— ไม่พบจุดต้นทาง —</option>'}${op.map(o=>`<option value="${o.v}"${o.v===r.anc?' selected':''}>${esc(o.t)}</option>`).join('')}</select></div>
    <div><label>ทิศการวางท่อ</label><select data-dr="${r.id}" data-f="rev"><option value="0"${drRev(r)?'':' selected'}>ไปทาง STA เพิ่ม</option><option value="1"${drRev(r)?' selected':''}>ไปทาง STA ลด</option></select></div>
@@ -4433,12 +4437,10 @@ function drLines(){const g=G(),A=drAlign(),out=[];if(!A)return out;const ST=.5;
       const sg=k==='L'?1:k==='R'?-1:0,off=sg*drOff(r,k,g),T=drMapU(A.pts,a0-A.sta0,off,L,A.tot,drRev(r)),pts=[];
       for(let u=0;u<=T.end+1e-9;u+=ST){const q=offPt(ptAt(A.pts,T.sOf(u)),off);pts.push(q)}
       out.push({id:r.id+k,run:r.id,label:nm+' ('+DR_SIDE[k]+')',dia,pts})});
-    (r.br||[]).forEach(b=>{const Lb=drN(b.len,0);if(!(Lb>0))return;const pi=drBrParent(r,b);if(!pi)return;
-      const pr=pi.pr,a0p=drStartOf(pr,pi.k,g);if(a0p==null)return;const sg=pi.k==='L'?1:pi.k==='R'?-1:0,offP=sg*drOff(pr,pi.k,g),T=drMapU(A.pts,a0p-A.sta0,offP,pi.L,A.tot,drRev(pr)),sc=T.sOf((pi.e.a+pi.e.b)/2);
-      const pt=ptAt(A.pts,sc),pc=offPt(pt,offP),n=[-Math.sin(pt.a),Math.cos(pt.a)],t=[Math.cos(pt.a),Math.sin(pt.a)],sgn=b.dir==='L'?1:-1,an=drN(b.ang,0)*Math.PI/180;
-      const d=[sgn*Math.cos(an)*n[0]+Math.sin(an)*t[0],sgn*Math.cos(an)*n[1]+Math.sin(an)*t[1]],u0=drN(pr.bw,1.1)/2,pts=[];
+    (r.br||[]).forEach(b=>{const Lb=drN(b.len,0);if(!(Lb>0))return;const pi=drBrParent(r,b);if(!pi)return;const pr=pi.pr;
+      const F=drBrFrame(r,b);if(!F)return;const d=F.d,pc=F.pc,u0=F.u0,pts=[];
       for(let x=0;x<=Lb+1e-9;x+=ST)pts.push([pc[0]+d[0]*(u0+x),pc[1]+d[1]*(u0+x)]);
-      out.push({id:r.id+'#'+b.id,run:r.id,par:pr.id,label:nm+' · '+(b.name||'แขนง'),dia:Math.max(.05,drN(drBrRun(r,b).dia,.6)),pts,br:true,anc:r.id+':'+b.id})})});
+      out.push({id:r.id+'#'+b.id,run:r.id,par:pr.id,label:nm+' · '+(b.name||'แขนง'),dia:Math.max(.05,drN(drBrRun(r,b).dia,.6)),pts,br:true,bid:b.id,pbid:b.pb||'',anc:r.id+':'+b.id})})});
   return out}
 function drOverlaps(){const Ls=drLines(),res=[],ST=.5,CELL=2;
   const grids=Ls.map(l=>{const m=new Map();l.pts.forEach((p,i)=>{const key=Math.floor(p[0]/CELL)+','+Math.floor(p[1]/CELL);(m.get(key)||m.set(key,[]).get(key)).push(p)});return m});
@@ -4450,6 +4452,7 @@ function drOverlaps(){const Ls=drLines(),res=[],ST=.5,CELL=2;
     if(A.br&&(A.par===B.run||(rB&&rB.anc&&rB.anc.startsWith(A.anc+':'))))continue;
     if(B.br&&(B.par===A.run||(rA&&rA.anc&&rA.anc.startsWith(B.anc+':'))))continue;
     if(A.run===B.run&&(A.br||B.br))continue;
+    if((A.pbid&&A.pbid===B.bid)||(B.pbid&&B.pbid===A.bid))continue;
     const th=(A.dia+B.dia)/2*.5;let cnt=0;
     A.pts.forEach(p=>{const cx=Math.floor(p[0]/CELL),cy=Math.floor(p[1]/CELL);let hit=false;
       for(let dx=-1;dx<=1&&!hit;dx++)for(let dy=-1;dy<=1&&!hit;dy++){const c=grids[j].get((cx+dx)+','+(cy+dy));if(c&&c.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<th))hit=true}
@@ -4463,7 +4466,21 @@ function drOverlapHtml(){let o;try{o=drOverlaps()}catch(e){return''}if(!o.length
 function drBrRun(r,b){const nz=v=>drN(v,0)>0;
   return Object.assign({},r,{id:r.id+'_'+b.id,n:(b.n!==''&&b.n!=null&&drN(b.n,-1)>=0)?b.n:r.n,unit:nz(b.unit)?b.unit:r.unit,dia:nz(b.dia)?b.dia:r.dia,start:'P',endMH:b.end!=='P',spn:{},
     bl:r.bw,bw:r.bl,tl:r.tw,tw:r.tl,rw:(b.rw!==''&&b.rw!=null&&isFinite(parseFloat(b.rw)))?b.rw:r.rw,rz:[],dep:{},conn:'2',mhc:{},br:[],_mL0:true,depth:nz(b.depth)?b.depth:r.depth})}
-function drBrParent(r,b){const pr=(b.pr&&b.pr!==r.id&&drRuns().find(x=>x.id===b.pr))||r;drMigrate(pr);const L=drLenOf(pr,b.k);if(!drSides(pr).includes(b.k)||!(L>0))return null;const q=drQty(pr,L,b.k),e=q.el.find(x=>x.t==='MH'&&x.i===+b.i);return e?{k:b.k,L,e,q,pr}:null}
+function drBrFind(id){let h=null;drRuns().forEach(or=>(or.br||[]).forEach(b=>{if(b.id===id)h={or,b}}));return h}
+function drBrParent(r,b,_d){_d=_d|0;
+  if(b.pb){if(_d>10)return null;const hit=drBrFind(b.pb);if(!hit||hit.b===b)return null;const po=hit.or,pb=hit.b,Lp=drN(pb.len,0);if(!(Lp>0))return null;
+    const ppi=drBrParent(po,pb,_d+1);if(!ppi)return null;const q=drBrQty(po,pb,Lp),e=q.el.find(x=>x.t==='MH'&&x.i===+b.i);if(!e)return null;
+    return{k:ppi.k,L:ppi.L,e:ppi.e,q:ppi.q,pr:ppi.pr,par:{or:po,b:pb,e,q,L:Lp,pi:ppi},pre:ppi.pre+'.'+(e.i+1)}}
+  const pr=(b.pr&&b.pr!==r.id&&drRuns().find(x=>x.id===b.pr))||r;drMigrate(pr);const L=drLenOf(pr,b.k);if(!drSides(pr).includes(b.k)||!(L>0))return null;const q=drQty(pr,L,b.k),e=q.el.find(x=>x.t==='MH'&&x.i===+b.i);return e?{k:b.k,L,e,q,pr,pre:'MH-'+(e.i+1)}:null}
+// กรอบพิกัดโลก (x,y) ของแขนง: จุดเริ่ม pc ทิศ d และระยะครึ่งบ่อ u0 — รองรับแขนงต่อแขนง
+function drBrFrame(or,b,dep){dep=dep|0;if(dep>10)return null;const pi=drBrParent(or,b);if(!pi)return null;const A=drAlign();if(!A)return null;const sgn=b.dir==='L'?1:-1,an=drN(b.ang,0)*Math.PI/180;
+  if(!pi.par){const g=G(),pr=pi.pr,a0p=drStartOf(pr,pi.k,g);if(a0p==null)return null;const sg=pi.k==='L'?1:pi.k==='R'?-1:0,offP=sg*drOff(pr,pi.k,g),T=drMapU(A.pts,a0p-A.sta0,offP,pi.L,A.tot,drRev(pr)),sc=T.sOf((pi.e.a+pi.e.b)/2);
+    const pt=ptAt(A.pts,sc),pc=offPt(pt,offP),n=[-Math.sin(pt.a),Math.cos(pt.a)],t=[Math.cos(pt.a),Math.sin(pt.a)];
+    return{pc,d:[sgn*Math.cos(an)*n[0]+Math.sin(an)*t[0],sgn*Math.cos(an)*n[1]+Math.sin(an)*t[1]],u0:drN(pr.bw,1.1)/2}}
+  const F=drBrFrame(pi.par.or,pi.par.b,dep+1);if(!F)return null;const m=pi.par.e,x=F.u0+(m.a+m.b)/2,pc=[F.pc[0]+F.d[0]*x,F.pc[1]+F.d[1]*x],t=F.d,n=[-t[1],t[0]];
+  return{pc,d:[sgn*Math.cos(an)*n[0]+Math.sin(an)*t[0],sgn*Math.cos(an)*n[1]+Math.sin(an)*t[1]],u0:drN(drBrRun(pi.par.or,pi.par.b).bw,1.1)/2}}
+// ลูกหลานของแขนง (กันอ้างอิงวนรอบ)
+function drBrDesc(id){const out=new Set([id]);let ch=true;while(ch){ch=false;drRuns().forEach(or=>(or.br||[]).forEach(b=>{if(b.pb&&out.has(b.pb)&&!out.has(b.id)){out.add(b.id);ch=true}}))}return out}
 function drBrQty(r,b,L){return drQty(drBrRun(r,b),L,'B')}
 // ---------- ชั้นแสดงบน PLAN ----------
 function drPlanRuns(){const g=G();if(g.hideDR)return[];return drExpand(true)}
@@ -4503,14 +4520,10 @@ function drSvg(c){
       o.push(`<polygon points="${pstr(rect(e.a,e.b,off+bw/2,off-bw/2))}" fill="#eef5fb" stroke="#0d47a1" stroke-width="1" stroke-dasharray="5 3"/>`);
       o.push(`<polygon points="${pstr(rect(cm-tl/2,cm+tl/2,off+tw/2,off-tw/2))}" fill="none" stroke="#0d47a1" stroke-width="2"><title>บ่อพัก ${e.i+1} · ระยะ ${f2(e.a)} – ${f2(e.b)} ม. จากจุดเริ่ม · ${{'2':'2 ทาง','3L':'3 ทาง (แยกซ้าย)','3R':'3 ทาง (แยกขวา)','4':'4 ทาง'}[cn]||''}</title></polygon>`);
       o.push(`<polygon points="${pstr(rect(cm-bl/2+wl,cm+bl/2-wl,off+bw/2-wl,off-bw/2+wl))}" fill="#fff" stroke="#0d47a1" stroke-width=".7"/>`)});
-    // ท่อแขนง
-    drRuns().forEach(or=>(or.br||[]).forEach(b=>{const Lb=drN(b.len,0);if(!(Lb>0))return;const pi=drBrParent(or,b);if(!pi||pi.pr!==r||pi.k!==sdk)return;
-      const e=pi.e,sc=sOf((e.a+e.b)/2);if(sc<s0-40||sc>s1+40)return;
-      const pc=P(sc,off),pn=P(sc,off+1),pa=P(sc+.5,off),pb=P(sc-.5,off);
-      let nx=pn[0]-pc[0],ny=pn[1]-pc[1];const nl=Math.hypot(nx,ny)||1;nx/=nl;ny/=nl;let tx=pa[0]-pb[0],ty=pa[1]-pb[1];const tn=Math.hypot(tx,ty)||1;tx/=tn;ty/=tn;
-      const sgn=b.dir==='L'?1:-1,an=drN(b.ang,0)*Math.PI/180,dx=sgn*Math.cos(an)*nx+Math.sin(an)*tx,dy=sgn*Math.cos(an)*ny+Math.sin(an)*ty;
+    // ท่อแขนง (v152: เรียกซ้ำ — แขนงต่อแขนงได้)
+    const drawBr=(or,b,pc,dx,dy,u0,pre,sn,dep)=>{const Lb=drN(b.len,0);if(!(Lb>0))return;
       const PT=(u,w)=>[pc[0]+k*(u*dx-w*dy),pc[1]+k*(u*dy+w*dx)];
-      const br0=drBrRun(or,b),bq=drQty(br0,Lb,'B'),u0=bw/2,bdia=Math.max(.05,drN(br0.dia,.6)),bbl=drN(br0.bl,1.1),bbw=drN(br0.bw,1.1),btl=drN(br0.tl,1.5),btw=drN(br0.tw,1.5),bwall=drN(br0.wall,.15),bov=Math.max(0,(btl-bbl)/2),brw=drN(br0.rw,0);
+      const br0=drBrRun(or,b),bq=drQty(br0,Lb,'B'),bdia=Math.max(.05,drN(br0.dia,.6)),bbl=drN(br0.bl,1.1),bbw=drN(br0.bw,1.1),btl=drN(br0.tl,1.5),btw=drN(br0.tw,1.5),bwall=drN(br0.wall,.15),bov=Math.max(0,(btl-bbl)/2),brw=drN(br0.rw,0);
       const R4=(ua,ub,w)=>pstr([PT(u0+ua,w),PT(u0+ub,w),PT(u0+ub,-w),PT(u0+ua,-w)]);
       bq.el.forEach(x=>{if(x.t!=='P'||!(brw>0))return;const sa=x.a+(x.mL?bov:0),sb=x.b-(x.mR?bov:0);if(sb<=sa)return;o.push(`<polygon points="${R4(sa,sb,brw/2)}" fill="url(#drh${sid})" stroke="#b4601d" stroke-width=".8"><title>คืนผิวแขนง กว้าง ${f2(brw)} ม.</title></polygon>`)});
       bq.el.forEach(x=>{if(x.t==='P')o.push(`<polygon points="${R4(x.a,x.b,bdia/2)}" fill="#d6e9f8" stroke="#1565c0" stroke-width="1.2"><title>${esc(b.name||'แขนง')} Ø${f2(bdia)} ม. L=${f2(x.b-x.a)} ม.</title></polygon>`)});
@@ -4521,7 +4534,17 @@ function drSvg(c){
       let rot=Math.atan2(dy,dx)*180/Math.PI;if(rot>90||rot<-90)rot+=180;
       const lw=Math.max(bdia,brw,btw)/2+1.0,tx_=(p,t,sz,fw,fc)=>`<text transform="translate(${p[0].toFixed(1)},${p[1].toFixed(1)}) rotate(${rot.toFixed(1)})" font-size="${sz}" font-weight="${fw}" fill="${fc}" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">${esc(t)}</text>`;
       if(Lb*k>=60)o.push(tx_(PT(u0+Lb/2,lw),(b.name||'แขนง')+' · Ø'+f2(bdia)+' ม. · ยาว '+f2(Lb)+' ม.',10.5,700,'#0d47a1'));
-      bq.el.forEach(x=>{if(x.t==='MH')o.push(tx_(PT(u0+(x.a+x.b)/2,btw/2+.5),'MH-'+(e.i+1)+'.'+(x.i+1),10,700,'#0d47a1'))})}));
+      bq.el.forEach(x=>{if(x.t==='MH')o.push(tx_(PT(u0+(x.a+x.b)/2,btw/2+.5),pre+'.'+(x.i+1),10,700,'#0d47a1'))});
+      if(dep>=10)return;
+      drRuns().forEach(or2=>(or2.br||[]).forEach(c=>{if(c.pb!==b.id)return;if(!(drN(c.len,0)>0))return;const pc2=drBrParent(or2,c);if(!pc2||!pc2.par||pc2.par.b!==b)return;
+        const m=pc2.par.e,cen=PT(u0+(m.a+m.b)/2,0),sg2=c.dir==='L'?1:-1,an2=drN(c.ang,0)*Math.PI/180,ln=sn>0?[-dy,dx]:[dy,-dx],cdx=sg2*Math.cos(an2)*ln[0]+Math.sin(an2)*dx,cdy=sg2*Math.cos(an2)*ln[1]+Math.sin(an2)*dy;
+        drawBr(or2,c,cen,cdx,cdy,bbw/2,pc2.pre,sn,dep+1)}))};
+    drRuns().forEach(or=>(or.br||[]).forEach(b=>{const Lb=drN(b.len,0);if(!(Lb>0))return;const pi=drBrParent(or,b);if(!pi||pi.par||pi.pr!==r||pi.k!==sdk)return;
+      const e=pi.e,sc=sOf((e.a+e.b)/2);if(sc<s0-40||sc>s1+40)return;
+      const pc=P(sc,off),pn=P(sc,off+1),pa=P(sc+.5,off),pb=P(sc-.5,off);
+      let nx=pn[0]-pc[0],ny=pn[1]-pc[1];const nl=Math.hypot(nx,ny)||1;nx/=nl;ny/=nl;let tx=pa[0]-pb[0],ty=pa[1]-pb[1];const tn=Math.hypot(tx,ty)||1;tx/=tn;ty/=tn;
+      const sgn=b.dir==='L'?1:-1,an=drN(b.ang,0)*Math.PI/180,dx=sgn*Math.cos(an)*nx+Math.sin(an)*tx,dy=sgn*Math.cos(an)*ny+Math.sin(an)*ty,sn=(tx*ny-ty*nx)>=0?1:-1;
+      drawBr(or,b,pc,dx,dy,bw/2,pi.pre,sn,0)}));
     // ป้าย
     const lo=off+side*(Math.max(dia,drN(r.rw,0),tw)/2+1.3+(Q.brN?bln:0));
     // ผังรวมที่มาตราส่วนเล็ก: ป้าย MH ชิดกันจนรก → แสดงเฉพาะบางบ่อ (ทุก n บ่อ + บ่อแรก/บ่อสุดท้าย) · ซูมเข้า/แผ่นย่อย → แสดงครบ
@@ -4645,11 +4668,9 @@ function drStaSheets(){
           T(X(cm),yy-18,'MH-'+(e.i+1),13,'text-anchor="middle" font-weight="700" fill="#0d47a1" paint-order="stroke" stroke="#fff" stroke-width="3"');
           T(X(cm),yy-4,fmtSta(a0+cm),10.5,'text-anchor="middle" fill="#333" paint-order="stroke" stroke="#fff" stroke-width="3"')}});
 
-      // ท่อแขนงที่ออกจากบ่อพัก (v138)
-      drRuns().forEach(or=>(or.br||[]).forEach(b=>{const Lb=drN(b.len,0);if(!(Lb>0))return;const pi=drBrParent(or,b);if(!pi||pi.pr!==r||pi.k!==sdk)return;
-        const e=pi.e,cmx=(e.a+e.b)/2;if(cmx<ps-1||cmx>pe+1)return;
-        const cx=X(cmx),cy=Y(off),sgn=b.dir==='L'?1:-1,an=drN(b.ang,0)*Math.PI/180,dx=Math.sin(an),dy=-sgn*Math.cos(an);
-        const PT=(u,w)=>[cx+k*(u*dx-w*dy),cy+k*(u*dy+w*dx)],b0=drBrRun(or,b),bq=drQty(b0,Lb,'B'),u0=bw/2;
+      // ท่อแขนงที่ออกจากบ่อพัก (v138 · v152 เรียกซ้ำ)
+      const drawBrS=(or,b,cx,cy,dx,dy,u0,pre,sn,dep)=>{const Lb=drN(b.len,0);if(!(Lb>0))return;
+        const PT=(u,w)=>[cx+k*(u*dx-w*dy),cy+k*(u*dy+w*dx)],b0=drBrRun(or,b),bq=drQty(b0,Lb,'B');
         const bd=Math.max(.05,drN(b0.dia,.6)),bbl=drN(b0.bl,1.1),bbw=drN(b0.bw,1.1),btl=drN(b0.tl,1.5),btw=drN(b0.tw,1.5),bwl=drN(b0.wall,.15),bov=Math.max(0,(btl-bbl)/2),brw=drN(b0.rw,0);
         const R4=(ua,ub,w)=>[PT(u0+ua,w),PT(u0+ub,w),PT(u0+ub,-w),PT(u0+ua,-w)].map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
         bq.el.forEach(x=>{if(x.t!=='P'||!(brw>0))return;const sa=x.a+(x.mL?bov:0),sb=x.b-(x.mR?bov:0);if(sb>sa)o.push(`<polygon points="${R4(sa,sb,brw/2)}" fill="url(#h${id})" stroke="#b4601d" stroke-width=".8"/>`)});
@@ -4662,8 +4683,15 @@ function drStaSheets(){
         const tx=(p,t,sz,fw,fc)=>`<text transform="translate(${p[0].toFixed(1)},${p[1].toFixed(1)}) rotate(${rot.toFixed(1)})" font-size="${sz}" font-weight="${fw}" fill="${fc}" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">${esc(t)}</text>`;
         const lw=Math.max(bd,brw,btw)/2+.8;
         o.push(tx(PT(u0+Lb/2,lw),(b.name||'แขนง')+' · Ø'+f2(bd)+' ม. · ยาว '+f2(Lb)+' ม.',11,700,'#0d47a1'));
-        bq.el.forEach(x=>{if(x.t==='MH')o.push(tx(PT(u0+(x.a+x.b)/2,-(btw/2+.5)),'MH-'+(e.i+1)+'.'+(x.i+1),10,700,'#0d47a1'))});
-      }));
+        bq.el.forEach(x=>{if(x.t==='MH')o.push(tx(PT(u0+(x.a+x.b)/2,-(btw/2+.5)),pre+'.'+(x.i+1),10,700,'#0d47a1'))});
+        if(dep>=10)return;
+        drRuns().forEach(or2=>(or2.br||[]).forEach(c=>{if(c.pb!==b.id)return;if(!(drN(c.len,0)>0))return;const pc2=drBrParent(or2,c);if(!pc2||!pc2.par||pc2.par.b!==b)return;
+          const m=pc2.par.e,cu=u0+(m.a+m.b)/2,cx2=cx+k*cu*dx,cy2=cy+k*cu*dy,sg2=c.dir==='L'?1:-1,an2=drN(c.ang,0)*Math.PI/180,ln=sn>0?[-dy,dx]:[dy,-dx],cdx=sg2*Math.cos(an2)*ln[0]+Math.sin(an2)*dx,cdy=sg2*Math.cos(an2)*ln[1]+Math.sin(an2)*dy;
+          drawBrS(or2,c,cx2,cy2,cdx,cdy,drN(b0.bw,1.1)/2,pc2.pre,sn,dep+1)}))};
+      drRuns().forEach(or=>(or.br||[]).forEach(b=>{const Lb=drN(b.len,0);if(!(Lb>0))return;const pi=drBrParent(or,b);if(!pi||pi.par||pi.pr!==r||pi.k!==sdk)return;
+        const e=pi.e,cmx=(e.a+e.b)/2;if(cmx<ps-1||cmx>pe+1)return;
+        const sgn=b.dir==='L'?1:-1,an=drN(b.ang,0)*Math.PI/180;
+        drawBrS(or,b,X(cmx),Y(off),Math.sin(an),-sgn*Math.cos(an),bw/2,pi.pre,-1,0)}));
       // ป้ายท่อ
       Q.el.forEach(e=>{if(e.t!=='P'||e.b<ps||e.a>pe)return;const m=(Math.max(e.a,ps)+Math.min(e.b,pe))/2,pw=(Math.min(e.b,pe)-Math.max(e.a,ps))*k;
         if(pw>=170)T(X(m),Y(off-Math.max(dia,rw,tw)/2)+30,'ท่อ Ø'+f2(dia)+' ม. L='+f2(e.b-e.a)+' ม.',12,'text-anchor="middle" fill="#1565c0" font-weight="600" paint-order="stroke" stroke="#fff" stroke-width="3"');
@@ -4716,15 +4744,16 @@ function drMhTables(r){const out=[];drSides(r).forEach(k=>{const L=drLenOf(r,k);
     return`<tr><td>MH-${e.i+1}</td><td>${f2d(e.a)} – ${f2d(e.b)}</td><td><input type="number" step="any" data-dr="${r.id}" data-dep="${k}${e.i}" value="${(r.dep&&r.dep[k+e.i]!==undefined&&r.dep[k+e.i]!=='')?esc(r.dep[k+e.i]):''}" placeholder="${f2d(drDep0(r))}" style="width:80px"></td><td><select data-dr="${r.id}" data-mhc="${k}${e.i}"><option value="">ตามค่าตั้งต้น (${DR_CN[r.conn||'2']})</option>${Object.keys(DR_CN).map(c=>`<option value="${c}"${cv===c?' selected':''}>${DR_CN[c]}</option>`).join('')}</select></td></tr>`}).join('')+'</table></div>')});
   return out.join('')||'<div class="mute">ระบุความยาวท่อก่อน แล้วรายการบ่อพักจะแสดงที่นี่</div>'}
 function drBrOpts(r){const o=[],all=drRuns(),g=G();const ord=[r].concat(all.filter(x=>x!==r));
-  ord.forEach(pr=>{drMigrate(pr);drSides(pr).forEach(k=>{const L=drLenOf(pr,k);if(!(L>0))return;const a0=drStartOf(pr,k,g);drQty(pr,L,k).el.filter(e=>e.t==='MH').forEach(e=>o.push({v:pr.id+':'+k+':'+e.i,t:(pr===r?'':(pr.name||'รายการ')+' · ')+sdName(k)+' · MH-'+(e.i+1)+(a0!=null?' (STA '+fmtSta(a0+(e.a+e.b)/2)+')':'')}))})});return o}
-function drBrCur(r,b){return(b.pr||r.id)+':'+b.k+':'+b.i}
+  ord.forEach(pr=>{drMigrate(pr);drSides(pr).forEach(k=>{const L=drLenOf(pr,k);if(!(L>0))return;const a0=drStartOf(pr,k,g);drQty(pr,L,k).el.filter(e=>e.t==='MH').forEach(e=>o.push({v:pr.id+':'+k+':'+e.i,t:(pr===r?'':(pr.name||'รายการ')+' · ')+sdName(k)+' · MH-'+(e.i+1)+(a0!=null?' (STA '+fmtSta(a0+(e.a+e.b)/2)+')':'')}))})});
+  all.forEach(or=>(or.br||[]).forEach(pb=>{if(!(drN(pb.len,0)>0))return;const pi=drBrParent(or,pb);if(!pi)return;drBrQty(or,pb,drN(pb.len,0)).el.filter(e=>e.t==='MH').forEach(e=>o.push({v:'B:'+pb.id+':'+e.i,br:pb.id,t:'แขนง · '+(or.name||'รายการ')+' · '+(pb.name||'แขนง')+' · '+pi.pre+'.'+(e.i+1)}))}));return o}
+function drBrCur(r,b){return b.pb?'B:'+b.pb+':'+b.i:(b.pr||r.id)+':'+b.k+':'+b.i}
 function drBrRowQ(r,b){const L=drN(b.len,0);if(!(L>0))return'<span class="mute">ระบุความยาวแขนง</span>';if(!drBrParent(r,b))return'<span style="color:var(--warn)">⚠ ไม่พบบ่อพักต้นทาง — เลือกบ่อพักใหม่ หรือระบุความยาวแนวหลักให้ครบ</span>';
   const q=drBrQty(r,b,L);return`ท่อ <b>${f2d(q.pipeLen)}</b> ม. (${q.pieces} ท่อน) · บ่อพักในแขนง <b>${q.mhs}</b> แห่ง · คืนผิวสุทธิ <b>${f2d(q.net)}</b> ตร.ม.`+(q.warn.length?'<br><span style="color:var(--warn)">⚠ '+q.warn.map(esc).join('<br>⚠ ')+'</span>':'')}
-function drBrBlock(r){const opts=drBrOpts(r),br=r.br||[],nw=opts.length?'':'<div class="warn" style="margin:4px 0">⚠ ยังไม่มีบ่อพักให้เลือก — กรอก “ความยาวท่อ” ของรายการท่อหลักที่มีบ่อพักก่อน แล้วมาเลือกบ่อพักต้นทางที่นี่ (เลือกได้จากทุกรายการ)</div>';
+function drBrBlock(r){const opts0=drBrOpts(r),opts=opts0,br=r.br||[],nw=opts.length?'':'<div class="warn" style="margin:4px 0">⚠ ยังไม่มีบ่อพักให้เลือก — กรอก “ความยาวท่อ” ของรายการท่อหลักที่มีบ่อพักก่อน แล้วมาเลือกบ่อพักต้นทางที่นี่ (เลือกได้จากทุกรายการ)</div>';
   if(!br.length)return nw+'<div class="mute">ยังไม่มีท่อแขนง — ใช้สำหรับท่อลอดถนนไปฝั่งตรงข้าม หรือท่อแยกออกจากบ่อพักทุกจุด (กำหนดจำนวนท่อและบ่อพักเอง)</div>';
-  return nw+br.map((b,bi)=>{const cur=drBrCur(r,b),has=opts.some(o=>o.v===cur);const I=(f,l,ph,w)=>`<div><label>${l}</label><input data-dr="${r.id}" data-br="${b.id}" data-bf="${f}" type="${f==='name'?'text':'number'}" ${f==='name'?'':'step="any" inputmode="decimal"'} value="${esc(b[f]==null?'':b[f])}" placeholder="${esc(ph||'')}" style="width:${w||'100%'}"></div>`;
+  return nw+br.map((b,bi)=>{const ds=drBrDesc(b.id),opts=opts0.filter(o=>!o.br||!ds.has(o.br)),cur=drBrCur(r,b),has=opts.some(o=>o.v===cur);const I=(f,l,ph,w)=>`<div><label>${l}</label><input data-dr="${r.id}" data-br="${b.id}" data-bf="${f}" type="${f==='name'?'text':'number'}" ${f==='name'?'':'step="any" inputmode="decimal"'} value="${esc(b[f]==null?'':b[f])}" placeholder="${esc(ph||'')}" style="width:${w||'100%'}"></div>`;
     return`<div class="jobr" style="margin-top:6px;border-left:3px solid #1565c0"><div class="grid g4">${I('name','ชื่อแขนง','แขนง '+(bi+1))}
-      <div><label>ออกจากบ่อพัก</label><select data-dr="${r.id}" data-br="${b.id}" data-bf="par">${has?'':'<option value="" selected>— เลือก —</option>'}${opts.map(o=>`<option value="${o.v}"${o.v===cur?' selected':''}>${esc(o.t)}</option>`).join('')}</select></div>
+      <div><label>ออกจากบ่อพัก (ท่อหลัก หรือ ท่อแขนงอื่น)</label><select data-dr="${r.id}" data-br="${b.id}" data-bf="par">${has?'':'<option value="" selected>— เลือก —</option>'}${opts.map(o=>`<option value="${o.v}"${o.v===cur?' selected':''}>${esc(o.t)}</option>`).join('')}</select></div>
       <div><label>ทิศทาง (หันไปทาง STA เพิ่ม)</label><select data-dr="${r.id}" data-br="${b.id}" data-bf="dir"><option value="R"${b.dir!=='L'?' selected':''}>ขวา (ตั้งฉาก)</option><option value="L"${b.dir==='L'?' selected':''}>ซ้าย (ตั้งฉาก)</option></select></div>
       ${I('ang','มุมเอียงจากแนวตั้งฉาก (°) + = เอียงไปทาง STA เพิ่ม','0')}
       ${I('len','ความยาวแขนง (ม.) ขอบถึงขอบ · ระบุเอง','ระบุ')}${I('dia','ท่อ Ø (ม.)','ตามท่อหลัก '+f2d(drN(r.dia,.6)))}${I('unit','ความยาวต่อท่อน (ม.)','ตามท่อหลัก '+f2d(drN(r.unit,1)))}${I('n','ท่อนต่อช่วง (ระหว่างบ่อ)','ตามท่อหลัก '+drN(r.n,10))}
@@ -4814,11 +4843,11 @@ function drMhSizeHtml(){const gs=drGroups();if(!gs.length)return'';
 function drGroups(){const g=G(),out=[];
   drRuns().forEach(r=>{const x=drItemQ(r);
     x.per.forEach(p=>{if(p.L>0)out.push({kind:'run',r,k:p.k,a0:p.a0,L:p.L,q:p.q,tl:drN(r.tl,1.5),tw:drN(r.tw,1.5),title:(r.name||'ท่อระบายน้ำ')+' · '+sdName(p.k)})});
-    x.brs.forEach(z=>{if(z.bad)return;const pi=drBrParent(r,z.b);if(!pi)return;const a0p=drStartOf(pi.pr,z.b.k,g),b0=drBrRun(r,z.b);
-      out.push({kind:'br',r,z,pi,a0:a0p==null?null:a0p+(pi.e.a+pi.e.b)/2,L:z.L,q:z.q,tl:drN(b0.tl,1.5),tw:drN(b0.tw,1.5),title:(r.name||'')+' · '+(z.b.name||'แขนง')+' (จาก MH-'+(pi.e.i+1)+' '+sdName(z.b.k)+')'})})});
+    x.brs.forEach(z=>{if(z.bad)return;const pi=drBrParent(r,z.b);if(!pi)return;const a0p=drStartOf(pi.pr,pi.k,g),b0=drBrRun(r,z.b);
+      out.push({kind:'br',r,z,pi,a0:a0p==null?null:a0p+(pi.e.a+pi.e.b)/2,L:z.L,q:z.q,tl:drN(b0.tl,1.5),tw:drN(b0.tw,1.5),title:(r.name||'')+' · '+(z.b.name||'แขนง')+' (จาก '+pi.pre+(pi.par?'':' '+sdName(pi.k))+')'})})});
   out.sort((a,b)=>(a.a0==null?1e12:a.a0)-(b.a0==null?1e12:b.a0)+(a.kind==='br'?.001:0)-(b.kind==='br'?.001:0));return out}
-function drGSegs(G1){const q=G1.q,pe=G1.kind==='br'?G1.pi.e.i+1:0;
-  return q.segs.map((sg,i)=>{const nm=n=>G1.kind==='br'?'MH-'+pe+'.'+n:'MH-'+n,from=sg.fm?nm(sg.fm):(G1.kind==='br'?'MH-'+pe:'ต้นแนว'),to=sg.hasN?nm(sg.fm+1):(G1.kind==='br'?'ปลายแขนง':'ปลายแนว');
+function drGSegs(G1){const q=G1.q,pe=G1.kind==='br'?G1.pi.pre:'';
+  return q.segs.map((sg,i)=>{const nm=n=>G1.kind==='br'?pe+'.'+n:'MH-'+n,from=sg.fm?nm(sg.fm):(G1.kind==='br'?pe:'ต้นแนว'),to=sg.hasN?nm(sg.fm+1):(G1.kind==='br'?'ปลายแขนง':'ปลายแนว');
     const sta=G1.kind==='run'&&G1.a0!=null?fmtSta(G1.a0+sg.a)+' – '+fmtSta(G1.a0+sg.b):f2d(sg.a)+' – '+f2d(sg.b)+' ม.';
     return{no:i+1,from,to,sta,len:sg.len,pl:sg.pl,rl:sg.rl,w:sg.rl>0?sg.area/sg.rl:0,area:sg.area}})}
 function drStaTablesHtml(){const gs=drGroups();if(!gs.length)return'';
@@ -4827,7 +4856,7 @@ function drStaTablesHtml(){const gs=drGroups();if(!gs.length)return'';
   if(!brs.length)h+='<div class="mute">ยังไม่มีท่อแขนง (เพิ่มได้ในแท็บ ⑥ ส่วน "ท่อแขนง")</div>';
   else{h+='<div style="overflow:auto"><table class="mjT"><tr><th>ท่อแขนง</th><th>ออกจาก</th><th>STA ที่บ่อพัก</th><th>ทิศ / มุม</th><th>Ø (ม.)</th><th class="r">ยาว (ม.)</th><th class="r">ท่อที่ใช้ (ม.)</th><th class="r">ท่อน</th><th class="r">บ่อพักแขนง</th><th class="r">กว้างคืนผิว (ม.)</th><th class="r">พื้นที่คืนผิว (ตร.ม.)</th></tr>';
     let tl=0,tp=0,ta=0,tm=0;brs.forEach(x=>{const z=x.z,q=x.q,b0=drBrRun(x.r,z.b),pr=x.pi.pr;tl+=z.L;tp+=q.pipeLen;ta+=q.net;tm+=q.mhs;
-      h+=`<tr><td><b>${esc(z.b.name||'แขนง')}</b></td><td>${esc(pr.name||'ท่อระบายน้ำ')} · ${sdName(z.b.k)} · MH-${x.pi.e.i+1}</td><td>${x.a0==null?'—':esc(fmtSta(x.a0))}</td><td>${z.b.dir==='L'?'ซ้าย':'ขวา'}${drN(z.b.ang,0)?' · '+drN(z.b.ang,0)+'°':''}</td><td>Ø${f2d(drN(b0.dia,.6))}</td><td class="r">${f2d(z.L)}${Math.abs(q.act-z.L)>=.005?'<br><span class="mute" style="font-size:.85em">จริง '+f2d(q.act)+'</span>':''}</td><td class="r">${f2d(q.pipeLen)}</td><td class="r">${q.pieces}</td><td class="r">${q.mhs}</td><td class="r">${f2d(drN(b0.rw,0))}</td><td class="r">${f2d(q.net)}</td></tr>`});
+      h+=`<tr><td><b>${esc(z.b.name||'แขนง')}</b></td><td>${x.pi.par?esc((x.pi.par.or.name||'รายการ')+' · '+(x.pi.par.b.name||'แขนง')):esc(pr.name||'ท่อระบายน้ำ')+' · '+sdName(x.pi.k)} · ${x.pi.pre}</td><td>${x.a0==null?'—':esc(fmtSta(x.a0))}</td><td>${z.b.dir==='L'?'ซ้าย':'ขวา'}${drN(z.b.ang,0)?' · '+drN(z.b.ang,0)+'°':''}</td><td>Ø${f2d(drN(b0.dia,.6))}</td><td class="r">${f2d(z.L)}${Math.abs(q.act-z.L)>=.005?'<br><span class="mute" style="font-size:.85em">จริง '+f2d(q.act)+'</span>':''}</td><td class="r">${f2d(q.pipeLen)}</td><td class="r">${q.pieces}</td><td class="r">${q.mhs}</td><td class="r">${f2d(drN(b0.rw,0))}</td><td class="r">${f2d(q.net)}</td></tr>`});
     h+=`<tr style="font-weight:700"><td colspan="5">รวมท่อแขนง</td><td class="r">${f2d(tl)}</td><td class="r">${f2d(tp)}</td><td></td><td class="r">${tm}</td><td></td><td class="r">${f2d(ta)}</td></tr></table></div>`}
   h+=drMhSizeHtml();
   h+='<div style="font-weight:700;margin-top:10px">2) พื้นที่คืนผิวจราจรรายช่วง (กว้าง × ยาว วัดระหว่างขอบปากบ่อพัก)</div><div style="overflow:auto"><table class="mjT"><tr><th>ช่วง</th><th>จาก → ถึง</th><th>STA / ระยะ</th><th class="r">ท่อ (ม.)</th><th class="r">ยาวคืนผิว (ม.)</th><th class="r">กว้าง (ม.)</th><th class="r">พื้นที่ (ตร.ม.)</th></tr>';
@@ -4851,7 +4880,7 @@ function drSum2Html(){const gs=drGroups();if(!gs.length)return'';
   h+=`<tr style="font-weight:700"><td colspan="6" class="r">รวมพื้นที่คืนผิว</td><td class="r">${f2d(sA)}</td></tr></table></div>`;return h}
 function drAllHtml(){const rows=[];
   drRuns().forEach(r=>{const x=drItemQ(r);x.per.forEach(p=>{if(p.L>0)rows.push({r,p,a0:p.a0,key:p.a0==null?1e12:p.a0})});
-    x.brs.forEach(z=>{if(z.bad)return;const pr=drBrParent(r,z.b),a0=drStartOf(pr.pr,z.b.k,G());rows.push({r,z,a0:null,key:(a0==null?1e12:a0+pr.e.a)+.001,txt:'จาก '+(pr.pr!==r?(pr.pr.name||'รายการ')+' · ':'')+'MH-'+(pr.e.i+1)+' ('+sdName(z.b.k)+')'})})});
+    x.brs.forEach(z=>{if(z.bad)return;const pr=drBrParent(r,z.b),a0=drStartOf(pr.pr,pr.k,G());rows.push({r,z,a0:null,key:(a0==null?1e12:a0+pr.e.a)+.001,txt:'จาก '+(pr.par?(pr.par.or.name||'รายการ')+' · '+(pr.par.b.name||'แขนง')+' · ':(pr.pr!==r?(pr.pr.name||'รายการ')+' · ':''))+pr.pre+(pr.par?'':' ('+sdName(pr.k)+')')})})});
   if(!rows.length)return'<div class="mute">ยังไม่มีข้อมูลสรุป</div>';rows.sort((a,b)=>a.key-b.key);
   let tp=0,tm=0,tn=0,tb=0,trl=0;const byDia={};
   const body=rows.map(row=>{const r=row.r;
@@ -4876,7 +4905,7 @@ function drUpd(id,skipMh){const r=drRuns().find(x=>x.id===id);if(!r)return;save(
   if($('drBoq'))$('drBoq').onchange=()=>{G().drBoq=$('drBoq').checked;save(true);try{renderSummary()}catch(e){}};
   const find=id=>drRuns().find(x=>x.id===id);
   const onIn=e=>{const el=e.target,id=el.dataset.dr;if(!id)return;const r=find(id);if(!r)return;
-    if(el.dataset.bf!==undefined){const b=(r.br||[]).find(x=>x.id===el.dataset.br);if(!b)return;const f=el.dataset.bf;if(f==='par'){const p=String(el.value).split(':');if(p.length===3){b.pr=p[0]===r.id?'':p[0];b.k=p[1];b.i=+p[2]}}else b[f]=el.value;drUpd(id);return}
+    if(el.dataset.bf!==undefined){const b=(r.br||[]).find(x=>x.id===el.dataset.br);if(!b)return;const f=el.dataset.bf;if(f==='par'){const p=String(el.value).split(':');if(p.length===3){if(p[0]==='B'){b.pb=p[1];b.pr='';b.k='';b.i=+p[2]}else{b.pb='';b.pr=p[0]===r.id?'':p[0];b.k=p[1];b.i=+p[2]}}}else b[f]=el.value;drUpd(id);return}
     if(el.dataset.dep!==undefined){r.dep=r.dep||{};r.dep[el.dataset.dep]=el.value;drUpd(id,true);return}
     if(el.dataset.mhc!==undefined){r.mhc=r.mhc||{};if(el.value)r.mhc[el.dataset.mhc]=el.value;else delete r.mhc[el.dataset.mhc];drUpd(id);return}
     if(el.dataset.z!==undefined){const z=(r.rz||[])[+el.dataset.z];if(z){z[el.dataset.zf]=el.value;drUpd(id)}return}
@@ -5445,7 +5474,46 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='dkSel'){DK.idx=+e.target.value;dkRender()}});
 document.addEventListener('focusin',e=>{if(e.target&&e.target.closest&&e.target.closest('#rows'))dkFollowRow(e.target)});
 {const _sv=save;save=function(){const r=_sv.apply(this,arguments);try{if(DK.on&&document.getElementById('t1').classList.contains('on'))dkSync()}catch(e){}return r}}
-loadLib();fillProj();renderRows();refresh();geoUI();renderPlan();showTab('t0');setTimeout(()=>{snBuild(true);dkApply()},200);
+
+// ================= v151: LOCATE MODE — ใช้แผนที่สังเขป/จุดก่อสร้างจากแอปอื่น =================
+// เปิดด้วย index.html?mode=locate[&lat=..&lon=..&r=..&sites=lat,lon;lat,lon&name=..&agency=..&route=..&who=..&date=..&paper=A3&origin=https://เว็บแอปที่เรียก]
+// ส่งกลับผ่าน postMessage {type:'survey-locate-result',payload} ไปยัง origin ที่ระบุ (หรือ referrer) · ดาวน์โหลด JSON / คัดลอกพิกัดได้เสมอ
+const LOC_KEYS=['ma','mp','mpSites','mpA','mpScale','mpBg','mpBgO','mpIll','mpDp','paper','tb','cvSub'];
+function locTarget(){let o=LOC.get('origin');if(!o&&document.referrer){try{o=new URL(document.referrer).origin}catch(e){}}return o&&o!=='null'?o:''}
+function locApply(d){d=d||{};const g=G(),P=S.proj;
+  if(d.project){Object.assign(P,d.project);if(d.project.code)S.code=d.project.code}
+  if(d.state){LOC_KEYS.forEach(k=>{if(d.state[k]!==undefined)g[k]=JSON.parse(JSON.stringify(d.state[k]))})}
+  const lat=parseFloat(d.lat),lon=parseFloat(d.lon),r=parseFloat(d.r);
+  if(isFinite(lat)&&isFinite(lon)){g.mp={lat,lon};g.ma={lat,lon,r:isFinite(r)&&r>0?r:(g.ma&&g.ma.r)||400}}
+  else if(isFinite(r)&&r>0&&g.ma)g.ma.r=r;
+  if(d.sites){const a=Array.isArray(d.sites)?d.sites:String(d.sites).split(';').map((t,i)=>{const p=t.split(',').map(parseFloat);return{lat:p[0],lon:p[1],name:'จุดก่อสร้าง '+(i+1)}});
+    g.mpSites=a.filter(x=>isFinite(x.lat)&&isFinite(x.lon)).map((x,i)=>({lat:+x.lat,lon:+x.lon,name:x.name||'จุดก่อสร้าง '+(i+1)}))}
+  if(d.paper&&PAPERS[d.paper])g.paper=d.paper;
+  if(d.bg&&MM_SRC[d.bg])g.mpBg=d.bg;
+  save(true);try{fillProj();tbFill();renderMapSheet();refresh()}catch(e){}}
+function locInitFromUrl(){const o={},get=k=>LOC.get(k);['lat','lon','r','sites','paper','bg'].forEach(k=>{if(get(k)!=null)o[k]=get(k)});
+  const pj={};[['name','name'],['agency','agency'],['route','route'],['who','who'],['date','date'],['code','code']].forEach(([u,k])=>{if(get(u)!=null)pj[k]=get(u)});if(Object.keys(pj).length)o.project=pj;
+  const st=get('state');if(st){try{o.state=JSON.parse(decodeURIComponent(escape(atob(st))))}catch(e){}}return o}
+async function locPayload(){const g=G(),ma=maGet(),u=ma?utm(ma.lat,ma.lon):null,out={type:'survey-locate-result',version:1,created:new Date().toISOString(),
+  center:ma?{lat:ma.lat,lon:ma.lon,r:ma.r}:null,utm:u?{zone:u.zone,e:Math.round(u.e),n:Math.round(u.n)}:null,
+  sites:sitesGet().map((x,i)=>({lat:x.lat,lon:x.lon,name:x.name||'จุดก่อสร้าง '+(i+1)})),paper:paperId(),
+  project:{code:S.code||'',...S.proj},state:{}};
+  LOC_KEYS.forEach(k=>{if(g[k]!==undefined)out.state[k]=g[k]});
+  try{await renderMapSheet();const sv=mmSvgStr();if(sv){const el=new DOMParser().parseFromString(sv,'image/svg+xml').documentElement;out.mapSvg=sv;const b=await svgToPng(el);if(b)out.mapPng=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})}}catch(e){out.mapError=String(e.message||e)}
+  return out}
+function locMsg(t){const e=$('locMsg');if(e)e.textContent=t}
+async function locSend(){const p=await locPayload(),tg=locTarget(),sent=[];
+  if(tg){try{if(window.parent&&window.parent!==window){window.parent.postMessage(p,tg);sent.push('หน้าต่างแม่')}if(window.opener){window.opener.postMessage(p,tg);sent.push('หน้าต่างที่เปิดมา')}}catch(e){}}
+  if(sent.length){locMsg('✔ ส่งกลับไปที่ '+sent.join(' + ')+' แล้ว');toast('✔ ส่งตำแหน่งกลับแล้ว')}
+  else{locDownload(p);locMsg(tg?'ไม่พบหน้าต่างปลายทาง — ดาวน์โหลดไฟล์ JSON ให้แทน':'ไม่ได้ระบุ origin ปลายทาง — ดาวน์โหลดไฟล์ JSON ให้แทน')}}
+function locDownload(p){const run=async()=>{p=p||await locPayload();const q={...p};delete q.mapSvg;dl(new Blob([JSON.stringify(q,null,1)],{type:'application/json'}),'LOCATE_'+(S.code||'project')+'.json')};return run()}
+function locInit(){document.body.classList.add('loc');const ap=locInitFromUrl();if(Object.keys(ap).length)locApply(ap);
+  $('locUse').onclick=locSend;$('locJson').onclick=()=>locDownload();
+  $('locCopy').onclick=async()=>{const m=maGet(),ss=sitesGet(),t=ss.length?ss.map((x,i)=>'จุด '+(i+1)+': '+x.lat.toFixed(6)+', '+x.lon.toFixed(6)).join('\n'):(m?m.lat.toFixed(6)+', '+m.lon.toFixed(6):'');if(!t){toast('ยังไม่ได้กำหนดพิกัด',true);return}try{await navigator.clipboard.writeText(t);toast('✔ คัดลอกพิกัดแล้ว')}catch(e){prompt('คัดลอกพิกัด',t)}};
+  $('locOpen').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const fr=new FileReader();fr.onload=()=>{try{const d=JSON.parse(fr.result);locApply({project:d.project,state:d.state,sites:d.sites,lat:d.center&&d.center.lat,lon:d.center&&d.center.lon,r:d.center&&d.center.r,paper:d.paper});toast('✔ เปิดข้อมูลแล้ว')}catch(x){toast('ไฟล์ไม่ถูกต้อง',true)}};fr.readAsText(f)};
+  window.addEventListener('message',e=>{const tg=locTarget();if(tg&&e.origin!==tg)return;const m=e.data;if(m&&m.type==='survey-locate-init'){locApply(m.payload||{});toast('✔ รับข้อมูลเริ่มต้นจากแอปแม่')}});
+  const tg=locTarget();if(tg){try{(window.parent!==window?window.parent:window.opener)&&(window.parent!==window?window.parent:window.opener).postMessage({type:'survey-locate-ready'},tg)}catch(e){}}}
+loadLib();fillProj();renderRows();refresh();geoUI();renderPlan();showTab(LOC_MODE?'t5':'t0');if(LOC_MODE)locInit();setTimeout(()=>{snBuild(true);dkApply()},200);
 </script>
 <script type="text/plain" id="mhappsrc"><!DOCTYPE html>
 <html lang="th">
