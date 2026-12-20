@@ -4248,6 +4248,8 @@ function ucTrn(){
 
 // ===== v96: ⑩ งานระบายน้ำ — ตัวคำนวณ (ความยาวผู้ใช้ระบุเอง · ไม่ผูกกับ STA) =====
 // ความยาวทั้งหมดเป็น "ขอบถึงขอบ" ตามแนวท่อ (เมตร) ; รอบ = ท่อ (n ท่อน × ความยาวต่อท่อน) + ตัวบ่อพัก
+const DR_DIA=[0.3,0.4,0.5,0.6,0.8,1,1.2];
+function drDiaOpts(cur,blank){const c=parseFloat(String(cur==null?'':cur).replace(',','.')),has=isFinite(c)&&DR_DIA.some(x=>Math.abs(x-c)<1e-9);return (blank?'<option value=""'+((cur===''||cur==null)?' selected':'')+'>'+blank+'</option>':'')+(isFinite(c)&&!has&&c>0?'<option value="'+esc(String(cur))+'" selected>'+c.toFixed(2)+' ม. (ค่าเดิม)</option>':'')+DR_DIA.map(x=>'<option value="'+x+'"'+(isFinite(c)&&Math.abs(x-c)<1e-9?' selected':'')+'>'+x.toFixed(2)+' ม.</option>').join('')}
 function drDefRun(){return{id:'d'+Math.random().toString(36).slice(2,8),v:96,name:'ท่อระบายน้ำ',sg:'',sides:{R:true},
   aL:'',aC:'',aR:'',lenL:'',lenC:'',lenR:'',offL:'',offR:'',off:3.5,
   dia:0.6,unit:1,n:10,start:'MH',endMH:true,
@@ -4258,7 +4260,7 @@ const drN=(v,d)=>{const x=parseFloat(String(v==null?'':v).replace(',','.'));retu
 const drR2=x=>Math.round(x*100)/100;
 // วางแนว ท่อ-บ่อพัก ตามความยาว L ที่ผู้ใช้ระบุ (เริ่มที่ 0)
 function drLayoutFix(r,L){
-  const unit=Math.max(0.01,drN(r.unit,1)),span=Math.max(0,drN(r.n,10))*unit,bl=Math.max(0.01,drN(r.bl,1.1)),E=1e-6,el=[],warn=[],b=L;
+  const unit=1,span=Math.max(0,drN(r.n,10))*unit,bl=Math.max(0.01,drN(r.bl,1.1)),E=1e-6,el=[],warn=[],b=L;
   let x=0,exp=r.start!=='P';const endMH=!!r.endMH;
   const mh=()=>{el.push({t:'MH',a:x,b:x+bl});x+=bl};
   const pipe=l=>{if(l>E){el.push({t:'P',a:x,b:x+l});x+=l}};
@@ -4289,7 +4291,7 @@ function drCornerU(r,side,L,smin,bl){if(!side||side==='B'||!(L>0))return[];let A
   raw.sort((a,b)=>a-b);const out=[];raw.forEach(u=>{const c=Math.max(bl/2,Math.min(L-bl/2,u));if(!out.length||c-out[out.length-1]>=bl+1e-6)out.push(c)});
   if(_cuC.size>300)_cuC.clear();_cuC.set(key,out);return out}
 function drLayoutAuto(r,L,side){
-  const unit=Math.max(.01,drN(r.unit,1)),bl=Math.max(.01,drN(r.bl,1.1)),E=1e-6,el=[],warn=[],spans=[];
+  const unit=1,bl=Math.max(.01,drN(r.bl,1.1)),E=1e-6,el=[],warn=[],spans=[];
   const tg=Math.max(.01,drN(r.n,10))*unit;let smin=drN(r.smin,7),smax=drN(r.smax,13);if(!(smin>0))smin=7;if(!(smax>=smin))smax=Math.max(13,smin);
   if(!(L>E))return{el,warn:['ระบุความยาวท่อ'],spans,cor:[]};
   const startMH=r.start!=='P',endMH=!!r.endMH,gapMin=1;
@@ -4320,7 +4322,7 @@ function drLayoutAuto(r,L,side){
   if(r._mL0&&el[0]&&el[0].t==='P')el[0].mL=true;
   return{el,warn,spans,cor:el.filter(e=>e.cor).map(e=>e.i)}}
 function drSpBlock(r){if(r.mode==='fix')return'<div class="mute" style="margin-top:4px">วิธีแบ่งช่วง: คงที่ (แบบเดิม) — เปลี่ยนเป็น “อัตโนมัติ” เพื่อปรับจำนวนท่อนรายช่วงและบังคับบ่อพักที่มุม</div>';
-  const out=[],unit=Math.max(.01,drN(r.unit,1)),smin=drN(r.smin,7)||7,smax=drN(r.smax,13)||13;
+  const out=[],unit=1,smin=drN(r.smin,7)||7,smax=drN(r.smax,13)||13;
   drSides(r).forEach(k=>{const L=drLenOf(r,k);if(!(L>0))return;const q=drQty(r,L,k),sp=q.spans||[];if(!sp.length)return;const mhs=q.el.filter(e=>e.t==='MH'),ov=r.spn||{};
     const rows=sp.map(p=>{const pv=mhs.filter(m=>m.b<=p.a+1e-6).length,nx=pv+1,hasNx=mhs.some(m=>m.a>=p.b-1e-6),cn=i=>(q.cor||[]).includes(i-1)?' <b style="color:#b3261e" title="บ่อพักที่มุม/โค้ง">●มุม</b>':'';
       const fx=ov[k+p.j],bad=!p.fixed&&(p.g<smin-.005||p.g>smax+.005);
@@ -4339,7 +4341,7 @@ const drBrN=c=>c==='4'?2:(c==='3L'||c==='3R')?1:0;
 // ปริมาณ + พื้นที่คืนผิว ของ 1 แนว (ยาว L ม.)
 function drLx(x){let a=0;try{a=drQty(x.r,x.Lm,x.side).act||0}catch(e){}return Math.max(x.Lm,a)}
 function drQty(r,L,side){
-  const lay=drLayout(r,L,side),el=lay.el,wall=drN(r.wall,.15),unit=Math.max(.01,drN(r.unit,1)),bl=drN(r.bl,1.1),tl=drN(r.tl,1.5),ov=Math.max(0,(tl-bl)/2),bln=Math.max(0,drN(r.bln,3));
+  const lay=drLayout(r,L,side),el=lay.el,wall=drN(r.wall,.15),unit=1,bl=drN(r.bl,1.1),tl=drN(r.tl,1.5),ov=Math.max(0,(tl-bl)/2),bln=Math.max(0,drN(r.bln,3));
   let pipeLen=0,pieces=0,mhs=0,gross=0,net=0,minDepth=1e9,brN=0;const segs=[];
   const zones=(r.rz||[]).map(z=>({a:drN(z.a,NaN),b:drN(z.b,NaN),w:drN(z.w,0)})).filter(z=>isFinite(z.a)&&isFinite(z.b)&&z.b>z.a&&z.w>0).sort((p,q)=>p.a-q.a);
   const wAt=(s0,s1)=>{let area=0,rest=s1-s0;zones.forEach(z=>{const o=Math.max(0,Math.min(s1,z.b)-Math.max(s0,z.a));if(o>0){area+=o*z.w;rest-=o}});return area+Math.max(0,rest)*Math.max(0,drN(r.rw,0))};
@@ -4464,7 +4466,7 @@ function drOverlapHtml(){let o;try{o=drOverlaps()}catch(e){return''}if(!o.length
 // ---------- ท่อแขนง (แยกจากบ่อพักทุกจุด · กำหนดเอง · ไม่มี PROFILE) ----------
 // แขนง b: {id,name,k(ตำแหน่ง L/C/R ของแนวหลัก),i(ลำดับบ่อพักต้นทาง เริ่ม 0),dir('L'|'R'),ang(มุมเอียงจากแนวตั้งฉาก องศา),len,dia,unit,n,end('MH'|'P'),rw,depth}
 function drBrRun(r,b){const nz=v=>drN(v,0)>0;
-  return Object.assign({},r,{id:r.id+'_'+b.id,n:(b.n!==''&&b.n!=null&&drN(b.n,-1)>=0)?b.n:r.n,unit:nz(b.unit)?b.unit:r.unit,dia:nz(b.dia)?b.dia:r.dia,start:'P',endMH:b.end!=='P',spn:{},
+  return Object.assign({},r,{id:r.id+'_'+b.id,n:(b.n!==''&&b.n!=null&&drN(b.n,-1)>=0)?b.n:r.n,unit:1,dia:nz(b.dia)?b.dia:r.dia,start:'P',endMH:b.end!=='P',spn:{},
     bl:r.bw,bw:r.bl,tl:r.tw,tw:r.tl,rw:(b.rw!==''&&b.rw!=null&&isFinite(parseFloat(b.rw)))?b.rw:r.rw,rz:[],dep:{},conn:'2',mhc:{},br:[],_mL0:true,depth:nz(b.depth)?b.depth:r.depth})}
 function drBrFind(id){let h=null;drRuns().forEach(or=>(or.br||[]).forEach(b=>{if(b.id===id)h={or,b}}));return h}
 function drBrParent(r,b,_d){_d=_d|0;
@@ -4604,7 +4606,7 @@ function drProfSheets(){
         const xl=prev&&prev.t==='MH'?mhX(prev)+hO:X(e.a),xr=next&&next.t==='MH'?mhX(next)-hO:X(e.b);
         const bl_=Y(dl-wall-LF),br_=Y(dr-wall-LF);
         o.push(`<polygon points="${xl.toFixed(1)},${(bl_-dia*ky).toFixed(1)} ${xr.toFixed(1)},${(br_-dia*ky).toFixed(1)} ${xr.toFixed(1)},${br_.toFixed(1)} ${xl.toFixed(1)},${bl_.toFixed(1)}" fill="#d6e9f8" stroke="#1565c0" stroke-width="1.6"/>`);
-        const n=Math.ceil((e.b-e.a)/Math.max(.01,drN(r.unit,1))-1e-6);
+        const n=Math.ceil((e.b-e.a)/1-1e-6);
         for(let j=1;j<n;j++){const s=e.a+j*(e.b-e.a)/n,f=(s-e.a)/((e.b-e.a)||1),yy=bl_+(br_-bl_)*f;o.push(`<line x1="${X(s).toFixed(1)}" y1="${(yy-dia*ky).toFixed(1)}" x2="${X(s).toFixed(1)}" y2="${yy.toFixed(1)}" stroke="#1565c0" stroke-width=".7"/>`)}
         const bxa=Math.max(prev&&prev.t==='MH'?mhX(prev)+hS:X(e.a),xa),bxb=Math.min(next&&next.t==='MH'?mhX(next)-hS:X(e.b),xb);
         if(bxb>bxa)o.push(`<rect x="${bxa.toFixed(1)}" y="${Y0-RT*ky}" width="${(bxb-bxa).toFixed(1)}" height="${RT*ky}" fill="#f3d9bf" stroke="#b4601d" stroke-width="1.2"/>`);
@@ -4756,7 +4758,7 @@ function drBrBlock(r){const opts0=drBrOpts(r),opts=opts0,br=r.br||[],nw=opts.len
       <div><label>ออกจากบ่อพัก (ท่อหลัก หรือ ท่อแขนงอื่น)</label><select data-dr="${r.id}" data-br="${b.id}" data-bf="par">${has?'':'<option value="" selected>— เลือก —</option>'}${opts.map(o=>`<option value="${o.v}"${o.v===cur?' selected':''}>${esc(o.t)}</option>`).join('')}</select></div>
       <div><label>ทิศทาง (หันไปทาง STA เพิ่ม)</label><select data-dr="${r.id}" data-br="${b.id}" data-bf="dir"><option value="R"${b.dir!=='L'?' selected':''}>ขวา (ตั้งฉาก)</option><option value="L"${b.dir==='L'?' selected':''}>ซ้าย (ตั้งฉาก)</option></select></div>
       ${I('ang','มุมเอียงจากแนวตั้งฉาก (°) + = เอียงไปทาง STA เพิ่ม','0')}
-      ${I('len','ความยาวแขนง (ม.) ขอบถึงขอบ · ระบุเอง','ระบุ')}${I('dia','ท่อ Ø (ม.)','ตามท่อหลัก '+f2d(drN(r.dia,.6)))}${I('unit','ความยาวต่อท่อน (ม.)','ตามท่อหลัก '+f2d(drN(r.unit,1)))}${I('n','ท่อนต่อช่วง (ระหว่างบ่อ)','ตามท่อหลัก '+drN(r.n,10))}
+      ${I('len','ความยาวแขนง (ม.) ขอบถึงขอบ · ระบุเอง','ระบุ')}<div><label>ท่อ Ø (ม.)</label><select data-dr="${r.id}" data-br="${b.id}" data-bf="dia">${drDiaOpts(b.dia,'ตามท่อหลัก '+f2d(drN(r.dia,.6))+' ม.')}</select></div>${I('n','ความยาววางท่อ (ม.) ระหว่างบ่อ','ตามท่อหลัก '+drN(r.n,10))}
       <div><label>ปลายแขนง</label><select data-dr="${r.id}" data-br="${b.id}" data-bf="end"><option value="MH"${b.end!=='P'?' selected':''}>ปิดด้วยบ่อพัก</option><option value="P"${b.end==='P'?' selected':''}>ปิดด้วยท่อ (ปากท่อ)</option></select></div>
       ${I('rw','คืนผิวกว้าง (ม.) ว่าง = ตามแนวหลัก','ตามแนวหลัก '+f2d(drN(r.rw,0)))}${I('depth','ความลึกบ่อในแขนง (ม.) ว่าง = ตั้งต้น','ตั้งต้น '+f2d(drDep0(r)))}
       <div style="align-self:end"><button class="b red sm" data-act="brdel" data-dr="${r.id}" data-br="${b.id}">✕ ลบแขนง</button></div></div>
@@ -4778,7 +4780,7 @@ function drItemHtml(r,seg){drMigrate(r);
    ${sd.length?`<div style="overflow:auto;margin-top:4px"><table class="mjT"><tr><th>ตำแหน่ง</th><th>เริ่มวางที่ STA</th><th>ความยาวท่อ (ม.) · ระบุเอง</th><th>ระยะจากกลางทาง (ม.)</th></tr>${rows}</table></div>`:''}
    <div class="grid g4" style="margin-top:4px"><div><label>วิธีแบ่งช่วงบ่อพัก</label><select data-dr="${r.id}" data-f="mode"><option value="auto"${r.mode==='fix'?'':' selected'}>อัตโนมัติ (มุม=บ่อพัก, 7–13 ม.)</option><option value="fix"${r.mode==='fix'?' selected':''}>คงที่ ท่อนต่อช่วงเท่ากัน (แบบเดิม)</option></select></div><div><label>ช่วงสั้นสุด (ม.)</label><input data-dr="${r.id}" data-f="smin" type="number" step="any" inputmode="decimal" value="${esc(r.smin==null?'':r.smin)}" placeholder="7"></div><div><label>ช่วงยาวสุด (ม.)</label><input data-dr="${r.id}" data-f="smax" type="number" step="any" inputmode="decimal" value="${esc(r.smax==null?'':r.smax)}" placeholder="13"></div></div>
    <div id="drsp-${r.id}">${drSpBlock(r)}</div>
-   <div class="grid g4" style="margin-top:4px">${I('dia','ท่อ Ø (ม.)','n')}${I('unit','ความยาวต่อท่อน (ม.)','n')}${I('n','ท่อนต่อช่วง เป้าหมาย (ระหว่างบ่อ)','n')}${I('rw','คืนผิวกว้าง (ม.)','n')}
+   <div class="grid g4" style="margin-top:4px"><div><label>ท่อ Ø (ม.)</label><select data-dr="${r.id}" data-f="dia">${drDiaOpts(r.dia===''||r.dia==null?0.6:r.dia)}</select></div>${I('n','ความยาววางท่อ (ม.) ระหว่างบ่อ','n')}${I('rw','คืนผิวกว้าง (ม.)','n')}
     ${I('bl','ตัวบ่อ ยาวตามแนวท่อ (ม.)','n')}${I('bw','ตัวบ่อ กว้างขวางแนว (ม.)','n')}${I('tl','ปากบ่อ ยาวตามแนวท่อ (ม.)','n')}${I('tw','ปากบ่อ กว้างขวางแนว (ม.)','n')}</div>
    <div class="grid g4" style="margin-top:4px">
     <div><label>หัวแนว (จุดเริ่ม)</label><select data-dr="${r.id}" data-f="start"><option value="MH"${r.start!=='P'?' selected':''}>เริ่มด้วยบ่อพัก</option><option value="P"${r.start==='P'?' selected':''}>เริ่มด้วยท่อ</option></select></div>
