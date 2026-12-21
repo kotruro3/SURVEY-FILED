@@ -492,6 +492,10 @@ body.loc{padding-bottom:70px}#locBar button{padding:9px 16px;border-radius:8px;b
     <h3 style="margin:0 0 6px">⑥ งานระบายน้ำ — ท่อ + บ่อพัก + คืนผิวหลังวางท่อ (ตามช่วง STA)</h3>
     <div class="mute">ตารางช่วง STA ด้านล่างเป็นแนวทางอ้างอิง · กด “＋ เพิ่มงานระบายน้ำในช่วงนี้” แล้วเลือกตำแหน่ง <b>ซ้าย / กลาง / ขวา</b> · <b>ผู้ใช้ระบุ “เริ่มวางที่ STA” และ “ความยาวท่อ” เอง</b> (ระบบไม่คำนวณความยาวจาก STA) · หัว-ท้ายแนวปิดด้วยบ่อพักเป็นค่าตั้งต้น หรือเลือกเป็นท่อได้ · บ่อพักเลือกได้ 2 / 3 / 4 ทาง · ระยะทั้งหมดวัดขอบถึงขอบ · แสดงบนแปลนเป็นชั้นข้อมูล (เปิด/ปิดได้) และมีแผ่น PROFILE แยก</div>
     <div class="bar"><label class="mck"><input type="checkbox" id="drLayer" checked><span>แสดงงานระบายน้ำบนแปลน</span></label><label class="mck"><input type="checkbox" id="drBoq" checked><span>นำปริมาณเข้า ⑧ BOQ FIELD (ตามรหัสงานของท่อ / บ่อพัก / คืนผิว / ท่อสาขา)</span></label></div>
+    <div class="bar" style="align-items:center;margin-top:8px"><b>มาตราส่วนแผ่นงานระบายน้ำ</b> <span class="mute" id="drPaperTxt"></span>
+     <label class="mute">แนวนอน (H) 1: <select id="drScaleN"><option value="">อัตโนมัติ (ตามความยาว)</option><option>50</option><option>100</option><option>150</option><option>200</option><option>250</option><option>300</option><option>500</option></select></label>
+     <label class="mute">แนวตั้ง (V) <select id="drScaleV"><option value="">เท่า H (ตามจริง · ท่อ Ø ถูกสัดส่วน)</option><option value="50">1:50 (ขยายแนวตั้ง)</option><option value="100">1:100</option></select></label></div>
+    <div class="mute">ท่อทุกท่อนยาว 1.00 ม. เสมอ · ความสูงของท่อในแบบ = ขนาด Ø ที่เลือก วาดตามมาตราส่วนที่ตั้งไว้ · ขนาดกระดาษใช้ตามที่ตั้งไว้ในโครงการ</div>
   </div>
   <div class="card" id="drBody"></div>
   <div id="drOv"></div><div class="card"><h4 style="margin:0 0 6px">สรุปงานระบายน้ำตาม STA ทุกรายการ</h4><div style="overflow:auto" id="drAll"></div></div>
@@ -1816,7 +1820,6 @@ function renderSheets(){
   {const OM=ovModel(M);h+=`<div class="shw"><div class="mute" style="margin:6px 0 2px;font-weight:700;color:var(--brand)">🗺 แผ่นแรก: ผังบริเวณดำเนินการ (ภาพรวมทั้งโครงการ) · STA ${fmtSta(M.sta0)} – ${fmtSta(M.sta0+M.total)} · มาตราส่วน 1:${OM.N} </div>${sheetSvg(OM,0)}</div>`}
   M.chunks.forEach((c,i)=>{M.idx=i;h+=`<div class="shw"><div class="mute" style="margin:6px 0 2px">แผ่นที่ ${i+1} / ${M.chunks.length} · STA ${fmtSta(c[0]+M.sta0)} – ${fmtSta(c[1]+M.sta0)} · มาตราส่วน 1:${M.N} · รวม ${(g.pl||[]).filter(p=>!p.lead&&p._b>p._a&&p._a<M.sta0+c[1]-1e-6&&p._b>M.sta0+c[0]+1e-6).length} ช่วงทางในแผ่นนี้ (จัดรวมอัตโนมัติตามมาตราส่วน)</div>${sheetSvg(M,i)}</div>`});
   {const ss=secSheets(M);if(ss.length){h+=`<div id="secSheets" class="mute" style="margin:14px 0 2px;font-weight:700;color:var(--brand)">▼ แผ่นรูปตัด SECTION (ต่อท้ายแผ่น PLAN / PROFILE) · ${ss.length} แผ่น</div>`+ss.map((x,i)=>`<div class="shw"><div class="mute" style="margin:6px 0 2px">แผ่นรูปตัดที่ ${i+1} / ${ss.length}</div>${x}</div>`).join('')}}
-  {const dc=drCombSheets(true);if(dc.length)h+=`<div id="drOvSheets" class="mute" style="margin:14px 0 2px;font-weight:700;color:var(--brand)">▼ Over all Drainage (PLAN + PROFILE รวมแผ่นเดียว · ทั้งแนวท่อ) · ${dc.length} แผ่น</div>`+dc.map((x,i)=>`<div class="shw"><div class="mute" style="margin:6px 0 2px">Over all Drainage แผ่นที่ ${i+1} / ${dc.length}</div>${x}</div>`).join('')}
   {const dc=drCombSheets(false);if(dc.length)h+=`<div id="drCombSheets" class="mute" style="margin:14px 0 2px;font-weight:700;color:var(--brand)">▼ ผังระบายน้ำ PLAN + PROFILE ตามช่วง STA (ตามแผ่นงานจริง) · ${dc.length} แผ่น</div>`+dc.map((x,i)=>`<div class="shw"><div class="mute" style="margin:6px 0 2px">PLAN+PROFILE แผ่นที่ ${i+1} / ${dc.length}</div>${x}</div>`).join('')}
   {const dp=drStaSheets();if(dp.length)h+=`<div id="drStaSheets" class="mute" style="margin:14px 0 2px;font-weight:700;color:var(--brand)">▼ ผัง STA เฉพาะงานระบายน้ำ · ${dp.length} แผ่น</div>`+dp.map((x,i)=>`<div class="shw"><div class="mute" style="margin:6px 0 2px">ผัง STA งานระบายน้ำ แผ่นที่ ${i+1} / ${dp.length}</div>${x}</div>`).join('')}
   {const ds=drProfSheets();if(ds.length)h+=`<div id="drSheets" class="mute" style="margin:14px 0 2px;font-weight:700;color:var(--brand)">▼ แผ่น PROFILE ระบบระบายน้ำ · ${ds.length} แผ่น</div>`+ds.map((x,i)=>`<div class="shw"><div class="mute" style="margin:6px 0 2px">PROFILE ระบบระบายน้ำ แผ่นที่ ${i+1} / ${ds.length}</div>${x}</div>`).join('')}
@@ -4639,22 +4642,23 @@ function drSvg(c){
     if((vis[1]-vis[0])*k>=160){const sm=sOf(mu),pp=P(sm,lo+side*1.6);o.push(`<text transform="translate(${pp[0].toFixed(1)},${pp[1].toFixed(1)}) rotate(${ang(sm).toFixed(1)})" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">${esc(r.name)}${multi||sdk==='C'?' ('+DR_SIDE[sdk]+')':''} · ยาว ${f2(Lm)} ม. · บ่อพัก ${Q.mhs} แห่ง · คืนผิว ${f2(Q.net)} ตร.ม.</text>`)}});
   return o.join('')}
 // ---------- PROFILE ระบบระบายน้ำ (แผ่นแยก) : แกนนอน = ระยะตามแนวท่อที่ผู้ใช้ระบุ ----------
-let DR_OVR=false,DR_META=null;
-function drPlen(len){if(DR_OVR){const N=Math.max(250,Math.ceil(len*U5()/1300/50-1e-9)*50);return{N,len:Math.max(len,1)}}const std=[100,200,250];for(const N of std){const k=U5()/N;if(len*k<=1300)return{N,len:len}}return{N:250,len:Math.floor(1300/(U5()/250)+1e-9)}}
+let DR_OVR=false,DR_META=null,DR_PM=null;
+function drScV(){const v=+((G()||{}).drScV);return v>0?v:0}
+function drPlen(len){const n=+((G()||{}).drScN);if(n>0){const k=U5()/n,w=Math.max(1,Math.floor(1300/k+1e-9));return{N:n,len:len*k<=1300?len:w}}const std=[100,200,250];for(const N of std){const k=U5()/N;if(len*k<=1300)return{N,len:len}}return{N:250,len:Math.floor(1300/(U5()/250)+1e-9)}}
 function drProfSheets(){
   const out=[],W=1485,H=1050,P0=S.proj||{};let sheetNo=0;const runs=drExpand();
   const tot=runs.reduce((n,x)=>n+Math.max(1,Math.ceil(drLx(x)/drPlen(drLx(x)).len-1e-9)),0);
   runs.forEach(({r,Lm:Le,side:sdk,a0})=>{
     const Q=drQty(r,Le,sdk),Lm=Math.max(Le,Q.act||0);
-    const pl=drPlen(Lm),Nh=pl.N,kx=U5()/Nh,ky=100/PK(),nPart=Math.max(1,Math.ceil(Lm/pl.len-1e-9));
+    const pl=drPlen(Lm),Nh=pl.N,kx=U5()/Nh,ky=drScV()?U5()/drScV():kx,nPart=Math.max(1,Math.ceil(Lm/pl.len-1e-9));
     const dia=Math.max(.05,drN(r.dia,.6)),wall=drN(r.wall,.15),bl=drN(r.bl,1.1),tl=drN(r.tl,1.5),RT=.15,LF=drLift(r);
-    const mhD=e=>drDepth(r,e.i,sdk);
+    const mhD=e=>drDepth(r,e.i,sdk);const maxD=Math.max(.5,drDep0(r),...Q.el.filter(e=>e.t==='MH').map(mhD)),hh=Math.min(330,Math.max(120,maxD*ky+60)),yAx=260+hh+35;
     // บ่อพัก: ขยายความกว้างให้สมดุลกับความลึก/ท่อ (ความลึกและท่อใช้ 1:50) แต่ไม่ให้เกิน ~45% ของท่อช่วงที่สั้นที่สุด
     const pmin=Math.min(1e9,...Q.el.filter(x=>x.t==='P'&&x.b-x.a>.05).map(x=>(x.b-x.a)*kx)),mhOut=Math.max(.3,bl+2*wall,tl);
     const mhk=Math.max(kx,Math.min(ky,pmin<1e9?.45*pmin/mhOut:ky));
     for(let pi=0;pi<nPart;pi++){
       const ps=pi*pl.len,pe=Math.min(Lm,ps+pl.len);sheetNo++;
-      const X0=90,Y0=260,X=s=>X0+(s-ps)*kx,Y=d=>Y0+d*ky;const o=[],T=(x,y,t,sz,ex)=>o.push(`<text x="${x.toFixed?x.toFixed(1):x}" y="${y.toFixed?y.toFixed(1):y}" font-size="${sz}" ${ex||''}>${esc(t)}</text>`);
+      const X0=90,Y0=260,X=s=>X0+(s-ps)*kx,Y=d=>Y0+d*ky;if(DR_PM)DR_PM.push({bot:yAx});const o=[],T=(x,y,t,sz,ex)=>o.push(`<text x="${x.toFixed?x.toFixed(1):x}" y="${y.toFixed?y.toFixed(1):y}" font-size="${sz}" ${ex||''}>${esc(t)}</text>`);
       const id='dp'+sheetNo,f2=v=>(Math.round(v*100)/100).toFixed(2);
       o.push(`<svg class="sheet secsheet drsheet" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="Sarabun,Tahoma,sans-serif"><rect width="${W}" height="${H}" fill="#fff"/><defs><pattern id="e${id}" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="10" stroke="#d8c9a8" stroke-width="1"/></pattern><pattern id="c${id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="6" height="6" fill="#e3e6ea"/><line x1="0" y1="0" x2="0" y2="6" stroke="#9aa3ad" stroke-width="1"/></pattern></defs>
 <rect x="10" y="10" width="${W-20}" height="${H-20}" fill="none" stroke="#111" stroke-width="3"/><rect x="20" y="20" width="${W-40}" height="${H-40}" fill="none" stroke="#111"/>`);
@@ -4664,7 +4668,7 @@ function drProfSheets(){
       T(32,100,`${P0.name||''}${P0.route?' · '+P0.route:''}`,13,'fill="#666"');
       const pad=Math.min(70,Math.max(tl,bl+2*wall)/2*mhk+14),xa=Math.max(26,X(ps)-pad),xb=Math.min(W-26,X(pe)+pad);
       o.push(`<clipPath id="k${id}"><rect x="${(xa-4).toFixed(1)}" y="110" width="${(xb-xa+8).toFixed(1)}" height="700"/></clipPath><g clip-path="url(#k${id})">`);
-      o.push(`<rect x="${xa}" y="${Y0}" width="${xb-xa}" height="330" fill="url(#e${id})"/>`);
+      o.push(`<rect x="${xa}" y="${Y0}" width="${xb-xa}" height="${hh}" fill="url(#e${id})"/>`);
       const mhX=e=>X((e.a+e.b)/2),hO=(bl/2+wall)*mhk,hI=bl/2*mhk,hS=Math.max(tl,bl+2*wall)/2*mhk,hOp=Math.min(.30,bl/2-.05)*mhk;
       Q.el.filter(e=>e.t==='MH').forEach(e=>{const cm=(e.a+e.b)/2;if(cm+hS/kx<ps||cm-hS/kx>pe)return;const D=mhD(e),cx=mhX(e),yb=Y(D),x1=cx-hO,x2=cx+hO;
         o.push(`<rect x="${x1.toFixed(1)}" y="${Y0}" width="${(x2-x1).toFixed(1)}" height="${(yb-Y0).toFixed(1)}" fill="url(#c${id})" stroke="#222" stroke-width="1.6"/>`);
@@ -4686,9 +4690,9 @@ function drProfSheets(){
         if(pxw>=60)T(X(m),Y0-RT*ky-34,pxw>=170?'ท่อ Ø'+f2(dia)+' ม. L='+f2(e.b-e.a)+' ม.':'L='+f2(e.b-e.a),12,'text-anchor="middle" fill="#1565c0" font-weight="600"');
         if(pxw>=170)T(X(m),Y0-RT*ky-18,'คืนผิวกว้าง '+f2(drN(r.rw,0))+' ม.'+(r.surf?' · '+r.surf:''),11,'text-anchor="middle" fill="#8a4b0f"')});
       o.push(`<line x1="${xa}" y1="${Y0}" x2="${xb}" y2="${Y0}" stroke="#222" stroke-width="2"/>`);T(xa+4,Y0+16,'ระดับดินเดิม',11,'fill="#666" paint-order="stroke" stroke="#fff" stroke-width="3"');
-      const yA=Y0+365;o.push(`<line x1="${xa}" y1="${yA}" x2="${xb}" y2="${yA}" stroke="#222"/>`);
+      const yA=yAx;o.push(`<line x1="${xa}" y1="${yA}" x2="${xb}" y2="${yA}" stroke="#222"/>`);
       const stp=Nh<=250?5:10;for(let s=Math.ceil(ps/stp)*stp;s<=pe+1e-6;s+=stp){const x=X(s);o.push(`<line x1="${x.toFixed(1)}" y1="${yA}" x2="${x.toFixed(1)}" y2="${yA+8}" stroke="#c0392b" stroke-width="1.4"/>`);T(x,yA+24,f2(s),11,'text-anchor="middle"')}
-      o.push('</g>');{const nt='หมายเหตุ: แกนนอนคือระยะตามแนวท่อ (ม.) นับจากจุดเริ่มที่ผู้ใช้ระบุ · ระยะทั้งหมดวัดขอบถึงขอบ · ความลึกบ่อพักวัดจากระดับดินเดิม (ไม่ระบุ = 1.00 ม.) · ท่อ Ø'+f2(dia)+' ม. วาดตามขนาดจริง ท้องท่อยกสูงจากพื้นบ่อพัก '+f2(LF)+' ม. · ลาดตามความลึกบ่อแต่ละใบ · บ่อพักวาดกว้างขยายเพื่อให้สัดส่วนสมดุล (ความลึก/ท่อ 1:50) ขนาดบ่อในรูปกว้างใน '+f2(bl)+' ม. ผนัง '+f2(wall)+' ม. ปากบ่อ Ø'+f2(2*hOp/mhk)+' ม. · ท่อสาขาไม่แสดงในแผ่นนี้';thWrap(nt,125).forEach((u,i)=>T(X0,yA+56+i*15,u,11,'fill="#555"'))}
+      o.push('</g>');{const nt='หมายเหตุ: แกนนอนคือระยะตามแนวท่อ (ม.) นับจากจุดเริ่มที่ผู้ใช้ระบุ · ระยะทั้งหมดวัดขอบถึงขอบ · ความลึกบ่อพักวัดจากระดับดินเดิม (ไม่ระบุ = 1.00 ม.) · ท่อ Ø'+f2(dia)+' ม. ท่อนละ 1.00 ม. วาดตามมาตราส่วน H 1:'+Nh+(drScV()?' V 1:'+drScV():' V=H')+' ท้องท่อยกสูงจากพื้นบ่อพัก '+f2(LF)+' ม. · ลาดตามความลึกบ่อแต่ละใบ · บ่อพักวาดกว้างขยายเพื่อให้สัดส่วนสมดุล ขนาดบ่อในรูปกว้างใน '+f2(bl)+' ม. ผนัง '+f2(wall)+' ม. ปากบ่อ Ø'+f2(2*hOp/mhk)+' ม. · ท่อสาขาไม่แสดงในแผ่นนี้';thWrap(nt,125).forEach((u,i)=>T(X0,yA+56+i*15,u,11,'fill="#555"'))}
       {const need=wall+LF+dia,bad=Q.el.filter(e=>e.t==='MH'&&e.b>=ps&&e.a<=pe&&mhD(e)<need-1e-9);
        if(bad.length)T(X0,yA+104,'⚠ '+bad.map(e=>'MH-'+(e.i+1)).join(', ')+' ลึกไม่พอสำหรับท่อ Ø'+f2(dia)+' ม. (ต้องลึกอย่างน้อย '+f2(need)+' ม. จากระดับดิน) — ระบุความลึกบ่อเพิ่ม',12,'fill="#b3261e" font-weight="700"')}
       o.push('</svg>');out.push(o.join(''))}});
@@ -4707,7 +4711,7 @@ function drStaSheets(){
     for(let pi=0;pi<nPart;pi++){
       const ps=pi*pl.len,pe=Math.min(Lm,ps+pl.len);no++;
       const X0=90,Yc=sg>0?700:(sg<0?360:520),X=u=>X0+(u-ps)*k,Y=o=>Yc-o*k,id='ds'+no;const o=[],T=(x,y,t,sz,ex)=>o.push(`<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" font-size="${sz}" ${ex||''}>${esc(t)}</text>`);
-      const xa=X(ps),xb=X(pe);if(DR_META)DR_META.push({cy:Y(off),N:Nh,ps,pe});
+      const xa=X(ps),xb=X(pe);if(DR_META)DR_META.push({cy:Y(off),N:Nh,ps,pe,V:drScV()});
       o.push(`<svg class="sheet secsheet drsheet drplan" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="Sarabun,Tahoma,sans-serif"><rect width="${W}" height="${H}" fill="#fff"/><defs><pattern id="h${id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#f8e9d8"/><line x1="0" y1="0" x2="0" y2="6" stroke="#c0773a" stroke-width="1.2"/></pattern><clipPath id="k${id}"><rect x="${(xa-40).toFixed(1)}" y="110" width="${(xb-xa+40).toFixed(1)}" height="840"/></clipPath></defs>
 <rect x="10" y="10" width="${W-20}" height="${H-20}" fill="none" stroke="#111" stroke-width="3"/><rect x="20" y="20" width="${W-40}" height="${H-40}" fill="none" stroke="#111"/>`);
       T(32,52,'ผัง STA ระบบระบายน้ำ (DRAINAGE STA PLAN)',24,'font-weight="700" fill="#1f3a5f"');
@@ -4729,7 +4733,8 @@ function drStaSheets(){
         for(let i=0;i<cuts.length-1;i++){const m=(cuts[i]+cuts[i+1])/2;let w=rw;zones.forEach(z=>{if(m>=z.a&&m<z.b)w=z.w});if(!(w>0))continue;
           o.push(`<polygon points="${R(cuts[i],cuts[i+1],off+w/2,off-w/2)}" fill="url(#h${id})" stroke="#b4601d" stroke-width=".8"><title>คืนผิว กว้าง ${f2(w)} ม.</title></polygon>`)}});
       Q.el.forEach(e=>{if(e.t!=='P'||e.b<ps||e.a>pe)return;
-        o.push(`<polygon points="${R(e.a,e.b,off+dia/2,off-dia/2)}" fill="#d6e9f8" stroke="#1565c0" stroke-width="1.4"><title>${esc(r.name)} Ø${f2(dia)} ม. L=${f2(e.b-e.a)} ม. · STA ${fmtSta(a0+e.a)} – ${fmtSta(a0+e.b)}</title></polygon>`)});
+        o.push(`<polygon points="${R(e.a,e.b,off+dia/2,off-dia/2)}" fill="#d6e9f8" stroke="#1565c0" stroke-width="1.4"><title>${esc(r.name)} Ø${f2(dia)} ม. L=${f2(e.b-e.a)} ม. · STA ${fmtSta(a0+e.a)} – ${fmtSta(a0+e.b)}</title></polygon>`);
+        if(k>=5){const nn=Math.ceil((e.b-e.a)-1e-6);for(let j=1;j<nn;j++){const u=e.a+j;if(u<ps||u>pe)continue;o.push(`<line x1="${X(u).toFixed(1)}" y1="${Y(off+dia/2).toFixed(1)}" x2="${X(u).toFixed(1)}" y2="${Y(off-dia/2).toFixed(1)}" stroke="#1565c0" stroke-width=".6"/>`)}}});
       // บ่อพัก
       const mhs=Q.el.filter(x=>x.t==='MH'),mhLast=mhs.length?mhs[mhs.length-1].i:-1;let gap=1e9;for(let q=1;q<mhs.length;q++)gap=Math.min(gap,(mhs[q].a+mhs[q].b)/2-(mhs[q-1].a+mhs[q-1].b)/2);
       const step=gap<1e9&&gap*k<92?Math.ceil(92/(gap*k)):1;let lab=0;
@@ -4793,14 +4798,14 @@ function drStaSheets(){
   return out}
 
 // ===== v158: ผังระบายน้ำ PLAN + PROFILE รวมแผ่นเดียวกัน (แกนนอน/ระยะตามแนวท่อตรงกัน) + Title Block =====
-function drCombSheets(ovr){
-  let A=[],B=[],meta=[];DR_OVR=!!ovr;DR_META=[];
-  try{A=drStaSheets();B=drProfSheets();meta=DR_META||[]}finally{DR_OVR=false;DR_META=null}
+function drCombSheets(){const ovr=false;
+  let A=[],B=[],meta=[],pm=[];DR_OVR=!!ovr;DR_META=[];
+  try{DR_PM=[];A=drStaSheets();B=drProfSheets();meta=DR_META||[];pm=DR_PM||[]}finally{DR_OVR=false;DR_META=null;DR_PM=null}
   const W=1485,H=1050,n=Math.min(A.length,B.length),out=[];
   const inner=sv=>sv.replace(/^<svg[^>]*>/,'').replace(/<\/svg>\s*$/,'');
   const pick=(sv,y)=>{const m=sv.match(new RegExp('<text x="32\\.0" y="'+y+'\\.0"[^>]*>[\\s\\S]*?</text>'));return m?m[0]:''};
   for(let i=0;i<n;i++){const m=meta[i]||{cy:520,N:250},o=[];
-    const cy=Math.max(190,Math.min(m.cy,H-400)),P0=S.proj||{};
+    const cy=Math.max(190,Math.min(m.cy,H-400)),P0=S.proj||{},ph=Math.min(458,Math.max(200,((pm[i]||{bot:625}).bot+75)-197)),vtxt=m.V?'V 1:'+m.V:'V = H (ตามจริง)';
     o.push(`<svg class="sheet secsheet drcomb" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="Sarabun,Tahoma,sans-serif"><rect width="${W}" height="${H}" fill="#fff"/><rect x="10" y="10" width="${W-20}" height="${H-20}" fill="none" stroke="#111" stroke-width="3"/><rect x="20" y="20" width="${W-40}" height="${H-40}" fill="none" stroke="#111"/>`);
     o.push(`<text x="32" y="52" font-size="24" font-weight="700" fill="#1f3a5f">${ovr?'Over all Drainage · ผังระบบระบายน้ำภาพรวม (PLAN + PROFILE)':'ผังระบบระบายน้ำ PLAN + PROFILE (เทียบเคียงตามช่วง STA)'}</text><text x="${W-36}" y="52" font-size="16" text-anchor="end">แผ่นที่ ${i+1} / ${n}</text>`);
     o.push(pick(A[i],80),pick(A[i],100),pick(A[i],122).replace('y="122.0"','y="116.0"'));
@@ -4808,10 +4813,10 @@ function drCombSheets(ovr){
     o.push(`<rect x="28" y="126" width="${W-56}" height="336" fill="none" stroke="#9aa" stroke-width=".8"/><text x="34" y="140" font-size="12" font-weight="700" fill="#1f3a5f">PLAN · ผังด้านบน (STA)</text>`);
     o.push(`<svg x="28" y="126" width="${W-56}" height="336" viewBox="28 ${(cy-165).toFixed(1)} ${W-56} 336" overflow="hidden">${inner(A[i])}</svg>`);
     // PROFILE band
-    o.push(`<rect x="28" y="466" width="${W-56}" height="458" fill="none" stroke="#9aa" stroke-width=".8"/><text x="34" y="480" font-size="12" font-weight="700" fill="#1f3a5f">PROFILE · รูปตัดตามแนวท่อ (V 1:50)</text>`);
-    o.push(`<svg x="28" y="466" width="${W-56}" height="458" viewBox="28 197 ${W-56} 458" overflow="hidden">${inner(B[i])}</svg>`);
+    o.push(`<rect x="28" y="466" width="${W-56}" height="${ph}" fill="none" stroke="#9aa" stroke-width=".8"/><text x="34" y="480" font-size="12" font-weight="700" fill="#1f3a5f">PROFILE · รูปตัดตามแนวท่อ (${vtxt})</text>`);
+    o.push(`<svg x="28" y="466" width="${W-56}" height="${ph}" viewBox="28 197 ${W-56} ${ph}" overflow="hidden">${inner(B[i])}</svg>`);
     o.push(`<text x="${W-36}" y="459" font-size="11" text-anchor="end" fill="#666">แกนนอนของ PLAN และ PROFILE ใช้มาตราส่วนเดียวกัน (H 1:${m.N}) ตำแหน่งตรงกันในแนวดิ่ง</text>`);
-    o.push(tbStrip(30,H-118,W-60,92,{scale:'H 1:'+m.N+'  V 1:50',sheet:`${i+1} / ${n}`}));
+    o.push(tbStrip(30,H-118,W-60,92,{scale:'H 1:'+m.N+'  '+vtxt,sheet:`${i+1} / ${n}`}));
     o.push('</svg>');out.push(o.join(''))}
   return out}
 // ---------- หน้าจอ v96: ผู้ใช้ระบุความยาวเอง (ตาราง STA เป็นแนวทางอ้างอิง) ----------
@@ -4900,7 +4905,7 @@ function drRender(){
   const g=G();try{compilePL(g)}catch(e){}
   drRuns().forEach(r=>{if(!r.id)r.id='d'+Math.random().toString(36).slice(2,8);drMigrate(r,g)});
   const segs=(g.pl||[]).filter(p=>!p.lead&&p._b>p._a),runs=drRuns();
-  $('drLayer').checked=!g.hideDR;if($('drBoq'))$('drBoq').checked=g.drBoq!==false;
+  $('drLayer').checked=!g.hideDR;if($('drScaleN')){$('drScaleN').value=g.drScN||'';$('drScaleV').value=g.drScV||'';$('drPaperTxt').textContent='· กระดาษ '+paperId()}if($('drBoq'))$('drBoq').checked=g.drBoq!==false;
   const dl=$('dlJobDR');if(dl)dl.innerHTML=ITEMS.map(it=>`<option value="${esc(it.code)}" label="${esc(it.code+' — '+it.name)}">${esc(it.name)}</option>`).join('');
   const ds=$('dlStaDR');if(ds)ds.innerHTML=segs.map(p=>`<option value="${fmtSta(p._a)}">`).join('')+(segs.length?`<option value="${fmtSta(segs[segs.length-1]._b)}">`:'');
   const segIds=new Set(segs.map(p=>p.id)),free=runs.filter(r=>!r.sg||!segIds.has(r.sg));
@@ -5019,6 +5024,7 @@ function drUpd(id,skipMh){const r=drRuns().find(x=>x.id===id);if(!r)return;save(
 (function(){const w=()=>{
   const body=$('drBody');if(!body)return;
   $('drLayer').onchange=()=>{G().hideDR=!$('drLayer').checked;save(true)};
+  if($('drScaleN')){$('drScaleN').onchange=()=>{G().drScN=$('drScaleN').value;save(true);try{renderSheets()}catch(e){}};$('drScaleV').onchange=()=>{G().drScV=$('drScaleV').value;save(true);try{renderSheets()}catch(e){}}}
   if($('drBoq'))$('drBoq').onchange=()=>{G().drBoq=$('drBoq').checked;save(true);try{renderSummary()}catch(e){}};
   const find=id=>drRuns().find(x=>x.id===id);
   const onIn=e=>{const el=e.target,id=el.dataset.dr;if(!id)return;const r=find(id);if(!r)return;
@@ -5360,7 +5366,7 @@ function xsInfo(){const s=xsSize(),n=xsSheets().length;$('xsInfo').textContent='
 function xsSheets(w){const want=w||{plan:$('xsPlan').checked,prof:$('xsProf').checked,sec:$('xsSec').checked},out=[];let sv=[];try{renderPlan();sv=planSvgs()}catch(e){}
   if(want.plan){let pn=0;sv.filter(s=>!s.classList.contains('secsheet')).forEach(s=>out.push({n:s.dataset.ov?'PLAN_OVERVIEW':'PLAN_'+(++pn),svg:s}))};
   if(want.prof){try{profSvgs(G()).forEach((x,i)=>out.push({n:'PROFILE_'+(i+1),svg:new DOMParser().parseFromString(x,'image/svg+xml').documentElement}))}catch(e){}}
-  if(want.sec){sv.filter(s=>s.classList.contains('secsheet')&&!s.classList.contains('drsheet')&&!s.classList.contains('drcomb')).forEach((s,i)=>out.push({n:'SECTION_'+(i+1),svg:s}));{const cs=sv.filter(s=>s.classList.contains('drcomb')),no=(()=>{try{return drCombSheets(true).length}catch(e){return 0}})();cs.forEach((s,i)=>out.push({n:i<no?'OVERALL_DRAINAGE_'+(i+1):'DRAIN_PLAN_PROFILE_'+(i-no+1),svg:s}))};sv.filter(s=>s.classList.contains('drsheet')&&!s.classList.contains('drplan')).forEach((s,i)=>out.push({n:'DRAIN_PROFILE_'+(i+1),svg:s}));sv.filter(s=>s.classList.contains('drplan')).forEach((s,i)=>out.push({n:'DRAIN_STA_PLAN_'+(i+1),svg:s}))}return out}
+  if(want.sec){sv.filter(s=>s.classList.contains('secsheet')&&!s.classList.contains('drsheet')&&!s.classList.contains('drcomb')).forEach((s,i)=>out.push({n:'SECTION_'+(i+1),svg:s}));{sv.filter(s=>s.classList.contains('drcomb')).forEach((s,i)=>out.push({n:'DRAIN_PLAN_PROFILE_'+(i+1),svg:s}))};sv.filter(s=>s.classList.contains('drsheet')&&!s.classList.contains('drplan')).forEach((s,i)=>out.push({n:'DRAIN_PROFILE_'+(i+1),svg:s}));sv.filter(s=>s.classList.contains('drplan')).forEach((s,i)=>out.push({n:'DRAIN_STA_PLAN_'+(i+1),svg:s}))}return out}
 async function xsRaster(svg,z,type){const c=svg.cloneNode(true),vb=c.viewBox.baseVal,k=Math.min(z.w/vb.width,z.h/vb.height),dw=Math.round(vb.width*k),dh=Math.round(vb.height*k);c.setAttribute('width',dw);c.setAttribute('height',dh);c.removeAttribute('style');c.setAttribute('xmlns','http://www.w3.org/2000/svg');
   const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(c)],{type:'image/svg+xml;charset=utf-8'}));
   try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('วาดรูปไม่สำเร็จ'));i.src=url});
@@ -5492,7 +5498,7 @@ const SN_CFG={
  t0:[['📁 ข้อมูลโครงการ',{id:'projCard'}],['🪪 Title block',{id:'tbForm'}]],
  t5:[['🗺 กำหนดบริเวณ',{kid:0}],['🗺 แผนที่สังเขป',{kid:1}],['📍 จุดสำคัญ',{id:'ptsCard'}],['📤 ส่งออกแผนที่',{txt:'ส่งออกแผนที่สังเขป'}]],
  t3:[['① ผังช่วง (STA)',{step:'1'}],['② สำรวจสภาพเดิม',{step:'s'}],['③ ระดับ PROFILE',{step:'p'}],['④ รูปตัด SECTION',{step:'3'}],['⚙ มาตราส่วน/แผ่น',{step:'4'}],'|',
-   ['🖼 แผ่นแปลน PLAN',{sel:'#planbox'}],['▼ SECTION',{id:'secSheets'}],['▼ Over all Drainage',{id:'drOvSheets'}],['▼ PLAN+PROFILE ระบายน้ำ',{id:'drCombSheets'}],['▼ PROFILE ระบายน้ำ',{id:'drSheets'}],['▼ ผัง STA ระบายน้ำ',{id:'drStaSheets'}],['📤 ส่งออก PLAN/PROFILE/SECTION',{txt:'ส่งออกแบบ PLAN'}]],
+   ['🖼 แผ่นแปลน PLAN',{sel:'#planbox'}],['▼ SECTION',{id:'secSheets'}],['▼ PLAN+PROFILE ระบายน้ำ',{id:'drCombSheets'}],['▼ PROFILE ระบายน้ำ',{id:'drSheets'}],['▼ ผัง STA ระบายน้ำ',{id:'drStaSheets'}],['📤 ส่งออก PLAN/PROFILE/SECTION',{txt:'ส่งออกแบบ PLAN'}]],
  t10:[['วิธีใช้',{id:'mrBox'}],['🗺 วางจุดบนแผนที่',{id:'mrMapCard'}],['รายการจุด/ระยะ',{id:'mrTbl'}],['🖨 จัดหน้าพิมพ์',{id:'mrLay'}]],
  t1:[['🗺 PLAN คู่',{act:'dock'}],'|',['📐 ฐานข้อมูลสำรวจ',{id:'mjBase'}],['JOB ทั้งหมด',{id:'rows'}],'|','@jobs'],
  t9:[['ภาพรวม / เปิด-ปิดบนแปลน',{kid:0}],['ช่วงในผัง STA',{sel:'#drBody table.mjT'}],['ระบุ STA เอง',{txt:'รายการที่ระบุ STA เอง',in:'#drBody',own:1}],['⚠ ตรวจท่อซ้อนทับ',{id:'drOv'}],['สรุปงานระบายน้ำ',{txt:'สรุปงานระบายน้ำตาม STA'}]],
