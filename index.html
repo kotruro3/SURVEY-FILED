@@ -398,7 +398,7 @@ body.loc{padding-bottom:70px}#locBar button{padding:9px 16px;border-radius:8px;b
    <div class="grid g2"><div><label>พิกัดจุดเริ่มต้นสายทาง (สำหรับ UTM จริง · วางจาก Google Maps)</label><input id="xsLL" placeholder="13.7563, 100.5018"></div><div><label>&nbsp;</label><div class="bar" style="margin:0"><select id="xsLLSel" style="width:auto"></select><button class="b ghost sm" id="xsLLClr" style="color:#b3261e">ล้างพิกัด</button></div></div></div>
    <div class="bar" style="gap:6px 18px;margin:6px 0"><label class="mck"><input type="checkbox" id="xsJobs" checked><span>รวมรายการงาน (JOB) ตาม STA</span></label><label class="mck"><input type="checkbox" id="xsOsm" checked><span>รวมข้อมูลสภาพแวดล้อม OSM (ต้องมีพิกัดจุดเริ่มต้นสายทางและดึงข้อมูลไว้แล้ว)</span></label></div>
    <div style="font-weight:700;margin-top:6px">แผ่นแบบที่แปลงจากภาพ (วางต่อใต้แผนผังจริงในไฟล์เดียวกัน)</div>
-   <div class="bar" style="gap:6px 18px;margin:4px 0"><label class="mck"><input type="checkbox" id="xdPlan" checked><span>แผ่น PLAN (กรอบ · Legend · Title block)</span></label><label class="mck"><input type="checkbox" id="xdProf" checked><span>แผ่น PROFILE (ระดับ ELEVATION · ตาราง)</span></label><label class="mck"><input type="checkbox" id="xdSec" checked><span>แผ่น SECTION (รูปตัด)</span></label></div>
+   <div class="bar" style="gap:6px 18px;margin:4px 0"><label class="mck"><input type="checkbox" id="xdPlan" checked><span>แผ่น PLAN (กรอบ · Legend · Title block)</span></label><label class="mck"><input type="checkbox" id="xdProf" checked><span>แผ่น PROFILE (ระดับ ELEVATION · ตาราง)</span></label><label class="mck"><input type="checkbox" id="xdSec" checked><span>แผ่น SECTION (รูปตัด) + แผ่นระบายน้ำ (ผัง STA / PROFILE / PLAN+PROFILE) · ขนาดกรอบตามกระดาษ A4/A3 ของโครงการ และมาตราส่วน H ที่ตั้งไว้ในแต่ละแผ่น</span></label></div>
    <div class="mute">แต่ละแผ่นแปลงเป็นเส้นและข้อความที่แก้ไขได้ (แยก Layer ตามประเภท/สี) ขนาด A3 ที่มาตราส่วนพิมพ์ 1:N ตามช่องด้านบน · พื้นสี/ลายแรเงา/รูป LOGO ไม่ถูกแปลง (เหลือเฉพาะเส้นขอบและข้อความ) · ไม่ติ๊ก = ได้เฉพาะแผนผังจริงแบบเดิม</div>
    <div class="bar"><button class="b" id="xsDxf">⬇ ดาวน์โหลด .dxf</button></div>
    <div class="mute">ไฟล์เป็น 2 มิติ แยกเลเยอร์ (แนวทาง, ขอบผิวทาง, ROW, STA, สภาพแวดล้อม, วัตถุสำรวจ, JOB ฯลฯ) · SketchUp ฟรีรุ่นเว็บนำเข้า DXF ไม่ได้ ต้องเป็น SketchUp Pro หรือเปิดใน AutoCAD แล้วบันทึกเป็น DWG</div></div>
@@ -3308,7 +3308,7 @@ function dxfBuild(op){
   // ---- v46: แผ่นแบบ (PLAN-sheet / PROFILE / SECTION) แปลงจาก SVG เป็นเส้น+ข้อความ DXF ----
   let shInfo=null;
   if(op.sheets&&op.sheets.length){
-    const NN=op.N||1000,k=NN*0.42/1485,gap=NN*0.04,SW=1485*k,SH=1050*k;
+    const NN=op.N||1000,PW=(PAPERS[paperId()]||PAPERS.A3).mm[0]/1000,shK=sh=>{const n=+(sh.svg&&sh.svg.getAttribute&&sh.svg.getAttribute('data-hn'));return PW*(n>0?n:NN)/1485},k=shK({}),gap=NN*0.04;
     const ACI=[[1,255,0,0],[2,255,255,0],[3,0,200,0],[4,0,200,200],[5,0,0,255],[6,255,0,255],[7,0,0,0],[8,128,128,128],[9,192,192,192],[30,255,127,0],[34,150,100,40]];
     const hex=s=>{s=String(s||'').trim().toLowerCase();let m=s.match(/^#([0-9a-f]{3})$/);if(m)s='#'+m[1].split('').map(c=>c+c).join('');m=s.match(/^#([0-9a-f]{6})$/);if(m){const n=parseInt(m[1],16);return[n>>16,n>>8&255,n&255]}const nm={black:[0,0,0],red:[255,0,0],blue:[0,0,255],green:[0,128,0],gray:[128,128,128],grey:[128,128,128],orange:[255,165,0]};return nm[s]||null};
     const aciOf=s=>{const c=hex(s);if(!c)return 7;let b=7,bd=1e9;ACI.forEach(a=>{const d=(a[1]-c[0])**2+(a[2]-c[1])**2+(a[3]-c[2])**2;if(d<bd){bd=d;b=a[0]}});if(c[0]+c[1]+c[2]<160)return 7;return b};
@@ -3331,12 +3331,15 @@ function dxfBuild(op){
       return out.map(x=>({closed:false,p:x}))};
     const inRect=(p,R)=>!R||(p[0]>=R[0]-1e-6&&p[0]<=R[2]+1e-6&&p[1]>=R[1]-1e-6&&p[1]<=R[3]+1e-6);
     const cnt={shapes:0,texts:0,skip:0};
-    const emitSheet=(sh,pre,X0,Y0)=>{const svg=sh.svg,W0=(x,y)=>[X0+x*k,Y0-y*k];
+    const emitSheet=(sh,pre,X0,Y0)=>{const k=shK(sh),svg=sh.svg,W0=(x,y)=>[X0+x*k,Y0-y*k];
       const lyr=(role,aci,dash)=>lay(pre+'_'+role+aci+(dash?(dash>1?'_DD':'_D'):''),aci,dash?(dash>1?'CENTER':'DASHED'):'CONTINUOUS');
       const emitPoly=(P,m,clip,color,dash,closed)=>{const Pw=P.map(q=>ap(m,q[0],q[1]));const pieces=clipPoly(Pw,clip,closed);const L=lyr('L',aciOf(color),dash);pieces.forEach(pc=>{pl(L,pc.p.map(q=>W0(q[0],q[1])),pc.closed);cnt.shapes++})};
       const walk=(el,m,clip)=>{const tag=(el.tagName||'').toLowerCase();if(!tag||['defs','clippath','pattern','style','title','desc','lineargradient','mask','marker','symbol'].includes(tag))return;
         let mm=m;if(el.hasAttribute&&el.hasAttribute('transform'))mm=mul(m,parseTr(el.getAttribute('transform')));
-        let cl=clip;const cp=el.getAttribute&&el.getAttribute('clip-path');if(cp){const id=(cp.match(/#([^)\s'"]+)/)||[])[1];const ce=id&&svg.querySelector('[id="'+id+'"]');const r=ce&&ce.querySelector('rect');
+        let cl=clip;
+        if(tag==='svg'&&el!==svg&&el.getAttribute('viewBox')&&el.getAttribute('width')){const vb=el.getAttribute('viewBox').trim().split(/[\s,]+/).map(Number),nx=+el.getAttribute('x')||0,ny=+el.getAttribute('y')||0,nw=+el.getAttribute('width'),nh=+el.getAttribute('height'),sx=nw/vb[2],sy=nh/vb[3];
+          mm=mul(mm,[sx,0,0,sy,nx-vb[0]*sx,ny-vb[1]*sy]);const a=ap(m,nx,ny),b=ap(m,nx+nw,ny+nh);cl=[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])];
+          Array.from(el.children).forEach(c=>walk(c,mm,cl));return}const cp=el.getAttribute&&el.getAttribute('clip-path');if(cp){const id=(cp.match(/#([^)\s'"]+)/)||[])[1];const ce=id&&svg.querySelector('[id="'+id+'"]');const r=ce&&ce.querySelector('rect');
           if(r){const x=+r.getAttribute('x')||0,y=+r.getAttribute('y')||0,w=+r.getAttribute('width')||0,h=+r.getAttribute('height')||0,a=ap(mm,x,y),b=ap(mm,x+w,y+h);cl=[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])]}}
         const st=inh(el,'stroke'),fl=inh(el,'fill'),da=(inh(el,'stroke-dasharray')||'').split(/[\s,]+/).filter(x=>x!=='').length;const dash=da>=4?2:da>=2?1:0;
         const col=(st&&st!=='none'&&!isWhite(st))?st:((fl&&fl!=='none'&&!/^url/.test(fl)&&!isWhite(fl))?fl:null);
@@ -3364,10 +3367,12 @@ function dxfBuild(op){
       walk(svg,[1,0,0,1,0,0],null);
       const Lb=lay('SHEET_LABEL',2,'CONTINUOUS');const lq=wp(X0,Y0+H*1.2);W(0,'TEXT');W(8,Lb);W(7,'THAI');W(10,f(lq[0]));W(20,f(lq[1]));W(30,0);W(40,f(H*1.8));W(1,dxfStr(sh.n.replace('_',' ')));
     };
-    const types=[['PLAN','PLAN_SHEET'],['PROFILE','PROFILE'],['SECTION','SECTION']];let rowY=bnd[1]-gap*2;
+    const types=[['PLAN','PLAN_SHEET'],['PROFILE','PROFILE'],['SECTION','SECTION'],['DRAIN_STA_PLAN','DRAIN_STA_PLAN'],['DRAIN_PROFILE','DRAIN_PROFILE'],['DRAIN_PLAN_PROFILE','DRAIN_PLAN_PROFILE']];let rowY=bnd[1]-gap*2;
     types.forEach(([tp,pre])=>{const L=op.sheets.filter(s=>s.n.indexOf(tp)===0);if(!L.length)return;const Y0=rowY;
-      L.forEach((sh,i)=>{const col=i%3,row=Math.floor(i/3);emitSheet(sh,pre,bnd[0]+col*(SW+gap),Y0-row*(SH+gap))});
-      rowY=Y0-Math.ceil(L.length/3)*(SH+gap)-gap});
+      let yy=Y0,x=bnd[0],rowH=0,col=0;
+      L.forEach(sh=>{const kk=shK(sh),w=1485*kk,h=1050*kk;const gp=w*.05;if(col>=3){col=0;x=bnd[0];yy-=rowH+gp;rowH=0}
+        emitSheet(sh,pre,x,yy);x+=w+gp;rowH=Math.max(rowH,h);col++});
+      rowY=yy-rowH-gap});
     shInfo={n:op.sheets.length,cnt};
   }
   // ---- ประกอบไฟล์
@@ -4660,7 +4665,7 @@ function drProfSheets(){
       const ps=pi*pl.len,pe=Math.min(Lm,ps+pl.len);sheetNo++;
       const X0=90,Y0=260,X=s=>X0+(s-ps)*kx,Y=d=>Y0+d*ky;if(DR_PM)DR_PM.push({bot:yAx});const o=[],T=(x,y,t,sz,ex)=>o.push(`<text x="${x.toFixed?x.toFixed(1):x}" y="${y.toFixed?y.toFixed(1):y}" font-size="${sz}" ${ex||''}>${esc(t)}</text>`);
       const id='dp'+sheetNo,f2=v=>(Math.round(v*100)/100).toFixed(2);
-      o.push(`<svg class="sheet secsheet drsheet" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="Sarabun,Tahoma,sans-serif"><rect width="${W}" height="${H}" fill="#fff"/><defs><pattern id="e${id}" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="10" stroke="#d8c9a8" stroke-width="1"/></pattern><pattern id="c${id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="6" height="6" fill="#e3e6ea"/><line x1="0" y1="0" x2="0" y2="6" stroke="#9aa3ad" stroke-width="1"/></pattern></defs>
+      o.push(`<svg class="sheet secsheet drsheet" data-hn="${Nh}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="Sarabun,Tahoma,sans-serif"><rect width="${W}" height="${H}" fill="#fff"/><defs><pattern id="e${id}" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="10" stroke="#d8c9a8" stroke-width="1"/></pattern><pattern id="c${id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="6" height="6" fill="#e3e6ea"/><line x1="0" y1="0" x2="0" y2="6" stroke="#9aa3ad" stroke-width="1"/></pattern></defs>
 <rect x="10" y="10" width="${W-20}" height="${H-20}" fill="none" stroke="#111" stroke-width="3"/><rect x="20" y="20" width="${W-40}" height="${H-40}" fill="none" stroke="#111"/>`);
       T(32,52,'PROFILE ระบบระบายน้ำ (DRAINAGE PROFILE)',24,'font-weight="700" fill="#1f3a5f"');
       T(W-36,52,`แผ่นที่ ${sheetNo} / ${tot}`,16,'text-anchor="end"');
@@ -4712,7 +4717,7 @@ function drStaSheets(){
       const ps=pi*pl.len,pe=Math.min(Lm,ps+pl.len);no++;
       const X0=90,Yc=sg>0?700:(sg<0?360:520),X=u=>X0+(u-ps)*k,Y=o=>Yc-o*k,id='ds'+no;const o=[],T=(x,y,t,sz,ex)=>o.push(`<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" font-size="${sz}" ${ex||''}>${esc(t)}</text>`);
       const xa=X(ps),xb=X(pe);if(DR_META)DR_META.push({cy:Y(off),N:Nh,ps,pe,V:drScV()});
-      o.push(`<svg class="sheet secsheet drsheet drplan" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="Sarabun,Tahoma,sans-serif"><rect width="${W}" height="${H}" fill="#fff"/><defs><pattern id="h${id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#f8e9d8"/><line x1="0" y1="0" x2="0" y2="6" stroke="#c0773a" stroke-width="1.2"/></pattern><clipPath id="k${id}"><rect x="${(xa-40).toFixed(1)}" y="110" width="${(xb-xa+40).toFixed(1)}" height="840"/></clipPath></defs>
+      o.push(`<svg class="sheet secsheet drsheet drplan" data-hn="${Nh}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="Sarabun,Tahoma,sans-serif"><rect width="${W}" height="${H}" fill="#fff"/><defs><pattern id="h${id}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#f8e9d8"/><line x1="0" y1="0" x2="0" y2="6" stroke="#c0773a" stroke-width="1.2"/></pattern><clipPath id="k${id}"><rect x="${(xa-40).toFixed(1)}" y="110" width="${(xb-xa+40).toFixed(1)}" height="840"/></clipPath></defs>
 <rect x="10" y="10" width="${W-20}" height="${H-20}" fill="none" stroke="#111" stroke-width="3"/><rect x="20" y="20" width="${W-40}" height="${H-40}" fill="none" stroke="#111"/>`);
       T(32,52,'ผัง STA ระบบระบายน้ำ (DRAINAGE STA PLAN)',24,'font-weight="700" fill="#1f3a5f"');
       T(W-36,52,`แผ่นที่ ${no} / ${tot}`,16,'text-anchor="end"');
@@ -4806,7 +4811,7 @@ function drCombSheets(){const ovr=false;
   const pick=(sv,y)=>{const m=sv.match(new RegExp('<text x="32\\.0" y="'+y+'\\.0"[^>]*>[\\s\\S]*?</text>'));return m?m[0]:''};
   for(let i=0;i<n;i++){const m=meta[i]||{cy:520,N:250},o=[];
     const cy=Math.max(190,Math.min(m.cy,H-400)),P0=S.proj||{},ph=Math.min(458,Math.max(200,((pm[i]||{bot:625}).bot+75)-197)),vtxt=m.V?'V 1:'+m.V:'V = H (ตามจริง)';
-    o.push(`<svg class="sheet secsheet drcomb" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="Sarabun,Tahoma,sans-serif"><rect width="${W}" height="${H}" fill="#fff"/><rect x="10" y="10" width="${W-20}" height="${H-20}" fill="none" stroke="#111" stroke-width="3"/><rect x="20" y="20" width="${W-40}" height="${H-40}" fill="none" stroke="#111"/>`);
+    o.push(`<svg class="sheet secsheet drcomb" data-hn="${m.N}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="Sarabun,Tahoma,sans-serif"><rect width="${W}" height="${H}" fill="#fff"/><rect x="10" y="10" width="${W-20}" height="${H-20}" fill="none" stroke="#111" stroke-width="3"/><rect x="20" y="20" width="${W-40}" height="${H-40}" fill="none" stroke="#111"/>`);
     o.push(`<text x="32" y="52" font-size="24" font-weight="700" fill="#1f3a5f">${ovr?'Over all Drainage · ผังระบบระบายน้ำภาพรวม (PLAN + PROFILE)':'ผังระบบระบายน้ำ PLAN + PROFILE (เทียบเคียงตามช่วง STA)'}</text><text x="${W-36}" y="52" font-size="16" text-anchor="end">แผ่นที่ ${i+1} / ${n}</text>`);
     o.push(pick(A[i],80),pick(A[i],100),pick(A[i],122).replace('y="122.0"','y="116.0"'));
     // PLAN band
@@ -5364,7 +5369,7 @@ function xsSize(){const P=MM_PAPER.find(p=>p[0]===$('xsPaper').value)||MM_PAPER[
   let cap=false;if(w*h>30e6){const k=Math.sqrt(30e6/(w*h));w=Math.floor(w*k);h=Math.floor(h*k);cap=true}return{w,h,cap}}
 function xsInfo(){const s=xsSize(),n=xsSheets().length;$('xsInfo').textContent='ขนาดรูปต่อแผ่น: '+s.w+' × '+s.h+' พิกเซล (~'+(s.w*s.h/1e6).toFixed(1)+' ล้านพิกเซล)'+(s.cap?' · ลดอัตโนมัติ':'')+' · จะได้ '+n+' แผ่น'+(n>1?' (รวมเป็นไฟล์ ZIP)':'')}
 function xsSheets(w){const want=w||{plan:$('xsPlan').checked,prof:$('xsProf').checked,sec:$('xsSec').checked},out=[];let sv=[];try{renderPlan();sv=planSvgs()}catch(e){}
-  if(want.plan){let pn=0;sv.filter(s=>!s.classList.contains('secsheet')).forEach(s=>out.push({n:s.dataset.ov?'PLAN_OVERVIEW':'PLAN_'+(++pn),svg:s}))};
+  if(want.plan){let pn=0;sv.filter(s=>!s.classList.contains('secsheet')).forEach(s=>{try{if(!s.dataset.ov&&window.PLANM&&PLANM.N)s.setAttribute('data-hn',PLANM.N)}catch(e){}}),sv.filter(s=>!s.classList.contains('secsheet')).forEach(s=>out.push({n:s.dataset.ov?'PLAN_OVERVIEW':'PLAN_'+(++pn),svg:s}))};
   if(want.prof){try{profSvgs(G()).forEach((x,i)=>out.push({n:'PROFILE_'+(i+1),svg:new DOMParser().parseFromString(x,'image/svg+xml').documentElement}))}catch(e){}}
   if(want.sec){sv.filter(s=>s.classList.contains('secsheet')&&!s.classList.contains('drsheet')&&!s.classList.contains('drcomb')).forEach((s,i)=>out.push({n:'SECTION_'+(i+1),svg:s}));{sv.filter(s=>s.classList.contains('drcomb')).forEach((s,i)=>out.push({n:'DRAIN_PLAN_PROFILE_'+(i+1),svg:s}))};sv.filter(s=>s.classList.contains('drsheet')&&!s.classList.contains('drplan')).forEach((s,i)=>out.push({n:'DRAIN_PROFILE_'+(i+1),svg:s}));sv.filter(s=>s.classList.contains('drplan')).forEach((s,i)=>out.push({n:'DRAIN_STA_PLAN_'+(i+1),svg:s}))}return out}
 async function xsRaster(svg,z,type){const c=svg.cloneNode(true),vb=c.viewBox.baseVal,k=Math.min(z.w/vb.width,z.h/vb.height),dw=Math.round(vb.width*k),dh=Math.round(vb.height*k);c.setAttribute('width',dw);c.setAttribute('height',dh);c.removeAttribute('style');c.setAttribute('xmlns','http://www.w3.org/2000/svg');
