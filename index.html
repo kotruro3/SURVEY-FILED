@@ -162,6 +162,7 @@ body.pdfmode{background:#fff;color:#1d2733;font-size:9.5pt;line-height:1.35}
 .shw svg{border:1px solid var(--line);margin-bottom:10px;background:#fff}
 #trMap{width:100%}
 .pdf-landscape .planw svg{height:132mm;width:auto}.pdf-portrait .planw svg{width:100%;height:auto;max-height:215mm}
+.pdfp-A3.pdf-landscape .planw.sheetw svg{max-height:206mm}.pdfp-A3.pdf-landscape .planw svg{height:187mm}.pdfp-A3.pdf-portrait .planw svg{max-height:304mm}.pdfp-A3.pdf-landscape .pc .im{grid-template-columns:repeat(6,1fr)}.pdfp-A3.pdf-landscape .pc .im img{max-height:60mm}
 .pc{break-inside:avoid;border:1px solid #d9dee5;border-radius:6px;padding:5px 8px;margin:0 0 7px}
 .pc b{color:#1f4e79}.pc .sub{font-size:8.5pt;color:#6b7785}
 .pc .im{display:grid;gap:5px;margin-top:4px}.pdf-landscape .pc .im{grid-template-columns:repeat(4,1fr)}.pdf-portrait .pc .im{grid-template-columns:repeat(2,1fr)}
@@ -528,8 +529,8 @@ body.loc{padding-bottom:70px}#locBar button{padding:9px 16px;border-radius:8px;b
     <div class="mute" style="margin-top:6px">ไฟล์ PDF: เมื่อกดส่งออก PDF เครื่องจะเปิดหน้าต่างพิมพ์ ให้เลือก "บันทึกเป็น PDF" แล้วเลือกปลายทาง (บน Android เลือก Google Drive ได้ตรงนั้น)</div>
   </div>
   <div class="card">
-    <h3 style="margin:0 0 8px">📄 ส่งออกเป็น PDF (A4)</h3>
-    <div class="mute">เลือกแนวกระดาษและหัวข้อที่ต้องการ มีรายละเอียดโครงการที่หัวกระดาษทุกหน้า</div>
+    <h3 style="margin:0 0 8px">📄 ส่งออกเป็น PDF (A4 / A3)</h3>
+    <div class="mute">เลือกขนาด/แนวกระดาษและหัวข้อที่ต้องการ มีรายละเอียดโครงการที่หัวกระดาษทุกหน้า</div>
     <div class="bar"><button class="b" data-pdf>📄 ส่งออก PDF</button><span class="pz"><button class="b ghost sm" id="pzO" title="ซูมออก">−</button><b id="pzv">100%</b><button class="b ghost sm" id="pzI" title="ซูมเข้า">＋</button><button class="b ghost sm" id="pzF">พอดี</button></span></div><div class="mute" style="margin:-4px 0 6px">🔍 ซูมตรวจแปลน: ปุ่ม − ＋ / บีบสองนิ้ว / Ctrl+ลูกกลิ้งเมาส์ · ลากเพื่อเลื่อนดู (ซูมเฉพาะตอนดู ไม่กระทบมาตราส่วนตอนพิมพ์/ส่งออก)</div>
   </div>
   <div class="card">
@@ -579,9 +580,11 @@ body.loc{padding-bottom:70px}#locBar button{padding:9px 16px;border-radius:8px;b
   <div class="bar"><button class="b" id="jeSave">บันทึก</button><button class="b ghost" id="jeCancel">ยกเลิก</button></div>
 </div></div>
 <div class="ov" id="pdfDlg"><div class="box" style="max-width:520px">
-  <h3 style="margin:0 0 8px">📄 ส่งออกเป็น PDF (กระดาษ A4)</h3>
-  <label>ทิศทางกระดาษ</label>
-  <select id="pdfO"><option value="landscape">A4 แนวนอน — เหมาะกับตารางสำรวจ</option><option value="portrait">A4 แนวตั้ง — เหมาะกับภาพ PLAN</option></select>
+  <h3 style="margin:0 0 8px">📄 ส่งออกเป็น PDF</h3>
+  <label>ขนาดกระดาษ <span class="mute">(ค่าเริ่มต้น = กระดาษของโครงการ)</span></label>
+  <select id="pdfP"><option value="A4">A4 (297×210 มม.)</option><option value="A3">A3 (420×297 มม.)</option></select>
+  <label style="margin-top:8px">ทิศทางกระดาษ</label>
+  <select id="pdfO"><option value="landscape">แนวนอน — เหมาะกับตารางสำรวจ / แผ่นแบบ</option><option value="portrait">แนวตั้ง — เหมาะกับภาพ PLAN</option></select>
   <label style="margin-top:10px">หัวข้อที่ต้องการในรายงาน</label>
   <div id="pdfChecks" style="display:grid;gap:4px"></div>
   <div class="mute" style="margin-top:8px">กด "สร้าง PDF" แล้วในหน้าต่างพิมพ์ให้เลือก <b>บันทึกเป็น PDF</b> (Save as PDF) · ในหน้าต่างพิมพ์ให้ปิด "Headers and footers" ถ้ามี · แผนที่ไม่รวมใน PDF (ใช้การจับภาพหน้าจอ หรือ KML)</div>
@@ -1174,13 +1177,13 @@ function resetJobs(){if(!confirm('กลับไปใช้รายการ�
 const PDFKEY='surveyfield.pdfopt';
 const PDFSECS=[['proj','ภาพรวมโครงการ (ตัวเลขสรุป)'],['boq','สรุป BOQ'],['survey','ตารางสำรวจ'],['coords','— แสดงคอลัมน์พิกัดในตารางสำรวจ'],['plan','ภาพ PLAN'],['pts','จุดสำคัญ'],['photos','รูปภาพประกอบ'],['sign','ช่องลงนาม (ผู้สำรวจ / ผู้ตรวจสอบ / ผู้อนุมัติ)']];
 function pdfOpts(){const o={orient:'landscape',proj:true,boq:true,survey:true,coords:false,plan:true,pts:true,photos:true,sign:true};try{Object.assign(o,JSON.parse(localStorage.getItem(PDFKEY)||'{}'))}catch(e){}return o}
-function openPdf(){const o=pdfOpts();$('pdfO').value=o.orient;
+function openPdf(){const o=pdfOpts();$('pdfO').value=o.orient;$('pdfP').value=paperId();
   $('pdfChecks').innerHTML=PDFSECS.map(([k,t])=>`<label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin:0"><input type="checkbox" data-k="${k}" style="width:auto" ${o[k]?'checked':''}>${esc(t)}</label>`).join('');
   $('pdfDlg').classList.add('on')}
 const dnum=(v,d=2)=>v==null||v===''?'':nf(+v,d);
 async function makePdf(){
-  const o={orient:$('pdfO').value};document.querySelectorAll('#pdfChecks input').forEach(c=>o[c.dataset.k]=c.checked);
-  try{localStorage.setItem(PDFKEY,JSON.stringify(o))}catch(e){}
+  const o={orient:$('pdfO').value,paper:$('pdfP').value==='A3'?'A3':'A4'};document.querySelectorAll('#pdfChecks input').forEach(c=>o[c.dataset.k]=c.checked);
+  try{const o2=Object.assign({},o);delete o2.paper;localStorage.setItem(PDFKEY,JSON.stringify(o2))}catch(e){}
   $('pdfDlg').classList.remove('on');
   const rows=S.rows.map((r,i)=>({r,i,c:calc(r),it:BYCODE[(r.code||'').toUpperCase()]})).filter(x=>!isBlank(x.r));
   const as=rows.map(x=>x.c).filter(c=>c.a!=null),lo=as.length?Math.min(...as.map(c=>c.a)):null,hi=as.length?Math.max(...as.map(c=>c.b)):null;
@@ -1203,8 +1206,8 @@ async function makePdf(){
     secs.push(`<div class="brk"></div>`+sh('รูปภาพประกอบ')+its.map(x=>`<div class="pc"><b>${esc(x.title)}</b><div class="sub">${esc(x.sub)}</div><div class="im">${x.ph.map(id=>`<img src="${urls[id]||''}" alt="">`).join('')}</div></div>`).join(''))}}
   if(o.sign)secs.push(`<div class="sig"><div><i></i>ผู้สำรวจ<br>(${esc(P.who||'............................')})<br>วันที่ ........../........../..........</div><div><i></i>ผู้ตรวจสอบ<br>(............................)<br>วันที่ ........../........../..........</div><div><i></i>ผู้อนุมัติ<br>(............................)<br>วันที่ ........../........../..........</div></div>`);
   if(!secs.length){problem('NO_PDF_SEC');return}
-  const cls='pdf-'+o.orient,title=((S.code||'')+' '+(P.name||'')).replace(/["\\]/g,'');
-  $('pageStyle').textContent=`@page{size:A4 ${o.orient};margin:9mm 9mm 13mm;@bottom-right{content:"หน้า " counter(page) " / " counter(pages);font-size:8pt;color:#6b7785}@bottom-left{content:"${title}";font-size:8pt;color:#6b7785}}`;
+  const cls='pdf-'+o.orient+' pdfp-'+(o.paper||'A4'),title=((S.code||'')+' '+(P.name||'')).replace(/["\\]/g,'');
+  $('pageStyle').textContent=`@page{size:${o.paper||'A4'} ${o.orient};margin:9mm 9mm 13mm;@bottom-right{content:"หน้า " counter(page) " / " counter(pages);font-size:8pt;color:#6b7785}@bottom-left{content:"${title}";font-size:8pt;color:#6b7785}}`;
   const root=$('printRoot');root.className=cls;
   root.innerHTML=`<table class="pr"><thead><tr><td>${head}</td></tr></thead><tbody>${secs.map(s=>`<tr><td>${s}</td></tr>`).join('')}</tbody></table>`;
   const ot=document.title;document.title=fname();document.body.classList.add('pdfmode');
