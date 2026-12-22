@@ -386,6 +386,11 @@ body.loc{padding-bottom:70px}#locBar button{padding:9px 16px;border-radius:8px;b
   <div class="wz"><div class="wzL"><div class="card" id="geoCard"></div></div>
   <div class="wzR"><div class="bar"><button class="b" id="pngBtn">⬇ บันทึกภาพ PLAN (PNG)</button><button class="b" data-pdf>📄 ส่งออก PDF</button><span class="pz"><button class="b ghost sm" id="pzO" title="ซูมออก">−</button><b id="pzv">100%</b><button class="b ghost sm" id="pzI" title="ซูมเข้า">＋</button><button class="b ghost sm" id="pzF">พอดี</button></span><label class="mck" style="margin-left:8px"><input type="checkbox" id="ovEnvT"><span>แสดงสภาพแวดล้อมซ้าย/ขวาในผังบริเวณ (แผ่นแรก)</span></label><label class="mck" style="margin-left:8px"><input type="checkbox" id="showPC" checked><span>แสดง PC</span></label><label class="mck" style="margin-left:8px"><input type="checkbox" id="showPT" checked><span>แสดง PT</span></label><label class="mck" style="margin-left:8px"><input type="checkbox" id="showDR" checked><span>แสดงงานระบายน้ำ</span></label></div><div class="mute" style="margin:-4px 0 6px">🔍 ซูมตรวจแปลน: ปุ่ม − ＋ / บีบสองนิ้ว / Ctrl+ลูกกลิ้งเมาส์ · ลากเพื่อเลื่อนดู (ซูมเฉพาะตอนดู ไม่กระทบมาตราส่วนตอนพิมพ์/ส่งออก)</div>
   <div class="card"><div id="planbox"></div><div class="legend" id="legend"></div></div></div></div>
+  <div class="card" id="ixCard" style="margin-top:12px"><h3 style="margin:0 0 6px">📎 นำเข้าแบบขยาย (PDF / PNG / JPG) เป็นแผ่นแบบเพิ่มเติม</h3>
+   <div class="mute">ใช้กับแบบจาก AutoCAD ที่พิมพ์เป็น PDF (เช่น แบบขยายท่อ/บ่อ/ฝาบ่อ แบบเสริมเหล็ก แบบคืนผิว) · ระบบแปลงเป็นภาพความละเอียดสูง ตัดขอบขาว แล้ววางในกรอบกระดาษของโครงการพร้อม Title Block เดียวกัน · PDF หลายหน้า = หลายแผ่น</div>
+   <div class="bar" style="margin-top:6px"><input type="file" id="ixFile" multiple accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"><label class="mck"><input type="checkbox" id="ixTrim" checked><span>ตัดขอบขาวอัตโนมัติ</span></label></div>
+   <div id="ixList" style="margin-top:6px"></div>
+   <div class="mute">แผ่นที่นำเข้าเป็นภาพ: เข้าพรีวิว / PNG / PDF ได้ แต่ใน DXF จะมีเฉพาะกรอบและ Title Block · ไฟล์ภาพเก็บในเครื่องนี้ (ไม่รวมในไฟล์สำรอง JSON) · ถ้า PDF อ่านไม่ได้ (ต้องออนไลน์ครั้งแรกเพื่อโหลดตัวอ่าน PDF) ให้แปลงเป็น PNG แล้วนำเข้า</div></div>
   <div class="card" style="margin-top:12px"><h3 style="margin:0 0 6px">📤 ส่งออกแบบ PLAN / PROFILE / SECTION</h3>
    <div class="mute">ส่งออกจากแผ่นที่แสดงด้านบน (ใช้ Title block จากแท็บ ① DATA PROJECT)</div>
    <div style="font-weight:700;margin-top:8px">🖼 1) ไฟล์รูปภาพ (นำไปทำ Presentation / เอกสาร)</div>
@@ -1821,7 +1826,8 @@ function renderSheets(){
   M.chunks.forEach((c,i)=>{M.idx=i;h+=`<div class="shw"><div class="mute" style="margin:6px 0 2px">แผ่นที่ ${i+1} / ${M.chunks.length} · STA ${fmtSta(c[0]+M.sta0)} – ${fmtSta(c[1]+M.sta0)} · มาตราส่วน 1:${M.N} · รวม ${(g.pl||[]).filter(p=>!p.lead&&p._b>p._a&&p._a<M.sta0+c[1]-1e-6&&p._b>M.sta0+c[0]+1e-6).length} ช่วงทางในแผ่นนี้ (จัดรวมอัตโนมัติตามมาตราส่วน)</div>${sheetSvg(M,i)}</div>`});
   {const ss=secSheets(M);if(ss.length){h+=`<div id="secSheets" class="mute" style="margin:14px 0 2px;font-weight:700;color:var(--brand)">▼ แผ่นรูปตัด SECTION (ต่อท้ายแผ่น PLAN / PROFILE) · ${ss.length} แผ่น</div>`+ss.map((x,i)=>`<div class="shw"><div class="mute" style="margin:6px 0 2px">แผ่นรูปตัดที่ ${i+1} / ${ss.length}</div>${x}</div>`).join('')}}
   {const dc=drCombSheets(false);if(dc.length)h+=`<div id="drCombSheets" class="mute" style="margin:14px 0 2px;font-weight:700;color:var(--brand)">▼ ผังระบายน้ำ PLAN + PROFILE ตามช่วง STA (ตามแผ่นงานจริง) · ${dc.length} แผ่น</div>`+dc.map((x,i)=>`<div class="shw"><div class="mute" style="margin:6px 0 2px">PLAN+PROFILE แผ่นที่ ${i+1} / ${dc.length}</div>${x}</div>`).join('')}
-  box.innerHTML=pkTxt(h);[['showPC','hidePC'],['showPT','hidePT'],['showDR','hideDR']].forEach(([i,k])=>{const c=$(i);if(c){c.checked=!G()[k];c.onchange=()=>{G()[k]=!c.checked;save(true);renderPlan()}}});{const ce=$('ovEnvT');if(ce){ce.checked=!!G().ovEnv;ce.onchange=()=>{G().ovEnv=ce.checked;save(true);renderPlan()}}}
+  {const ix=ixSheets();if(ix.length)h+=`<div id="ixSheets" class="mute" style="margin:14px 0 2px;font-weight:700;color:var(--brand)">▼ แบบขยายที่นำเข้า (PDF/ภาพ) · ${ix.length} แผ่น</div>`+ix.map((x,i)=>`<div class="shw"><div class="mute" style="margin:6px 0 2px">แบบขยาย แผ่นที่ ${i+1} / ${ix.length}</div>${x}</div>`).join('')}
+  box.innerHTML=pkTxt(h);try{ixFillImgs();ixDraw()}catch(e){}[['showPC','hidePC'],['showPT','hidePT'],['showDR','hideDR']].forEach(([i,k])=>{const c=$(i);if(c){c.checked=!G()[k];c.onchange=()=>{G()[k]=!c.checked;save(true);renderPlan()}}});{const ce=$('ovEnvT');if(ce){ce.checked=!!G().ovEnv;ce.onchange=()=>{G().ovEnv=ce.checked;save(true);renderPlan()}}}
   $('legend').innerHTML=M.un?`<span class="warn">ไม่แสดงใน PLAN ${M.un} รายการ (ยังไม่ระบุ STA หรือ L/C/R)</span>`:'';
   const gi=$('geoInfo');if(gi)gi.innerHTML=`ได้ <b>1 แผ่นผังบริเวณภาพรวม + ${M.chunks.length} แผ่นแยกช่วง</b> · มาตราส่วน <b>1:${M.N}</b> (${g.scale?'กำหนดเอง':'อัตโนมัติ'}) · ความยาวแนวทาง ${Math.round(M.total*10)/10} ม. (STA ${fmtSta(M.sta0)} – ${fmtSta(M.sta0+M.total)})`+(()=>{const pls=(g.pl||[]).filter(p=>!p.lead&&p._b>p._a);return `<div class="mute" style="margin-top:4px">แผ่นแยกช่วง (รวมหลายช่วง STA ไว้ในแผ่นเดียวอัตโนมัติตามมาตราส่วน): ${M.chunks.map((c,i)=>{const n=pls.filter(p=>p._a<M.sta0+c[1]-1e-6&&p._b>M.sta0+c[0]+1e-6).length;return `<b>แผ่น ${i+1}</b> STA ${fmtSta(M.sta0+c[0])}–${fmtSta(M.sta0+c[1])} (${n} ช่วงทาง)`}).join(' · ')}</div>`})()}
 function planSvgs(){return [...$('planbox').querySelectorAll('svg.sheet')]}
@@ -3365,7 +3371,7 @@ function dxfBuild(op){
       walk(svg,[1,0,0,1,0,0],null);
       const Lb=lay('SHEET_LABEL',2,'CONTINUOUS');const lq=wp(X0,Y0+H*1.2);W(0,'TEXT');W(8,Lb);W(7,'THAI');W(10,f(lq[0]));W(20,f(lq[1]));W(30,0);W(40,f(H*1.8));W(1,dxfStr(sh.n.replace('_',' ')));
     };
-    const types=[['PLAN','PLAN_SHEET'],['PROFILE','PROFILE'],['SECTION','SECTION'],['DRAIN_STA_PLAN','DRAIN_STA_PLAN'],['DRAIN_PROFILE','DRAIN_PROFILE'],['DRAIN_PLAN_PROFILE','DRAIN_PLAN_PROFILE']];let rowY=bnd[1]-gap*2;
+    const types=[['PLAN','PLAN_SHEET'],['PROFILE','PROFILE'],['SECTION','SECTION'],['DRAIN_STA_PLAN','DRAIN_STA_PLAN'],['DRAIN_PROFILE','DRAIN_PROFILE'],['DRAIN_PLAN_PROFILE','DRAIN_PLAN_PROFILE'],['DETAIL','DETAIL']];let rowY=bnd[1]-gap*2;
     types.forEach(([tp,pre])=>{const L=op.sheets.filter(s=>s.n.indexOf(tp)===0);if(!L.length)return;const Y0=rowY;
       let yy=Y0,x=bnd[0],rowH=0,col=0;
       L.forEach(sh=>{const kk=shK(sh),w=1485*kk,h=1050*kk;const gp=w*.05;if(col>=3){col=0;x=bnd[0];yy-=rowH+gp;rowH=0}
@@ -5366,10 +5372,56 @@ function xsSize(){const P=MM_PAPER.find(p=>p[0]===$('xsPaper').value)||MM_PAPER[
   if(slide){w=D[2];h=Math.round(w*P[3]/P[2])}else{w=Math.round(P[2]/25.4*D[0]);h=Math.round(P[3]/25.4*D[0])}
   let cap=false;if(w*h>30e6){const k=Math.sqrt(30e6/(w*h));w=Math.floor(w*k);h=Math.floor(h*k);cap=true}return{w,h,cap}}
 function xsInfo(){const s=xsSize(),n=xsSheets().length;$('xsInfo').textContent='ขนาดรูปต่อแผ่น: '+s.w+' × '+s.h+' พิกเซล (~'+(s.w*s.h/1e6).toFixed(1)+' ล้านพิกเซล)'+(s.cap?' · ลดอัตโนมัติ':'')+' · จะได้ '+n+' แผ่น'+(n>1?' (รวมเป็นไฟล์ ZIP)':'')}
+
+// ===== v164: นำเข้าแบบขยาย (PDF/PNG/JPG) เป็นแผ่นแบบเพิ่มเติม ใต้ Title Block เดียวกัน =====
+const IXC={};
+function ixArr(){const g=G();return g.ix=g.ix||[]}
+async function ixLoad(id){if(IXC[id])return IXC[id];try{const r=await pGet('ix:'+id);if(!r)return'';return IXC[id]=await new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=()=>res('');f.readAsDataURL(r.blob)})}catch(e){return''}}
+function ixFillImgs(){document.querySelectorAll('#planbox image[data-ix]').forEach(el=>{const id=el.getAttribute('data-ix');if(IXC[id]){el.setAttribute('href',IXC[id]);return}
+  ixLoad(id).then(u=>{if(u)document.querySelectorAll('#planbox image[data-ix="'+id+'"]').forEach(e=>e.setAttribute('href',u))})})}
+async function ixPrep(svg){try{for(const el of svg.querySelectorAll('image[data-ix]')){if(!el.getAttribute('href')){const u=await ixLoad(el.getAttribute('data-ix'));if(u)el.setAttribute('href',u)}}}catch(e){}}
+function ixSheets(){const L=ixArr(),n=L.length;if(!n)return[];const W=1485,H=1050,P0=S.proj||{};
+  return L.map((x,i)=>{const rot=((+x.rot||0)%360+360)%360,sw=rot%180?x.h:x.w,sh=rot%180?x.w:x.h,RX=30,RY=90,RW=W-60,RH=H-118-10-RY,k=Math.min(RW/sw,RH/sh),dw=x.w*k,dh=x.h*k,cx=RX+RW/2,cy=RY+RH/2;
+    return `<svg class="sheet secsheet ixsheet" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="Sarabun,Tahoma,sans-serif"><rect width="${W}" height="${H}" fill="#fff"/><rect x="10" y="10" width="${W-20}" height="${H-20}" fill="none" stroke="#111" stroke-width="3"/><rect x="20" y="20" width="${W-40}" height="${H-40}" fill="none" stroke="#111"/>`+
+    `<text x="32" y="52" font-size="24" font-weight="700" fill="#1f3a5f">${esc(x.title||x.name||'แบบขยาย')}</text><text x="${W-36}" y="52" font-size="16" text-anchor="end">แผ่นที่ ${i+1} / ${n}</text>`+
+    `<text x="32" y="76" font-size="14" fill="#333">${esc((P0.name||'')+(P0.route?' · '+P0.route:'')+(x.scale?' · มาตราส่วน '+x.scale:''))}</text>`+
+    `<image data-ix="${esc(x.id)}" x="0" y="0" width="${dw.toFixed(1)}" height="${dh.toFixed(1)}" preserveAspectRatio="none" transform="translate(${cx} ${cy}) rotate(${rot}) translate(${(-dw/2).toFixed(1)} ${(-dh/2).toFixed(1)})"/>`+
+    tbStrip(30,H-118,W-60,92,{scale:x.scale||'ตามที่แสดง',sheet:`${i+1} / ${n}`})+'</svg>'})}
+function ixTrimCv(cv){const x=cv.getContext('2d'),w=cv.width,h=cv.height,d=x.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
+  for(let y=0;y<h;y++){const o=y*w*4;for(let xx=0;xx<w;xx++){const i=o+xx*4;if(d[i]<235||d[i+1]<235||d[i+2]<235){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(y<y0)y0=y;if(y>y1)y1=y}}}
+  if(x1<0)return cv;const m=Math.round(Math.max(w,h)*.006);x0=Math.max(0,x0-m);y0=Math.max(0,y0-m);x1=Math.min(w-1,x1+m);y1=Math.min(h-1,y1+m);
+  const c=document.createElement('canvas');c.width=x1-x0+1;c.height=y1-y0+1;c.getContext('2d').drawImage(cv,x0,y0,c.width,c.height,0,0,c.width,c.height);return c}
+async function ixAdd(cv,name,trim){if(trim)cv=ixTrimCv(cv);
+  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob)throw new Error('แปลงภาพไม่สำเร็จ');const id=uid();await pPut({id:'ix:'+id,blob,t:Date.now(),pid:S.id});
+  IXC[id]=cv.toDataURL('image/png');ixArr().push({id,name,title:name,scale:'',rot:0,w:cv.width,h:cv.height})}
+function ixImgToCv(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const m=Math.max(im.naturalWidth,im.naturalHeight),k=m>5000?5000/m:1,c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('อ่านรูปภาพไม่ได้'))};im.src=u})}
+let IX_PDF=null;
+async function ixPdfLib(){if(window.pdfjsLib&&IX_PDF)return window.pdfjsLib;
+  const base='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  if(!window.pdfjsLib)await new Promise((res,rej)=>{const s=document.createElement('script');s.src=base+'pdf.min.js';s.onload=res;s.onerror=()=>rej(new Error('โหลดตัวอ่าน PDF ไม่ได้ (ต้องออนไลน์) — ให้แปลง PDF เป็น PNG แล้วนำเข้าแทน'));document.head.appendChild(s)});
+  try{const t=await (await fetch(base+'pdf.worker.min.js')).text();pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([t],{type:'text/javascript'}))}catch(e){throw new Error('โหลดตัวอ่าน PDF ไม่ได้ (ต้องออนไลน์) — ให้แปลง PDF เป็น PNG แล้วนำเข้าแทน')}
+  IX_PDF=true;return pdfjsLib}
+async function ixPdfPages(file,cb){const lib=await ixPdfLib(),doc=await lib.getDocument({data:await file.arrayBuffer()}).promise;
+  for(let p=1;p<=doc.numPages;p++){const pg=await doc.getPage(p),v1=pg.getViewport({scale:1}),k=4200/Math.max(v1.width,v1.height),vp=pg.getViewport({scale:k}),c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:vp}).promise;await cb(c,p,doc.numPages)}}
+async function ixImport(files){const trim=$('ixTrim').checked;let n=0;
+  for(const f of files){try{const base=f.name.replace(/\.[^.]+$/,'');
+    if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'){await ixPdfPages(f,async(c,p,np)=>{await ixAdd(c,np>1?base+' (หน้า '+p+')':base,trim);n++})}
+    else{await ixAdd(await ixImgToCv(f),base,trim);n++}}
+   catch(e){toast('✖ '+f.name+': '+(e.message||e),true)}}
+  if(n){save(true);ixDraw();try{renderPlan()}catch(e){}toast('✔ นำเข้าแบบขยาย '+n+' แผ่น')}}
+function ixDraw(){const L=ixArr(),b=$('ixList');if(!b)return;
+  b.innerHTML=L.length?L.map((x,i)=>`<div class="bar" style="gap:6px;align-items:center;margin:3px 0" data-ix="${i}"><b>${i+1}.</b><input data-f="title" value="${esc(x.title||'')}" placeholder="ชื่อแผ่น" style="flex:2;min-width:160px"><input data-f="scale" value="${esc(x.scale||'')}" placeholder="มาตราส่วน เช่น 1:25" style="flex:1;min-width:110px"><button class="b ghost sm" data-a="rot">↻ หมุน ${(+x.rot||0)%360}°</button><button class="b ghost sm" data-a="up">▲</button><button class="b ghost sm" data-a="dn">▼</button><button class="b ghost sm" data-a="del" style="color:#c62828">✖</button></div>`).join(''):'<div class="mute">ยังไม่มีแบบที่นำเข้า</div>'}
+(function(){const f=$('ixFile');if(!f)return;f.onchange=async()=>{const fs=[...f.files];f.value='';if(fs.length)await ixImport(fs)};
+  const b=$('ixList');b.addEventListener('input',e=>{const r=e.target.closest('[data-ix]');if(!r||!e.target.dataset.f)return;ixArr()[+r.dataset.ix][e.target.dataset.f]=e.target.value;save(true);clearTimeout(window._ixT);window._ixT=setTimeout(()=>{try{renderPlan()}catch(x){}},500)});
+  b.addEventListener('click',e=>{const bt=e.target.closest('button[data-a]'),r=bt&&bt.closest('[data-ix]');if(!bt)return;const L=ixArr(),i=+r.dataset.ix,a=bt.dataset.a;
+    if(a==='rot')L[i].rot=((+L[i].rot||0)+90)%360;else if(a==='up'&&i>0)[L[i-1],L[i]]=[L[i],L[i-1]];else if(a==='dn'&&i<L.length-1)[L[i+1],L[i]]=[L[i],L[i+1]];else if(a==='del'){if(!confirm('ลบแผ่นนี้?'))return;const x=L.splice(i,1)[0];pDel('ix:'+x.id);delete IXC[x.id]}
+    save(true);ixDraw();try{renderPlan()}catch(x){}})})();
+{const _p=svgToPng;svgToPng=async function(s){await ixPrep(s);return _p.apply(this,arguments)};const _j=svgToJpg;svgToJpg=async function(s){await ixPrep(s);return _j.apply(this,arguments)}}
 function xsSheets(w){const want=w||{plan:$('xsPlan').checked,prof:$('xsProf').checked,sec:$('xsSec').checked},out=[];let sv=[];try{renderPlan();sv=planSvgs()}catch(e){}
   if(want.plan){let pn=0;sv.filter(s=>!s.classList.contains('secsheet')).forEach(s=>{try{if(!s.dataset.ov&&window.PLANM&&PLANM.N)s.setAttribute('data-hn',PLANM.N)}catch(e){}}),sv.filter(s=>!s.classList.contains('secsheet')).forEach(s=>out.push({n:s.dataset.ov?'PLAN_OVERVIEW':'PLAN_'+(++pn),svg:s}))};
   if(want.prof){try{profSvgs(G()).forEach((x,i)=>out.push({n:'PROFILE_'+(i+1),svg:new DOMParser().parseFromString(x,'image/svg+xml').documentElement}))}catch(e){}}
-  if(want.sec){sv.filter(s=>s.classList.contains('secsheet')&&!s.classList.contains('drsheet')&&!s.classList.contains('drcomb')).forEach((s,i)=>out.push({n:'SECTION_'+(i+1),svg:s}));{sv.filter(s=>s.classList.contains('drcomb')).forEach((s,i)=>out.push({n:'DRAIN_PLAN_PROFILE_'+(i+1),svg:s}))};sv.filter(s=>s.classList.contains('drsheet')&&!s.classList.contains('drplan')).forEach((s,i)=>out.push({n:'DRAIN_PROFILE_'+(i+1),svg:s}));sv.filter(s=>s.classList.contains('drplan')).forEach((s,i)=>out.push({n:'DRAIN_STA_PLAN_'+(i+1),svg:s}))}return out}
+  if(want.sec){sv.filter(s=>s.classList.contains('secsheet')&&!s.classList.contains('drsheet')&&!s.classList.contains('drcomb')&&!s.classList.contains('ixsheet')).forEach((s,i)=>out.push({n:'SECTION_'+(i+1),svg:s}));sv.filter(s=>s.classList.contains('ixsheet')).forEach((s,i)=>out.push({n:'DETAIL_'+(i+1),svg:s}));{sv.filter(s=>s.classList.contains('drcomb')).forEach((s,i)=>out.push({n:'DRAIN_PLAN_PROFILE_'+(i+1),svg:s}))};sv.filter(s=>s.classList.contains('drsheet')&&!s.classList.contains('drplan')).forEach((s,i)=>out.push({n:'DRAIN_PROFILE_'+(i+1),svg:s}));sv.filter(s=>s.classList.contains('drplan')).forEach((s,i)=>out.push({n:'DRAIN_STA_PLAN_'+(i+1),svg:s}))}return out}
 async function xsRaster(svg,z,type){const c=svg.cloneNode(true),vb=c.viewBox.baseVal,k=Math.min(z.w/vb.width,z.h/vb.height),dw=Math.round(vb.width*k),dh=Math.round(vb.height*k);c.setAttribute('width',dw);c.setAttribute('height',dh);c.removeAttribute('style');c.setAttribute('xmlns','http://www.w3.org/2000/svg');
   const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(c)],{type:'image/svg+xml;charset=utf-8'}));
   try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('วาดรูปไม่สำเร็จ'));i.src=url});
@@ -5501,7 +5553,7 @@ const SN_CFG={
  t0:[['📁 ข้อมูลโครงการ',{id:'projCard'}],['🪪 Title block',{id:'tbForm'}]],
  t5:[['🗺 กำหนดบริเวณ',{kid:0}],['🗺 แผนที่สังเขป',{kid:1}],['📍 จุดสำคัญ',{id:'ptsCard'}],['📤 ส่งออกแผนที่',{txt:'ส่งออกแผนที่สังเขป'}]],
  t3:[['① ผังช่วง (STA)',{step:'1'}],['② สำรวจสภาพเดิม',{step:'s'}],['③ ระดับ PROFILE',{step:'p'}],['④ รูปตัด SECTION',{step:'3'}],['⚙ มาตราส่วน/แผ่น',{step:'4'}],'|',
-   ['🖼 แผ่นแปลน PLAN',{sel:'#planbox'}],['▼ SECTION',{id:'secSheets'}],['▼ PLAN+PROFILE ระบายน้ำ',{id:'drCombSheets'}],['📤 ส่งออก PLAN/PROFILE/SECTION',{txt:'ส่งออกแบบ PLAN'}]],
+   ['🖼 แผ่นแปลน PLAN',{sel:'#planbox'}],['▼ SECTION',{id:'secSheets'}],['▼ PLAN+PROFILE ระบายน้ำ',{id:'drCombSheets'}],['▼ แบบขยาย (นำเข้า)',{id:'ixSheets'}],['📤 ส่งออก PLAN/PROFILE/SECTION',{txt:'ส่งออกแบบ PLAN'}]],
  t10:[['วิธีใช้',{id:'mrBox'}],['🗺 วางจุดบนแผนที่',{id:'mrMapCard'}],['รายการจุด/ระยะ',{id:'mrTbl'}],['🖨 จัดหน้าพิมพ์',{id:'mrLay'}]],
  t1:[['🗺 PLAN คู่',{act:'dock'}],'|',['📐 ฐานข้อมูลสำรวจ',{id:'mjBase'}],['JOB ทั้งหมด',{id:'rows'}],'|','@jobs'],
  t9:[['ภาพรวม / เปิด-ปิดบนแปลน',{kid:0}],['ช่วงในผัง STA',{sel:'#drBody table.mjT'}],['ระบุ STA เอง',{txt:'รายการที่ระบุ STA เอง',in:'#drBody',own:1}],['⚠ ตรวจท่อซ้อนทับ',{id:'drOv'}],['สรุปงานระบายน้ำ',{txt:'สรุปงานระบายน้ำตาม STA'}]],
