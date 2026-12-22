@@ -355,6 +355,7 @@ body.loc{padding-bottom:70px}#locBar button{padding:9px 16px;border-radius:8px;b
     <div><label>ผู้สำรวจ</label><input id="p_who"></div>
     <div><label>วันที่</label><input id="p_date" type="date"></div>
     <div><label>ขนาดกระดาษงาน (แบบ/PDF)</label><select id="pjPaper"><option value="A4">A4 แนวนอน</option><option value="A3">A3 แนวนอน</option></select></div>
+    <div><label>ขนาดตัวอักษรขั้นต่ำบนแผ่นงาน (บนกระดาษจริง)</label><select id="pjTxt"><option value="2.5">อ่านง่าย (≥ 2.5 มม.)</option><option value="3">ใหญ่ (≥ 3.0 มม.)</option><option value="3.5">ใหญ่มาก (≥ 3.5 มม.)</option><option value="0">ขนาดเดิม (เล็ก)</option></select></div>
   </div>
   <div class="mute" id="info" style="margin-top:8px"></div></div></details>
   <div class="card" id="ntCard" style="margin-top:12px"><h3 style="margin:0 0 6px">📝 ข้อความประกอบบนแผ่นงาน (กรอบข้อความ)</h3>
@@ -536,7 +537,7 @@ body.loc{padding-bottom:70px}#locBar button{padding:9px 16px;border-radius:8px;b
   <div class="card">
     <h3 style="margin:0 0 8px">👁 ตรวจแผ่นงานทั้งหมดก่อนส่งออก · ขนาดกระดาษ</h3>
     <div class="mute">แสดงทุกหน้าที่จะอยู่ในรวมเล่ม (ปก → แผนที่สังเขป → ผังบริเวณ/PLAN → PROFILE) เรียงตามลำดับจริง</div>
-    <div class="bar"><label style="margin:0">ขนาดกระดาษงานของโครงการ</label><select id="pdfPaper"><option value="A4">A4 แนวนอน (297×210 มม.)</option><option value="A3">A3 แนวนอน (420×297 มม.)</option></select><button class="b" id="pvBtn">👁 Preview ทุกแผ่น</button><button class="b ghost" id="pvClose">ปิดตัวอย่าง</button></div>
+    <div class="bar"><label style="margin:0">ขนาดกระดาษงานของโครงการ</label><select id="pdfPaper"><option value="A4">A4 แนวนอน (297×210 มม.)</option><option value="A3">A3 แนวนอน (420×297 มม.)</option></select><label style="margin:0">ตัวอักษรขั้นต่ำ</label><select id="pdfTxt"><option value="2.5">อ่านง่าย (≥ 2.5 มม.)</option><option value="3">ใหญ่ (≥ 3.0 มม.)</option><option value="3.5">ใหญ่มาก (≥ 3.5 มม.)</option><option value="0">ขนาดเดิม (เล็ก)</option></select><button class="b" id="pvBtn">👁 Preview ทุกแผ่น</button><button class="b ghost" id="pvClose">ปิดตัวอย่าง</button></div>
     <div class="mute">ตั้งครั้งเดียวต้นงาน (ตั้งที่ ① DATA PROJECT ได้เหมือนกัน) — ทุกแผ่น (ปก · แผนที่สังเขป · ผังบริเวณ · PLAN · PROFILE · ผังงานระบายน้ำ) จะสร้างตามขนาดกระดาษนี้ มาตราส่วนคงเดิม (เช่น 1:1000) แต่จำนวนแผ่นเปลี่ยนตามพื้นที่กระดาษ · PDF/PNG ที่ส่งออกพิมพ์ที่ 100% จะได้มาตราส่วนตรง</div>
     <div id="pvBox" style="display:none;max-height:75vh;overflow:auto;background:#d9d9d9;padding:10px;margin-top:8px;border:1px solid var(--line)"></div>
   </div>
@@ -1096,7 +1097,7 @@ async function pkgZip(){
     f.file('README.txt',`รหัสโครงการ: ${S.code}\nโครงการ: ${S.proj.name||''}\nสายทาง/ตอน: ${S.proj.route||''}\nหน่วยงาน: ${S.proj.agency||''}\nที่ตั้ง: ${locText()}\nผู้สำรวจ: ${S.proj.who||''}\nวันที่สำรวจ: ${S.proj.date||''}\nสร้างแฟ้มเมื่อ: ${new Date().toLocaleString('th-TH')}\n\n01_Excel  = ตารางสำรวจ / สรุป BOQ / จุดสำคัญ\n02_Photos = รูปภาพ (index.csv บอกว่ารูปไหนอยู่รายการใด)\n03_GIS    = KML (Google Earth) / GeoJSON (QGIS)\n04_PLAN   = ภาพ PLAN (PNG) + PDF แยกหมวด + _BOOK_รวมเล่ม.pdf (ปก+แผนที่+PLAN+PROFILE)\n05_Backup = ไฟล์สำรอง เปิดกลับในแอปได้ (ปุ่ม เปิดไฟล์ .json)\n`);
     dl(await z.generateAsync({type:'blob',compression:'DEFLATE'}),root+'_'+stamp+'.zip')}catch(e){problem('EXPORT_FAIL',e.message)}
   bt.textContent=old;bt.disabled=false}
-$('cvSub').oninput=e=>{G().cvSub=e.target.value;save(true);cvRender()};$('cvPngB').onclick=cvPng;$('cvPdfB').onclick=cvPdf;$('cvBook').onclick=cvBook;$('pvBtn').onclick=pvAll;$('pvClose').onclick=()=>{$('pvBox').style.display='none';$('pvBox').innerHTML=''};const setPaper=v=>{G().paper=v;save(true);['pdfPaper','pjPaper'].forEach(i=>{if($(i))$(i).value=v});try{renderPlan()}catch(e){}try{renderMapSheet()}catch(e){}try{drRender()}catch(e){}try{cvRender()}catch(e){}if($('pvBox')&&$('pvBox').style.display==='block')pvAll()};$('pdfPaper').onchange=e=>setPaper(e.target.value);$('pjPaper').onchange=e=>setPaper(e.target.value);
+$('cvSub').oninput=e=>{G().cvSub=e.target.value;save(true);cvRender()};$('cvPngB').onclick=cvPng;$('cvPdfB').onclick=cvPdf;$('cvBook').onclick=cvBook;$('pvBtn').onclick=pvAll;$('pvClose').onclick=()=>{$('pvBox').style.display='none';$('pvBox').innerHTML=''};const setPaper=v=>{G().paper=v;save(true);['pdfPaper','pjPaper'].forEach(i=>{if($(i))$(i).value=v});try{renderPlan()}catch(e){}try{renderMapSheet()}catch(e){}try{drRender()}catch(e){}try{cvRender()}catch(e){}if($('pvBox')&&$('pvBox').style.display==='block')pvAll()};$('pdfPaper').onchange=e=>setPaper(e.target.value);const setTxt=v=>{G().txtMin=v;save(true);['pdfTxt','pjTxt'].forEach(i=>{if($(i))$(i).value=v});try{renderPlan()}catch(e){}try{drRender()}catch(e){}if($('pvBox')&&$('pvBox').style.display==='block')pvAll()};$('pdfTxt').onchange=e=>setTxt(e.target.value);$('pjTxt').onchange=e=>setTxt(e.target.value);$('pjPaper').onchange=e=>setPaper(e.target.value);
 async function storeInfo(){try{const e=await navigator.storage.estimate();$('storeInfo').textContent=`พื้นที่เก็บในเครื่อง: ใช้ ${(e.usage/1048576).toFixed(1)} MB จาก ${(e.quota/1048576).toFixed(0)} MB · รูปทั้งหมดในเครื่อง ${Object.values(LIB.list).reduce((a,p)=>a+photoIds(p).length,0)} รูป`}catch(x){}}
 // ---- job reference images ----
 const JIMG={};
@@ -1376,7 +1377,7 @@ function provFill(){const sel=$('p_province');if(!sel)return;const v=S.proj.prov
 function locShow(){const e=$('locLine');if(e)e.textContent=locText()?'ที่ตั้ง: '+locText():''}
 const locText=(P)=>{P=P||S.proj;return[P.moo?'หมู่ที่ '+P.moo:'',P.village?'บ้าน'+String(P.village).replace(/^บ้าน/,''):'',P.tambon?'ต.'+String(P.tambon).replace(/^(ต\.|ตำบล)\s*/,''):'',P.amphoe?'อ.'+String(P.amphoe).replace(/^(อ\.|อำเภอ)\s*/,''):'',P.province?(P.province==='กรุงเทพมหานคร'?P.province:'จ.'+P.province):''].filter(Boolean).join(' ')};
 // ---- wiring ----
-async function showTab(t){document.querySelectorAll('nav button,.tab').forEach(e=>e.classList.remove('on'));document.querySelector(`nav button[data-t=${t}]`).classList.add('on');$(t).classList.add('on');refresh();if(t==='t0'){if(typeof tbFill==='function')tbFill();['pdfPaper','pjPaper'].forEach(i=>{if($(i))$(i).value=paperId()})}if(t==='t5'){setTimeout(()=>renderMap(true),30);if(typeof renderMapSheet==='function')renderMapSheet()}if(t==='t3'){geoUI();renderPlan();try{xsInit();xsInfo();xsLLFill()}catch(e){}}if(t==='t1'&&typeof mjBaseRender==='function')mjBaseRender();if(t==='t6')renderPhotos();if(t==='t7')renderJobs();if(t==='t8')ucRender();if(t==='t9')drRender();if(t==='t10')mrRender();if(t==='t4'){storeInfo();cvRender();['pdfPaper','pjPaper'].forEach(i=>{if($(i))$(i).value=paperId()})}SN.act=null;SN.pin=false;setTimeout(()=>snBuild(true),80);setTimeout(()=>snBuild(true),500)}
+async function showTab(t){document.querySelectorAll('nav button,.tab').forEach(e=>e.classList.remove('on'));document.querySelector(`nav button[data-t=${t}]`).classList.add('on');$(t).classList.add('on');refresh();if(t==='t0'){if(typeof tbFill==='function')tbFill();['pdfPaper','pjPaper'].forEach(i=>{if($(i))$(i).value=paperId()});['pdfTxt','pjTxt'].forEach(i=>{if($(i))$(i).value=String(txtMin())})}if(t==='t5'){setTimeout(()=>renderMap(true),30);if(typeof renderMapSheet==='function')renderMapSheet()}if(t==='t3'){geoUI();renderPlan();try{xsInit();xsInfo();xsLLFill()}catch(e){}}if(t==='t1'&&typeof mjBaseRender==='function')mjBaseRender();if(t==='t6')renderPhotos();if(t==='t7')renderJobs();if(t==='t8')ucRender();if(t==='t9')drRender();if(t==='t10')mrRender();if(t==='t4'){storeInfo();cvRender();['pdfPaper','pjPaper'].forEach(i=>{if($(i))$(i).value=paperId()});['pdfTxt','pjTxt'].forEach(i=>{if($(i))$(i).value=String(txtMin())})}SN.act=null;SN.pin=false;setTimeout(()=>snBuild(true),80);setTimeout(()=>snBuild(true),500)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
 [['p_name','name'],['p_agency','agency'],['p_route','route'],['p_moo','moo'],['p_village','village'],['p_tambon','tambon'],['p_amphoe','amphoe'],['p_province','province'],['p_who','who'],['p_date','date']].forEach(([id,k])=>{$(id).oninput=()=>{S.proj[k]=$(id).value;save();curLabel();$('pkgName').textContent=folderName();locShow()}});
 $('u_pre').oninput=()=>{const v=$('u_pre').value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,3);$('u_pre').value=v;try{localStorage.setItem(UPKEY,v||'A')}catch(e){}showCodeEx()};
@@ -4817,18 +4818,18 @@ function drCombSheets(){const ovr=false;
   const inner=sv=>sv.replace(/^<svg[^>]*>/,'').replace(/<\/svg>\s*$/,'');
   const pick=(sv,y)=>{const m=sv.match(new RegExp('<text x="32\\.0" y="'+y+'\\.0"[^>]*>[\\s\\S]*?</text>'));return m?m[0]:''};
   for(let i=0;i<n;i++){const m=meta[i]||{cy:520,N:250},o=[];
-    const cy=Math.max(190,Math.min(m.cy,H-400)),P0=S.proj||{},ph=Math.min(458,Math.max(200,((pm[i]||{bot:625}).bot+75)-197)),vtxt=m.V?'V 1:'+m.V:'V = H (ตามจริง)';
+    const cy=Math.max(190,Math.min(m.cy,H-400)),P0=S.proj||{},ph=Math.min(458,Math.max(200,((pm[i]||{bot:625}).bot+75)-197)),vtxt=m.V?'V 1:'+m.V:'V = H (ตามจริง)',PH=Math.max(336,Math.min(470,798-ph-6)),PY=126+PH+4;
     o.push(`<svg class="sheet secsheet drcomb" data-hn="${m.N}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="Sarabun,Tahoma,sans-serif"><rect width="${W}" height="${H}" fill="#fff"/><rect x="10" y="10" width="${W-20}" height="${H-20}" fill="none" stroke="#111" stroke-width="3"/><rect x="20" y="20" width="${W-40}" height="${H-40}" fill="none" stroke="#111"/>`);
     o.push(`<text x="32" y="52" font-size="24" font-weight="700" fill="#1f3a5f">${ovr?'Over all Drainage · ผังระบบระบายน้ำภาพรวม (PLAN + PROFILE)':'ผังระบบระบายน้ำ PLAN + PROFILE (เทียบเคียงตามช่วง STA)'}</text><text x="${W-36}" y="52" font-size="16" text-anchor="end">แผ่นที่ ${i+1} / ${n}</text>`);
     o.push(pick(A[i],80),pick(A[i],100),pick(A[i],122).replace('y="122.0"','y="116.0"'));
     // PLAN band
-    o.push(`<rect x="28" y="126" width="${W-56}" height="336" fill="none" stroke="#9aa" stroke-width=".8"/><text x="34" y="140" font-size="12" font-weight="700" fill="#1f3a5f">PLAN · ผังด้านบน (STA)</text>`);
-    o.push(`<svg x="28" y="126" width="${W-56}" height="336" viewBox="28 ${(cy-165).toFixed(1)} ${W-56} 336" overflow="hidden">${inner(A[i])}</svg>`);
+    o.push(`<rect x="28" y="126" width="${W-56}" height="${PH}" fill="none" stroke="#9aa" stroke-width=".8"/><text x="34" y="140" font-size="12" font-weight="700" fill="#1f3a5f">PLAN · ผังด้านบน (STA)</text>`);
+    o.push(`<svg x="28" y="126" width="${W-56}" height="${PH}" viewBox="28 ${(cy-PH/2).toFixed(1)} ${W-56} ${PH}" overflow="hidden">${inner(A[i])}</svg>`);
     // PROFILE band
-    o.push(`<rect x="28" y="466" width="${W-56}" height="${ph}" fill="none" stroke="#9aa" stroke-width=".8"/><text x="34" y="480" font-size="12" font-weight="700" fill="#1f3a5f">PROFILE · รูปตัดตามแนวท่อ (${vtxt})</text>`);
-    o.push(`<svg x="28" y="466" width="${W-56}" height="${ph}" viewBox="28 197 ${W-56} ${ph}" overflow="hidden">${inner(B[i])}</svg>`);
-    o.push(`<text x="${W-36}" y="459" font-size="11" text-anchor="end" fill="#666">แกนนอนของ PLAN และ PROFILE ใช้มาตราส่วนเดียวกัน (H 1:${m.N}) ตำแหน่งตรงกันในแนวดิ่ง</text>`);
-    o.push(tbStrip(30,H-118,W-60,92,{scale:'H 1:'+m.N+'  '+vtxt,sheet:`${i+1} / ${n}`}));
+    o.push(`<rect x="28" y="${PY}" width="${W-56}" height="${ph}" fill="none" stroke="#9aa" stroke-width=".8"/><text x="34" y="${PY+14}" font-size="12" font-weight="700" fill="#1f3a5f">PROFILE · รูปตัดตามแนวท่อ (${vtxt})</text>`);
+    o.push(`<svg x="28" y="${PY}" width="${W-56}" height="${ph}" viewBox="28 197 ${W-56} ${ph}" overflow="hidden">${inner(B[i])}</svg>`);
+    o.push(`<text x="${W-36}" y="${PY-4}" font-size="11" text-anchor="end" fill="#666">แกนนอนของ PLAN และ PROFILE ใช้มาตราส่วนเดียวกัน (H 1:${m.N}) ตำแหน่งตรงกันในแนวดิ่ง</text>`);
+    o.push(tbStrip(30,H-118,W-60,92,{scale:'H1:'+m.N+(m.V?' V1:'+m.V:' V=H'),sheet:`${i+1} / ${n}`}));
     o.push('</svg>');out.push(o.join(''))}
   return out}
 // ---------- หน้าจอ v96: ผู้ใช้ระบุความยาวเอง (ตาราง STA เป็นแนวทางอ้างอิง) ----------
@@ -5328,7 +5329,8 @@ const tbLV=(o,x,y,w,l,v,fs,max)=>{o.push(`<text x="${x+5}" y="${y+8}" font-size=
 // v149: ขยาย Title block — วาดที่ขนาดเสมือน (w/s × h/s) แล้วขยาย s เท่า → ตัวอักษรใหญ่ขึ้น s เท่าในพื้นที่ที่ใหญ่ขึ้น
 function tbVs(x,y,w,h,c,sc){sc=sc||((c&&c.cols===1)?1.15:1.25);return `<g transform="translate(${x},${y}) scale(${sc})">${tbV(0,0,w/sc,h/sc,c)}</g>`}
 // v149: ขนาดตัวอักษร/ความหนาเส้น คงที่บนกระดาษทุกขนาด (A3 หน่วยผังใหญ่ขึ้น PK เท่า → หาร PK)
-function pkTxt(h){const k=PK();if(k===1||!h)return h;return h.replace(/font-size="([\d.]+)"/g,(m,v)=>'font-size="'+(v/k).toFixed(2)+'"').replace(/stroke-width="([\d.]+)"/g,(m,v)=>'stroke-width="'+(v/k).toFixed(2)+'"')}
+function txtMin(){try{const v=G().txtMin;return v===undefined||v===''?2.5:Math.max(0,+v||0)}catch(e){return 2.5}}
+function pkTxt(h){const k=PK(),fl=txtMin();if(!h||(k===1&&!fl))return h;return h.replace(/font-size="([\d.]+)"/g,(m,v)=>{let mm=v*0.2;if(fl&&mm<fl)mm=fl;return 'font-size="'+(mm/(0.2*k)).toFixed(2)+'"'}).replace(/stroke-width="([\d.]+)"/g,(m,v)=>k===1?m:'stroke-width="'+(v/k).toFixed(2)+'"')}
 // แนวตั้ง (แผงด้านขวา) — cols 1 = แผ่นแผนที่ / cols 2 = แผงแปลน
 function tbV(x,y,w,h,c){c=c||{};const d=tbD(),o=[],cols=c.cols||1,fs=cols===2?9:10,dense=false,E=esc;
   o.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" stroke="#000" stroke-width="1.5"/>`);const hr=yy=>o.push(`<line x1="${x}" y1="${yy.toFixed(1)}" x2="${x+w}" y2="${yy.toFixed(1)}" stroke="#000"/>`);let cy=y;
