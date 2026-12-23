@@ -298,6 +298,7 @@ body.loc{padding-bottom:70px}#locBar button{padding:9px 16px;border-radius:8px;b
     <button id="openLib" title="เปิดคลังโครงการ / ค้นหา / เปิดไฟล์">📂 Open project</button>
     <button id="hSave" title="บันทึกโครงการ (Ctrl+S)">💾 Save project</button>
   </div>
+  <label style="display:flex;align-items:center;gap:4px;font-size:12px;color:#fff" title="ขนาดกระดาษงานของโครงการ — ใช้ร่วมกันทุกแท็บ (แบบ PLAN/PROFILE/แผนที่/MAP ROUTE/ระบายน้ำ/Title block/PDF/DXF)">📄 กระดาษงาน <select id="gPaper" style="width:auto;padding:2px 4px"><option value="A4">A4</option><option value="A3">A3</option></select></label>
   <span id="saved" class="saved"></span>
 </header>
 <div id="locBar"><button class="ok" id="locUse">✔ ใช้ตำแหน่งนี้ (ส่งกลับ)</button><button class="sec" id="locJson">⬇ ดาวน์โหลด JSON</button><button class="sec" id="locCopy">📋 คัดลอกพิกัด</button><label class="sec" style="padding:9px 16px;border-radius:8px;cursor:pointer;font-weight:700">⬆ เปิด JSON<input type="file" id="locOpen" accept=".json,application/json" hidden></label><span id="locMsg" style="font-size:13px;opacity:.9"></span></div>
@@ -1090,7 +1091,7 @@ async function pkgZip(){
     if(np)pf.file('index.csv','\ufeff'+rows.join('\r\n'));
     const gis=f.folder('03_GIS');if(features().length){gis.file(base+'.kml',kmlStr());gis.file(base+'.geojson',geojsonStr())}
     try{if(maGet()){const mb=await mmPngBlob();if(mb)f.folder('04_PLAN').file(base+'_MAP.png',mb)}}catch(e){}
-     try{const dx=dxfBuild({th:2.5,utm:!!G().mp,jobs:true,osm:true});if(dx)f.folder('06_CAD').file(base+'_PLAN.dxf',dx.text)}catch(e){}
+     try{const N=Math.max(100,gnum(($('xsN')||{}).value,1000)),utmOn=(($('xsCoord')||{}).value==='utm')&&!!G().mp,want={plan:$('xdPlan')?$('xdPlan').checked:true,prof:$('xdProf')?$('xdProf').checked:true,sec:$('xdSec')?$('xdSec').checked:true},sheets=(want.plan||want.prof||want.sec)?xsSheets(want):[],dx=dxfBuild({th:N*0.0025,N,utm:utmOn,jobs:$('xsJobs')?$('xsJobs').checked:true,osm:$('xsOsm')?$('xsOsm').checked:true,sheets});if(dx)f.folder('06_CAD').file(base+'_PLAN'+(sheets.length?'_SHEETS':'')+'.dxf',dx.text);else f.folder('06_CAD').file('DXF_ไม่ถูกสร้าง.txt','ยังไม่มีข้อมูลสายทาง (STA) จึงไม่สามารถสร้างไฟล์ DXF ได้')}catch(e){try{f.folder('06_CAD').file('DXF_ผิดพลาด.txt',String(e&&e.message||e))}catch(_){}}
      try{const g0=G();const ps=profSvgs(g0);if(ps.length){let n=0;for(const x of ps){const d=new DOMParser().parseFromString(x,'image/svg+xml').documentElement,b=await svgToPng(d);if(b)f.folder('04_PLAN').file(base+'_PROFILE_'+(++n)+'.png',b)}f.file(base+'_PROFILE.csv',profCsv(g0))}}catch(e){}
      const pbs=await pngBlobs();pbs.forEach((pb,i)=>f.folder('04_PLAN').file(base+'_PLAN'+(pbs.length>1?'_'+(i+1):'')+'.png',pb));
      try{const B=await bookPages(),p4=f.folder('04_PLAN'),pn=(a)=>a.length?pdfFromJpgs(a):null;
@@ -1102,7 +1103,8 @@ async function pkgZip(){
     f.file('README.txt',`รหัสโครงการ: ${S.code}\nโครงการ: ${S.proj.name||''}\nสายทาง/ตอน: ${S.proj.route||''}\nหน่วยงาน: ${S.proj.agency||''}\nที่ตั้ง: ${locText()}\nผู้สำรวจ: ${S.proj.who||''}\nวันที่สำรวจ: ${S.proj.date||''}\nสร้างแฟ้มเมื่อ: ${new Date().toLocaleString('th-TH')}\n\n01_Excel  = ตารางสำรวจ / สรุป BOQ / จุดสำคัญ\n02_Photos = รูปภาพ (index.csv บอกว่ารูปไหนอยู่รายการใด)\n03_GIS    = KML (Google Earth) / GeoJSON (QGIS)\n04_PLAN   = ภาพ PLAN (PNG) + PDF แยกหมวด + _BOOK_รวมเล่ม.pdf (ปก+แผนที่+PLAN+PROFILE)\n05_Backup = ไฟล์สำรอง เปิดกลับในแอปได้ (ปุ่ม เปิดไฟล์ .json)\n`);
     dl(await z.generateAsync({type:'blob',compression:'DEFLATE'}),root+'_'+stamp+'.zip')}catch(e){problem('EXPORT_FAIL',e.message)}
   bt.textContent=old;bt.disabled=false}
-$('cvSub').oninput=e=>{G().cvSub=e.target.value;save(true);cvRender()};$('cvPngB').onclick=cvPng;$('cvPdfB').onclick=cvPdf;$('cvBook').onclick=cvBook;$('pvBtn').onclick=pvAll;$('pvClose').onclick=()=>{$('pvBox').style.display='none';$('pvBox').innerHTML=''};const setPaper=v=>{G().paper=v;save(true);['pdfPaper','pjPaper'].forEach(i=>{if($(i))$(i).value=v});try{renderPlan()}catch(e){}try{renderMapSheet()}catch(e){}try{drRender()}catch(e){}try{cvRender()}catch(e){}if($('pvBox')&&$('pvBox').style.display==='block')pvAll()};$('pdfPaper').onchange=e=>setPaper(e.target.value);const setTxt=v=>{G().txtMin=v;save(true);['pdfTxt','pjTxt'].forEach(i=>{if($(i))$(i).value=v});try{renderPlan()}catch(e){}try{drRender()}catch(e){}if($('pvBox')&&$('pvBox').style.display==='block')pvAll()};$('pdfTxt').onchange=e=>setTxt(e.target.value);$('pjTxt').onchange=e=>setTxt(e.target.value);$('pjPaper').onchange=e=>setPaper(e.target.value);
+$('cvSub').oninput=e=>{G().cvSub=e.target.value;save(true);cvRender()};$('cvPngB').onclick=cvPng;$('cvPdfB').onclick=cvPdf;$('cvBook').onclick=cvBook;$('pvBtn').onclick=pvAll;$('pvClose').onclick=()=>{$('pvBox').style.display='none';$('pvBox').innerHTML=''};const syncPaper=()=>{const v=paperId();['pdfPaper','pjPaper','gPaper','pdfP'].forEach(i=>{if($(i))$(i).value=v});document.querySelectorAll('[data-mrlc=paper]').forEach(e=>e.value=v);['xsPaper','xpPaper'].forEach(i=>{const e=$(i);if(e&&e.options.length&&[...e.options].some(o=>o.value===v.toLowerCase()))e.value=v.toLowerCase()});if($('drPaperTxt'))$('drPaperTxt').textContent='· กระดาษ '+v};
+const setPaper=v=>{G().paper=v;save(true);syncPaper();try{xsInfo()}catch(e){}try{mmXpInfo()}catch(e){}try{if(MRL.on||(MRL.sheets&&MRL.sheets.length))mrlRun()}catch(e){}try{renderPlan()}catch(e){}try{renderMapSheet()}catch(e){}try{drRender()}catch(e){}try{cvRender()}catch(e){}if($('pvBox')&&$('pvBox').style.display==='block')pvAll()};$('pdfPaper').onchange=e=>setPaper(e.target.value);const setTxt=v=>{G().txtMin=v;save(true);['pdfTxt','pjTxt'].forEach(i=>{if($(i))$(i).value=v});try{renderPlan()}catch(e){}try{drRender()}catch(e){}if($('pvBox')&&$('pvBox').style.display==='block')pvAll()};$('pdfTxt').onchange=e=>setTxt(e.target.value);$('pjTxt').onchange=e=>setTxt(e.target.value);$('pjPaper').onchange=e=>setPaper(e.target.value);$('gPaper').onchange=e=>setPaper(e.target.value);setTimeout(()=>{try{syncPaper()}catch(e){}},0);
 async function storeInfo(){try{const e=await navigator.storage.estimate();$('storeInfo').textContent=`พื้นที่เก็บในเครื่อง: ใช้ ${(e.usage/1048576).toFixed(1)} MB จาก ${(e.quota/1048576).toFixed(0)} MB · รูปทั้งหมดในเครื่อง ${Object.values(LIB.list).reduce((a,p)=>a+photoIds(p).length,0)} รูป`}catch(x){}}
 // ---- job reference images ----
 const JIMG={};
@@ -1382,7 +1384,7 @@ function provFill(){const sel=$('p_province');if(!sel)return;const v=S.proj.prov
 function locShow(){const e=$('locLine');if(e)e.textContent=locText()?'ที่ตั้ง: '+locText():''}
 const locText=(P)=>{P=P||S.proj;return[P.moo?'หมู่ที่ '+P.moo:'',P.village?'บ้าน'+String(P.village).replace(/^บ้าน/,''):'',P.tambon?'ต.'+String(P.tambon).replace(/^(ต\.|ตำบล)\s*/,''):'',P.amphoe?'อ.'+String(P.amphoe).replace(/^(อ\.|อำเภอ)\s*/,''):'',P.province?(P.province==='กรุงเทพมหานคร'?P.province:'จ.'+P.province):''].filter(Boolean).join(' ')};
 // ---- wiring ----
-async function showTab(t){document.querySelectorAll('nav button,.tab').forEach(e=>e.classList.remove('on'));document.querySelector(`nav button[data-t=${t}]`).classList.add('on');$(t).classList.add('on');refresh();if(t==='t0'){if(typeof tbFill==='function')tbFill();['pdfPaper','pjPaper'].forEach(i=>{if($(i))$(i).value=paperId()});['pdfTxt','pjTxt'].forEach(i=>{if($(i))$(i).value=String(txtMin())})}if(t==='t5'){setTimeout(()=>renderMap(true),30);if(typeof renderMapSheet==='function')renderMapSheet()}if(t==='t3'){geoUI();renderPlan();try{xsInit();xsInfo();xsLLFill()}catch(e){}}if(t==='t1'&&typeof mjBaseRender==='function')mjBaseRender();if(t==='t6')renderPhotos();if(t==='t7')renderJobs();if(t==='t8')ucRender();if(t==='t9')drRender();if(t==='t10')mrRender();if(t==='t4'){storeInfo();cvRender();['pdfPaper','pjPaper'].forEach(i=>{if($(i))$(i).value=paperId()});['pdfTxt','pjTxt'].forEach(i=>{if($(i))$(i).value=String(txtMin())})}SN.act=null;SN.pin=false;setTimeout(()=>snBuild(true),80);setTimeout(()=>snBuild(true),500)}
+async function showTab(t){document.querySelectorAll('nav button,.tab').forEach(e=>e.classList.remove('on'));document.querySelector(`nav button[data-t=${t}]`).classList.add('on');$(t).classList.add('on');refresh();try{syncPaper()}catch(e){}if(t==='t0'){if(typeof tbFill==='function')tbFill();syncPaper();['pdfTxt','pjTxt'].forEach(i=>{if($(i))$(i).value=String(txtMin())})}if(t==='t5'){setTimeout(()=>renderMap(true),30);if(typeof renderMapSheet==='function')renderMapSheet()}if(t==='t3'){geoUI();renderPlan();try{xsInit();xsInfo();xsLLFill()}catch(e){}}if(t==='t1'&&typeof mjBaseRender==='function')mjBaseRender();if(t==='t6')renderPhotos();if(t==='t7')renderJobs();if(t==='t8')ucRender();if(t==='t9')drRender();if(t==='t10')mrRender();if(t==='t4'){storeInfo();cvRender();syncPaper();['pdfTxt','pjTxt'].forEach(i=>{if($(i))$(i).value=String(txtMin())})}SN.act=null;SN.pin=false;setTimeout(()=>snBuild(true),80);setTimeout(()=>snBuild(true),500)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
 [['p_name','name'],['p_agency','agency'],['p_route','route'],['p_moo','moo'],['p_village','village'],['p_tambon','tambon'],['p_amphoe','amphoe'],['p_province','province'],['p_who','who'],['p_date','date']].forEach(([id,k])=>{$(id).oninput=()=>{S.proj[k]=$(id).value;save();curLabel();$('pkgName').textContent=folderName();locShow()}});
 $('u_pre').oninput=()=>{const v=$('u_pre').value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,3);$('u_pre').value=v;try{localStorage.setItem(UPKEY,v||'A')}catch(e){}showCodeEx()};
@@ -1518,7 +1520,7 @@ function planModel(){
   const pts=buildAlign(g,total);total=pts[pts.length-1].s;
   const hasSec=false; // รูปตัดย้ายไปแผ่นใหม่ท้ายชุด PLAN/PROFILE
   const pos=effPos(g),ps=pos==='off'?null:profScale(g),pfB=!!ps&&(pos==='p'||pos==='h'),pfV=!!ps&&pos==='v',hasBot=hasSec||pfB,lay=(pfB&&pos==='p')?'along':g.layout;
-  const area={x0:(pfB&&pos==='p')?130:30,y0:60,x1:pfV?770:1110,y1:pfB?590:(hasSec?700:1020)};
+  const area={x0:(pfB&&pos==='p')?130:30,y0:60,x1:pfV?872:1212,y1:pfB?590:(hasSec?700:1020)};
   const wf=widthFn(g);let maxHalf=0;for(let t=0;t<=total;t+=Math.max(1,total/80)){const w=wf(t+sta0);const ex=extentAt(g,t+sta0,w);maxHalf=Math.max(maxHalf,ex[0],ex[1])}
   maxHalf=Math.max(maxHalf,gnum(g.rowl,0),gnum(g.rowr,0));
   const maxW=Math.max(0,...bars.filter(b=>b.z!=='C').map(b=>Math.max(b.w,1)))*2;
@@ -1726,21 +1728,21 @@ function sheetSvg(M,idx){
   list.slice(0,maxRows).forEach(b=>{o.push(`<rect x="${px+12}" y="${y-10}" width="10" height="10" fill="${b.it?b.it.cat.color:'#888'}"/><text x="${px+28}" y="${y}" font-size="12"><tspan font-weight="700">${esc(b.code)}</tspan> ${esc(cut(b.it?b.it.name:'ไม่พบรหัส',17))}</text><text x="${px+pw-10}" y="${y}" font-size="11" fill="#555" text-anchor="end">${fmtSta(b.a)}–${fmtSta(b.b)}</text>`);y+=21});
   if(list.length>maxRows)o.push(`<text x="${px+12}" y="${y}" font-size="12" fill="#777">… และอีก ${list.length-maxRows} รายการ (ดูในตารางสำรวจ)</text>`);
   }
-  return '<g transform="scale('+(1/K)+')">'+o.join('')+'</g>'};
+  return '<g transform="scale('+(1/K)+')">'+fitTexts(o.join(''),px+pw-2)+'</g>'};
   if(M.ov&&M.ovT)ovTable(M,o);
   // PROFILE บนแผ่น PLAN
   if(M.ps){const ps=M.ps,sa=s0+sta0,sb=s1+sta0,eN=elN(g);
-    if(M.pfB){let X,hl=N;o.push(`<rect x="30" y="600" width="1080" height="420" fill="#fff" stroke="#333"/>`);
-      if(M.pos==='p')X=s=>P(s-sta0,0)[0];else{const Lc=Math.max(1,sb-sa);hl=[100,200,250,500,1000,2000,2500,5000].find(n=>Lc*U5()/n<=1080-100-40)||5000;X=s=>140+(s-sa)*U5()/hl}
-      o.push(profH(g,{id:'p'+sid,x:30,y:600,w:1080,h:420,sa,sb,X,LW:100,ps,Nv:gnum(eN.vs,0),hl}))}
-    else if(M.pfV)o.push(profV(g,{id:'v'+sid,x:780,y:60,w:330,h:hasSec?640:960,sa,sb,ps}))}
+    if(M.pfB){let X,hl=N;o.push(`<rect x="30" y="600" width="1182" height="420" fill="#fff" stroke="#333"/>`);
+      if(M.pos==='p')X=s=>P(s-sta0,0)[0];else{const Lc=Math.max(1,sb-sa);hl=[100,200,250,500,1000,2000,2500,5000].find(n=>Lc*U5()/n<=1182-100-40)||5000;X=s=>140+(s-sa)*U5()/hl}
+      o.push(profH(g,{id:'p'+sid,x:30,y:600,w:1182,h:420,sa,sb,X,LW:100,ps,Nv:gnum(eN.vs,0),hl}))}
+    else if(M.pfV)o.push(profV(g,{id:'v'+sid,x:882,y:60,w:330,h:hasSec?640:960,sa,sb,ps}))}
   // title block
   const tbc={cols:2,sheet:M.ov?'ผังบริเวณภาพรวม':`${idx+1} / ${chunks.length}  (STA ${fmtSta(s0+sta0)}–${fmtSta(s1+sta0)})`,scale:'1:'+N};
-  o.push(tbVs(1125,60,340,960,{...tbc,cols:1,noSn:1,legend:legFn},1.2));
+  o.push(tbVs(1227,60,238,960,{...tbc,cols:1,noSn:1,legend:legFn},1.2));
   // sections panel
-  if(hasSec&&!M.pfB){o.push(`<rect x="30" y="710" width="1080" height="310" fill="#fff" stroke="#333"/>`);
+  if(hasSec&&!M.pfB){o.push(`<rect x="30" y="710" width="1182" height="310" fill="#fff" stroke="#333"/>`);
     if(!secIn.length)o.push(`<text x="570" y="870" font-size="15" fill="#888" text-anchor="middle">ไม่มีรูปตัดที่ตำแหน่งในแผ่นนี้</text>`);
-    else{const n=Math.min(4,secIn.length),cw=1080/n;secIn.slice(0,n).forEach((q,j)=>o.push(secSvg(M,q,30+j*cw,710,cw,310)));
+    else{const n=Math.min(4,secIn.length),cw=1182/n;secIn.slice(0,n).forEach((q,j)=>o.push(secSvg(M,q,30+j*cw,710,cw,310)));
       if(secIn.length>4)o.push(`<text x="1100" y="1012" font-size="11" fill="#c0392b" text-anchor="end">มีรูปตัดอีก ${secIn.length-4} รูปในแผ่นนี้ (แสดงสูงสุด 4)</text>`)}}
   o.push('</svg>');return o.join('')}
 function ovPanel(M,o,px,pw,y,inR,secIn,mY){const g=M.g,sta0=M.sta0,ln=[],T=(t,b,c)=>ln.push({t,b,c});
@@ -1757,8 +1759,8 @@ function ovPanel(M,o,px,pw,y,inR,secIn,mY){const g=M.g,sta0=M.sta0,ln=[],T=(t,b,
 function ovSegs(g){return(g.pl||[]).filter(p=>!p.lead&&!p.turn&&p._b>p._a+1e-6)}
 function ovModel(M){const segs=ovSegs(M.g),n=segs.length,cols=Math.max(1,Math.min(3,Math.ceil(n/8))),rpc=Math.min(12,Math.ceil(n/cols)),tblH=n?34+rpc*17+10:0,y1=M.area.y1,area={...M.area,y1:y1-tblH},AH=M.AH-tblH;
   const f=chunkFrame(M.pts,0,M.total,M.lay,M.mg);const need=Math.max(f.bw*U5()/M.AW,f.bh*U5()/AH);const N=Math.max(M.N>0&&M.chunks.length===1?M.N:0,Math.ceil(need/50)*50);return{...M,g:M.g.ovEnv?M.g:{...M.g,env:[]},ov:true,chunks:[[0,M.total]],N,idx:0,area,AH,ovT:n?{segs,n,cols,rpc,y0:y1-tblH,y1}:null}}
-function ovTable(M,o){const t=M.ovT,g=M.g,tn={L:'ทางตรง',CL:'โค้งซ้าย',CR:'โค้งขวา'},r2=v=>(Math.round(v*100)/100).toString(),cw=1080/t.cols,shown=Math.min(t.n,t.cols*t.rpc);
-  o.push(`<rect x="30" y="${t.y0}" width="1080" height="${t.y1-t.y0}" fill="#fff" stroke="#333"/><text x="42" y="${t.y0+20}" font-size="14" font-weight="700" fill="#1f3a5f">รายการช่วงทางทั้งหมด (${t.n} ช่วง · รวม ${r2(M.total)} ม.)</text>`);
+function ovTable(M,o){const t=M.ovT,g=M.g,tn={L:'ทางตรง',CL:'โค้งซ้าย',CR:'โค้งขวา'},r2=v=>(Math.round(v*100)/100).toString(),cw=1182/t.cols,shown=Math.min(t.n,t.cols*t.rpc);
+  o.push(`<rect x="30" y="${t.y0}" width="1182" height="${t.y1-t.y0}" fill="#fff" stroke="#333"/><text x="42" y="${t.y0+20}" font-size="14" font-weight="700" fill="#1f3a5f">รายการช่วงทางทั้งหมด (${t.n} ช่วง · รวม ${r2(M.total)} ม.)</text>`);
   t.segs.slice(0,shown).forEach((p,i)=>{const c=Math.floor(i/t.rpc),r=i%t.rpc,x=42+c*cw,y=t.y0+42+r*17,ty=(tn[p.t]||'')+(p.t!=='L'&&gnum(p.R,0)>0?' R'+r2(gnum(p.R,0)):'');
     o.push(`<text x="${x}" y="${y}" font-size="12.5"><tspan font-weight="700" fill="#1f3a5f">ช่วงที่ ${i+1}</tspan> STA ${fmtSta(p._a)} – ${fmtSta(p._b)} · ยาว ${r2(p._b-p._a)} ม. <tspan fill="#666">${esc(ty)}</tspan></text>`)});
   if(t.n>shown)o.push(`<text x="1100" y="${t.y1-6}" font-size="11" fill="#c0392b" text-anchor="end">… และอีก ${t.n-shown} ช่วง (ดูในผังช่วง STA)</text>`)}
@@ -1822,8 +1824,8 @@ function secSheets(M){const g=M.g,sta0=M.sta0,L=[];(g.secs||[]).forEach((sc,i)=>
     o.push(`<svg class="sheet secsheet" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="Sarabun,Tahoma,sans-serif"><rect width="${W}" height="${H}" fill="#fff"/><defs><pattern id="ea${id}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#b9a37a" stroke-width="1.5"/></pattern></defs>
 <rect x="10" y="10" width="${W-20}" height="${H-20}" fill="none" stroke="#111" stroke-width="3"/><rect x="20" y="20" width="${W-40}" height="${H-40}" fill="none" stroke="#111"/>`);
     T(32,50,'รูปตัดขวาง (CROSS SECTION)',24,'font-weight="700" fill="#1f3a5f"');T(W-36,50,`แผ่นที่ ${pi+1} / ${np}`,16,'text-anchor="end"');
-    part.forEach((q,j)=>{const cx=30+(j%2)*540,cy=66+Math.floor(j/2)*478;o.push(`<rect x="${cx}" y="${cy}" width="540" height="472" fill="#fff" stroke="#333"/>`);o.push(secSvg({...M,idx:id},q,cx,cy,540,472))});
-    o.push(tbVs(1125,60,340,960,{cols:1,noSn:1,sheet:`${pi+1} / ${np}`,scale:'ตามรูปตัด'},1.2));
+    part.forEach((q,j)=>{const cx=30+(j%2)*591,cy=66+Math.floor(j/2)*478;o.push(`<rect x="${cx}" y="${cy}" width="591" height="472" fill="#fff" stroke="#333"/>`);o.push(secSvg({...M,idx:id},q,cx,cy,591,472))});
+    o.push(tbVs(1227,60,238,960,{cols:1,noSn:1,sheet:`${pi+1} / ${np}`,scale:'ตามรูปตัด'},1.2));
     o.push('</svg>');out.push(o.join(''))}
   return out}
 function renderSheets(){
@@ -2729,8 +2731,8 @@ async function mmFetchOsm(view){ // view = {s,w,n,e}
   if(!A&&!B)throw new Error('เซิร์ฟเวอร์ OpenStreetMap ไม่ตอบสนอง (ลองใหม่ภายหลัง)');A=A||E0;B=B||E0;C=C||E0;D=D||E0;
   const d=osmParse(A,B,C,big,D);d.partial=fails;d.bb=[view.s,view.w,view.n,view.e];d.t=new Date().toISOString().slice(0,10);d.big=big;return d}
 // ---------- geometry of the A4 sheet ----------
-const A4={W:1123,H:794,FX:20,FY:20,FW:566,FH:754,PX:855,PW:248,DX:592,DW:251};
-const A4R={W:1123,H:794,FX:20,FY:20,FW:823,FH:754,PX:855,PW:248}; // v168: พื้นที่แผนที่ (กว้าง 823) แบ่ง 3 ส่วน = ภาพรวม | แผนที่ขยาย | DATA PROJECT + รายการประกอบแบบ ; แผง Title Block ขวาเหมือนเดิม
+const A4={W:1123,H:794,FX:20,FY:20,FW:640,FH:754,PX:929,PW:174,DX:666,DW:251};
+const A4R={W:1123,H:794,FX:20,FY:20,FW:897,FH:754,PX:929,PW:174}; // v168: พื้นที่แผนที่ (กว้าง 823) แบ่ง 3 ส่วน = ภาพรวม | แผนที่ขยาย | DATA PROJECT + รายการประกอบแบบ ; แผง Title Block ขวาเหมือนเดิม
 let MMO={key:'',tiles:null};
 function mmView(R,scaleN){ // → {clat,clon,N,mpp,view{s,w,n,e}, fit}
   const g=R.g,all=R.ll.slice();(S.pts||[]).forEach(p=>{const q=parseLL(p.ll);if(q)all.push({lat:q.lat,lon:q.lon})});
@@ -2772,6 +2774,8 @@ async function mmTiles(V,k,F){F=F||A4;const S0=MM_SRC[k];if(!S0)return null;
   const rs=(await Promise.all(jobs.map(get))).filter(Boolean);return rs.length>=jobs.length*.6?rs:null}
 const mmFit=(t,max,fs,minfs)=>{t=String(t==null?'':t);max=max*.95;const ctx=_ntCtx||(_ntCtx=document.createElement('canvas').getContext('2d')),mw=(q,f)=>{ctx.font='700 '+f+'px Sarabun,Tahoma,sans-serif';return ctx.measureText(q).width};
   let f=fs;const m=Math.min(minfs||9,5);while(f>m&&mw(t,f)>max)f-=.5;if(mw(t,f)>max){let n=t.length;while(n>1&&mw(t.slice(0,n)+'…',f)>max)n--;t=t.slice(0,n)+'…'}return{t,f}};
+function fitTexts(str,right){const ctx=_ntCtx||(_ntCtx=document.createElement('canvas').getContext('2d'));
+  return str.replace(/<text x="(-?[\d.]+)"([^>]*?)font-size="([\d.]+)"([^>]*)>([^<]*)<\/text>/g,(m,x,a,f,b,t)=>{if(/text-anchor/.test(a+b))return m;const tt=t.replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>'),bold=/font-weight/.test(a+b);ctx.font=(bold?'700 ':'')+f+'px Sarabun,Tahoma,sans-serif';const w=ctx.measureText(tt).width,av=right-parseFloat(x);if(w<=av||av<20)return m;const nf=Math.max(5.5,+f*av/w*.97);return `<text x="${x}"${a}font-size="${nf.toFixed(2)}"${b}>${t}</text>`})}
 function tbWrapFit(s,px,f0,fmin,maxH,lh){s=String(s||'').replace(/\n/g,' ');lh=lh||1.2;let f=f0,L;
   for(;;){L=ntWrap(s,f*1.1,px*.95).map(q=>q.t).filter(x=>x!=='');if(!L.length)L=[''];if(L.length*f*lh<=maxH||f<=fmin)break;f-=.5}
   const n=Math.max(1,Math.floor(maxH/(f*lh)));if(L.length>n){L=L.slice(0,n);L[n-1]=mmFit(L[n-1]+'…',px,f,f).t}return{L,f,h:L.length*f*lh}}
@@ -3604,14 +3608,14 @@ function profV(g,B){const{x,y,w,h,sa,sb,ps,id}=B,D=ps.D,o=[],T=(px,py,t,sz,ex)=>
 // ---- แผ่น PROFILE แยก ----
 function profSvgs(g){return profSvgs0(g).map(pkTxt)}
 function profSvgs0(g){const e=elN(g),ps=profScale(g);if(!ps)return[];
-  const W=1485,H=1050,Nh=gnum(e.hs,1000),ph=U5()/Nh,iv=Math.max(1,gnum(e.iv,20)),LW=100,bx=30,bw=1080,cx0=bx+LW;
+  const W=1485,H=1050,Nh=gnum(e.hs,1000),ph=U5()/Nh,iv=Math.max(1,gnum(e.iv,20)),LW=100,bx=30,bw=1182,cx0=bx+LW;
   const Ls=Math.max(1,Math.floor((bw-LW-30)/ph/iv))*iv,[ss,se]=elRange(g),sheets=[];let a=ss;while(a<se-1e-6||!sheets.length){sheets.push([a,Math.min(se,a+Ls)]);a+=Ls;if(sheets.length>200)break}
   return sheets.map(([sa,sb],idx)=>{const o=[];const X=s=>cx0+14+(s-sa)*ph;
     o.push(`<rect width="${W}" height="${H}" fill="#fff"/><rect x="8" y="8" width="${W-16}" height="${H-16}" fill="none" stroke="#000" stroke-width="2"/>`);
     o.push(`<text x="${W/2}" y="48" font-size="28" font-weight="700" text-anchor="middle">PROFILE ตามแนวสายทาง</text><text x="${W/2}" y="76" font-size="16" text-anchor="middle">STA ${fmtSta(sa)} – ${fmtSta(sb)} · แผ่นที่ ${idx+1}/${sheets.length}</text>`);
     o.push(profH(g,{id:'s'+idx,x:bx,y:96,w:bw,h:H-96-30,sa,sb,X,LW,ps,Nv:gnum(e.vs,0),hl:Nh}));
     const T=(x,y,t,sz,ex)=>o.push(`<text x="${x}" y="${y}" font-size="${sz}" ${ex||''}>${esc(t)}</text>`);
-    o.push(tbVs(1125,60,340,960,{cols:1,noSn:1,sheet:`${idx+1} / ${sheets.length}`,scale:'H 1:'+Nh+(gnum(e.vs,0)?'  V 1:'+gnum(e.vs):'')},1.2));
+    o.push(tbVs(1227,60,238,960,{cols:1,noSn:1,sheet:`${idx+1} / ${sheets.length}`,scale:'H 1:'+Nh+(gnum(e.vs,0)?'  V 1:'+gnum(e.vs):'')},1.2));
     ntWrap('ค่าที่ไม่ระบุใช้ระดับ Elev '+fmtSta(ss)+' = '+(isFinite(parseFloat(e.e0))?parseFloat(e.e0).toFixed(3):'-')+(e.mode==='i'?' (ประมาณค่าระหว่างจุดที่ระบุ)':''),11,330).forEach((q,i)=>T(1125,110+i*16,q.t,11,'fill="#555"'));
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Sarabun,Tahoma,sans-serif">${o.join('')}</svg>`})}
 function profCsv(g){const ps=profScale(g),v=elVals(g),D=ps&&ps.D;return '﻿STA,ระดับผิวทางเดิม (ม.),ระดับออกแบบ (ม.),แหล่งที่มา\n'+v.map(x=>{const d=D?D.f(x.s):null;return[fmtSta(x.s),elF(x.z),d==null?'':elF(d),x.src==='set'?'ระบุ':x.src==='int'?'ประมาณค่า':'ค่าเริ่มต้น'].join(',')}).join('\n')+'\n'}
@@ -3980,7 +3984,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!t)return;if(t.id==='
 
 // ===== v118: TAB ④ จัดหน้าพิมพ์ (Layout) — มาตราส่วน + Title block + แบ่งแผ่นตามแนวเส้นทาง =====
 const MRL={on:false,sheets:[],idx:0,tiles:new Map(),busy:false,note:''};
-function mrlCfg(){const d=mrData();if(!d.lay)d.lay={paper:'A4',scale:'',bg:'esrisat',bgO:1,sta:'100',seg:true,br:true,split:true,pnum:false};return d.lay}
+function mrlCfg(){const d=mrData();if(!d.lay)d.lay={paper:'A4',scale:'',bg:'esrisat',bgO:1,sta:'100',seg:true,br:true,split:true,pnum:false};d.lay.paper=paperId();return d.lay}
 async function mrlBuild(){
   const d=mrData(),c=mrlCfg(),rows=mrCalc(),brs=mrBr(rows),g=G();if(rows.length<2)return null;
   const {FX,FY,FW,FH,PX,PW,W,H}=A4R,pk=c.paper==='A3'?420/297:1,mmpx=MM_MM0*pk,O=rows[0].q,kx0=111320*Math.cos(O.lat*DEG),ky0=110574,xy=q=>[(q.lon-O.lon)*kx0,(q.lat-O.lat)*ky0];
@@ -4099,7 +4103,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
     if(!out.length){toast('สร้าง PNG ไม่สำเร็จ',true);return}if(Z&&out.length>1){const z=new Z();out.forEach(([n,p])=>z.file(n,p));dl(await z.generateAsync({type:'blob'}),nm+'.zip')}else out.forEach(([n,p])=>dl(p,n))}
   else if(a==='pdf'){const w=window.open('','_blank');if(!w){toast('เบราว์เซอร์บล็อกหน้าต่างพิมพ์ — อนุญาต pop-up แล้วลองใหม่',true);return}
     w.document.write('<title>'+esc(S.code||'MAPROUTE')+'</title><style>@page{size:'+cfg.paper+' landscape;margin:0}html,body{margin:0}.pg{width:100vw;page-break-after:always;break-after:page}.pg:last-child{page-break-after:auto}svg{width:100%;height:auto;display:block}</style>'+MRL.sheets.map(s=>'<div class="pg">'+s.svg+'</div>').join(''));w.document.close();setTimeout(()=>w.print(),500)}});
-document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset)return;if(t.dataset.mrlc){const c=mrlCfg(),k=t.dataset.mrlc;c[k]=t.type==='checkbox'?t.checked:(t.type==='range'?parseFloat(t.value):t.value);save(true);if(MRL.on){clearTimeout(MRL._t);MRL._t=setTimeout(mrlRun,250)}}
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset)return;if(t.dataset.mrlc==='paper'){setPaper(t.value);return}if(t.dataset.mrlc){const c=mrlCfg(),k=t.dataset.mrlc;c[k]=t.type==='checkbox'?t.checked:(t.type==='range'?parseFloat(t.value):t.value);save(true);if(MRL.on){clearTimeout(MRL._t);MRL._t=setTimeout(mrlRun,250)}}
   else if(t.id==='mrlSel'){MRL.idx=+t.value;mrlShow()}});
 
 // ===== v93: ⑨ UNIT COST =====
@@ -5371,6 +5375,7 @@ function tbVs(x,y,w,h,c,sc){sc=sc||((c&&c.cols===1)?1.15:1.25);return `<!--TB-->
 function txtMin(){try{const v=G().txtMin;return v===undefined||v===''?2.5:Math.max(0,+v||0)}catch(e){return 2.5}}
 function pkTxt(h,u,noFl){if(!noFl&&h&&h.indexOf('<!--TB-->')>=0)return h.split(/(<!--TB-->[\s\S]*?<!--\/TB-->)/).map(q=>q.indexOf('<!--TB-->')===0?pkTxt(q,u,1):pkTxt(q,u,0)).join('');u=u||0.2;const k=PK(),fl=noFl?0:txtMin();if(!h||(k===1&&!fl))return h;return h.replace(/font-size="([\d.]+)"/g,(m,v)=>{let mm=v*u;if(fl&&mm<fl)mm=fl;return 'font-size="'+(mm/(u*k)).toFixed(2)+'"'}).replace(/stroke-width="([\d.]+)"/g,(m,v)=>k===1?m:'stroke-width="'+(v/k).toFixed(2)+'"')}
 // แนวตั้ง (แผงด้านขวา) — cols 1 = แผ่นแผนที่ / cols 2 = แผงแปลน
+function tbScaleTxt(c,d){const v=String(d.scaleT||c.scale||'').trim(),p='('+paperId()+')';return v?(/\(A[0-9]\)/.test(v)?v:v+' '+p):p}
 function tbV(x,y,w,h,c){c=c||{};const d=tbD(),o=[],cols=1,fs=cols===2?9:10,dense=false,E=esc;
   o.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" stroke="#000" stroke-width="1.5"/>`);const hr=yy=>o.push(`<line x1="${x}" y1="${yy.toFixed(1)}" x2="${x+w}" y2="${yy.toFixed(1)}" stroke="#000"/>`);let cy=y;
   const lh=cols===2?(dense?34:42):56;tbLogo(o,x+4,cy+3,lh-6,lh-6,d);const ag=mmFit(d.agency||'หน่วยงาน',w-lh-8,12,8);o.push(`<text x="${x+lh}" y="${cy+lh/2-1}" font-size="${ag.f}" font-weight="700">${E(ag.t)}</text>`);
@@ -5382,7 +5387,7 @@ function tbV(x,y,w,h,c){c=c||{};const d=tbD(),o=[],cols=1,fs=cols===2?9:10,dense
   d.roles.forEach((r,i)=>{const cx=x+(i%cols)*cw,ry=cy+Math.floor(i/cols)*rh;o.push(tbCell(cx,ry,cw,rh,r,fs))});
   const n6=rows*cols-5;if(n6>0){const cx=x+(cols-1)*cw,ry=cy+(rows-1)*rh;o.push(`<text x="${cx+5}" y="${ry+12}" font-size="8" fill="#666">แผ่นที่ / ทั้งหมด</text><text x="${cx+5}" y="${ry+25}" font-size="11" font-weight="700">${E(c.sheet||d.sheetNo+' / '+d.sheetTot)}</text><text x="${cx+5}" y="${ry+rh-4}" font-size="8" fill="#666">วันที่ <tspan font-weight="700" fill="#000">${E(d.date)}</tspan></text>`)}
   for(let i=1;i<rows;i++)hr(cy+i*rh);if(cols===2)o.push(`<line x1="${x+cw}" y1="${cy}" x2="${x+cw}" y2="${cy+rows*rh}" stroke="#000"/>`);cy+=rows*rh;hr(cy);
-  const sc=d.scaleT||c.scale||'',co=d.coordT||c.coord||tbCoord();
+  const sc=tbScaleTxt(c,d),co=d.coordT||c.coord||tbCoord();
   if(cols===2){const rhh=dense?26:28;tbLV(o,x,cy,w/2,'มาตราส่วน',sc,10);tbLV(o,x+w/2,cy,w/2,'พิกัด',co,9);o.push(`<line x1="${x+w/2}" y1="${cy}" x2="${x+w/2}" y2="${cy+rhh}" stroke="#000"/>`);cy+=rhh;hr(cy);
     o.push(`<text x="${x+5}" y="${cy+9}" font-size="8.5" fill="#666">Remark</text><text x="${x+5}" y="${cy+20}" font-size="9">${E(mmFit(d.remark||'',w-10,9,7).t)}</text>`);return o.join('')}
   tbLV(o,x,cy,w,'มาตราส่วน',sc,11);cy+=26;hr(cy);tbLV(o,x,cy,w,'พิกัด (WGS84)',co,11);const ma=maGet();if(ma){const u=utm(ma.lat,ma.lon);{const uf=mmFit('UTM '+u.zone+'N  E '+Math.round(u.e)+'  N '+Math.round(u.n),w-10,9,5);o.push(`<text x="${x+5}" y="${cy+34}" font-size="${uf.f}" fill="#333">${E(uf.t)}</text>`)}}cy+=40;hr(cy);
@@ -5398,7 +5403,7 @@ function tbStrip0(x,y,w,h,c){c=c||{};const d=tbD(),o=[],E=esc,nr=w<1300,lw=nr?84
   o.push(`<text x="${cx+5}" y="${y+10}" font-size="8.5" fill="#666">โครงการ / ชื่องาน</text>`);{const wf=tbWrapFit(d.work,ww-10,12.5,6,h-48,1.2);wf.L.forEach((t,i)=>o.push(`<text x="${cx+5}" y="${(y+12+wf.f*(1+i*1.2)).toFixed(1)}" font-size="${wf.f}" font-weight="700">${E(t)}</text>`))}
   const ar=mmFit([d.agency,d.route].filter(Boolean).join(' · '),ww-10,10,7.5);o.push(`<text x="${cx+5}" y="${y+h-8}" font-size="${ar.f}" fill="#333">${E(ar.t)}</text>`);if(d.loc){const lf=mmFit('ที่ตั้ง: '+d.loc,ww-10,9,6.5);o.push(`<text x="${cx+5}" y="${y+h-21}" font-size="${lf.f}" fill="#333">${E(lf.t)}</text>`)}cx+=ww;vl(cx);
   d.roles.forEach(r=>{o.push(tbCell(cx,y,rw,h,r,10));cx+=rw;vl(cx)});
-  const it=[['มาตราส่วน',d.scaleT||c.scale||''],['พิกัด',d.coordT||c.coord||tbCoord()],['แผ่นที่',c.sheet||d.sheetNo+' / '+d.sheetTot],['วันที่',d.date],['Remark',d.remark]],sp=h/5;
+  const it=[['มาตราส่วน',tbScaleTxt(c,d)],['พิกัด',d.coordT||c.coord||tbCoord()],['แผ่นที่',c.sheet||d.sheetNo+' / '+d.sheetTot],['วันที่',d.date],['Remark',d.remark]],sp=h/5;
   it.forEach(([l,v],i)=>{const f=mmFit(String(v||''),iw-68,10,7);o.push(`<text x="${cx+5}" y="${(y+sp*i+sp*.68).toFixed(1)}" font-size="9" fill="#666">${l}</text><text x="${cx+56}" y="${(y+sp*i+sp*.68).toFixed(1)}" font-size="${f.f}" font-weight="700">${E(f.t)}</text>`)});
   return o.join('')}
 // ---- UI: แท็บ ① DATA PROJECT ----
@@ -5407,7 +5412,7 @@ function dpFill(){const r=$('dpRows');if(!r)return;if(!r.children.length)r.inner
 function dpInput(){const g=G();g.dpOv=g.dpOv||{};document.querySelectorAll('#dpRows [data-dpk]').forEach(i=>{if(i.value.trim())g.dpOv[i.dataset.dpk]=i.value;else delete g.dpOv[i.dataset.dpk]});g.dpExtra=$('dpExtra').value;save();MMB=null;try{mmDrawPanel()}catch(e){}}
 function tbFill(){try{dpFill()}catch(e){}document.querySelectorAll('#tbForm [data-tb]').forEach(i=>{if(document.activeElement===i)return;i.value=tbPath(i.dataset.tb)});
   const d=tbD(),im=$('tbLogoImg');if(im){im.style.display=d.logo?'':'none';im.src=d.logo||'';$('tbLogoNo').style.display=d.logo?'none':'';$('tbLogoDel').style.display=d.logo?'':'none'}tbPrev()}
-function tbPrev(){const b=$('tbPrev');if(!b)return;try{b.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 308 590" style="width:100%;max-width:340px;border:1px solid var(--line);background:#fff" font-family="Sarabun,Tahoma,sans-serif">${tbV(4,4,300,580,{cols:1,sheet:(tbD().sheetNo+' / '+tbD().sheetTot)})}</svg>`}catch(e){b.textContent=''}}
+function tbPrev(){const b=$('tbPrev');if(!b)return;try{b.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 218 590" style="width:100%;max-width:260px;border:1px solid var(--line);background:#fff" font-family="Sarabun,Tahoma,sans-serif">${tbV(4,4,210,580,{cols:1,sheet:(tbD().sheetNo+' / '+tbD().sheetTot)})}</svg>`}catch(e){b.textContent=''}}
 $('dpForm').addEventListener('input',dpInput);
 $('tbForm').addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.tb;if(!k)return;tbSetP(k,e.target.value);save();clearTimeout(window._tbT);window._tbT=setTimeout(()=>{tbPrev();try{mmDrawPanel()}catch(x){}},200)});
 $('tbLogoFile').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,420/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);
@@ -5430,12 +5435,12 @@ function ixFillImgs(){document.querySelectorAll('#planbox image[data-ix]').forEa
   ixLoad(id).then(u=>{if(u)document.querySelectorAll('#planbox image[data-ix="'+id+'"]').forEach(e=>e.setAttribute('href',u))})})}
 async function ixPrep(svg){try{for(const el of svg.querySelectorAll('image[data-ix]')){if(!el.getAttribute('href')){const u=await ixLoad(el.getAttribute('data-ix'));if(u)el.setAttribute('href',u)}}}catch(e){}}
 function ixSheets(){const L=ixArr(),n=L.length;if(!n)return[];const W=1485,H=1050,P0=S.proj||{};
-  return L.map((x,i)=>{const rot=((+x.rot||0)%360+360)%360,sw=rot%180?x.h:x.w,sh=rot%180?x.w:x.h,RX=30,RY=90,RW=1080,RH=H-30-RY,k=Math.min(RW/sw,RH/sh),dw=x.w*k,dh=x.h*k,cx=RX+RW/2,cy=RY+RH/2;
+  return L.map((x,i)=>{const rot=((+x.rot||0)%360+360)%360,sw=rot%180?x.h:x.w,sh=rot%180?x.w:x.h,RX=30,RY=90,RW=1182,RH=H-30-RY,k=Math.min(RW/sw,RH/sh),dw=x.w*k,dh=x.h*k,cx=RX+RW/2,cy=RY+RH/2;
     return `<svg class="sheet secsheet ixsheet" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="Sarabun,Tahoma,sans-serif"><rect width="${W}" height="${H}" fill="#fff"/><rect x="10" y="10" width="${W-20}" height="${H-20}" fill="none" stroke="#111" stroke-width="3"/><rect x="20" y="20" width="${W-40}" height="${H-40}" fill="none" stroke="#111"/>`+
     `<text x="32" y="52" font-size="24" font-weight="700" fill="#1f3a5f">${esc(x.title||x.name||'แบบขยาย')}</text><text x="${W-36}" y="52" font-size="16" text-anchor="end">แผ่นที่ ${i+1} / ${n}</text>`+
     `<text x="32" y="76" font-size="14" fill="#333">${esc((P0.name||'')+(P0.route?' · '+P0.route:'')+(x.scale?' · มาตราส่วน '+x.scale:''))}</text>`+
     `<image data-ix="${esc(x.id)}" x="0" y="0" width="${dw.toFixed(1)}" height="${dh.toFixed(1)}" preserveAspectRatio="none" transform="translate(${cx} ${cy}) rotate(${rot}) translate(${(-dw/2).toFixed(1)} ${(-dh/2).toFixed(1)})"/>`+
-    tbVs(1125,60,340,960,{cols:1,noSn:1,sheet:`${i+1} / ${n}`,scale:x.scale||'ตามที่แสดง'},1.2)+'</svg>'})}
+    tbVs(1227,60,238,960,{cols:1,noSn:1,sheet:`${i+1} / ${n}`,scale:x.scale||'ตามที่แสดง'},1.2)+'</svg>'})}
 function ixTrimCv(cv){const x=cv.getContext('2d'),w=cv.width,h=cv.height,d=x.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
   for(let y=0;y<h;y++){const o=y*w*4;for(let xx=0;xx<w;xx++){const i=o+xx*4;if(d[i]<235||d[i+1]<235||d[i+2]<235){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(y<y0)y0=y;if(y>y1)y1=y}}}
   if(x1<0)return cv;const m=Math.round(Math.max(w,h)*.006);x0=Math.max(0,x0-m);y0=Math.max(0,y0-m);x1=Math.min(w-1,x1+m);y1=Math.min(h-1,y1+m);
@@ -5476,7 +5481,7 @@ async function xsRaster(svg,z,type){const c=svg.cloneNode(true),vb=c.viewBox.bas
   try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('วาดรูปไม่สำเร็จ'));i.src=url});
     const cv=document.createElement('canvas');cv.width=z.w;cv.height=z.h;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,z.w,z.h);x.drawImage(img,Math.round((z.w-dw)/2),Math.round((z.h-dh)/2),dw,dh);
     return await new Promise(res=>cv.toBlob(res,type,.93))}finally{URL.revokeObjectURL(url)}}
-function xsInit(){const P=$('xsPaper');if(P.dataset.ok)return;P.dataset.ok=1;P.innerHTML=MM_PAPER.map(p=>`<option value="${p[0]}">${p[1]}</option>`).join('');$('xsRes').innerHTML=MM_DPI.map((d,i)=>`<option value="${i}">${d[1]}</option>`).join('');$('xsRes').value='1';
+function xsInit(){const P=$('xsPaper');if(P.dataset.ok)return;P.dataset.ok=1;P.innerHTML=MM_PAPER.map(p=>`<option value="${p[0]}">${p[1]}</option>`).join('');$('xsRes').innerHTML=MM_DPI.map((d,i)=>`<option value="${i}">${d[1]}</option>`).join('');$('xsRes').value='1';try{P.value=paperId().toLowerCase()}catch(e){}
   ['xsPaper','xsRes','xsFmt','xsPlan','xsProf','xsSec'].forEach(i=>$(i).onchange=xsInfo)}
 function xsLLFill(){const m=G().mp,i=$('xsLL');if(i&&document.activeElement!==i)i.value=m?m.lat.toFixed(6)+', '+m.lon.toFixed(6):'';
   const s=$('xsLLSel');if(s)s.innerHTML='<option value="">เติมจาก…</option>'+(maGet()?'<option value="a">ศูนย์กลางบริเวณก่อสร้าง</option>':'')+sitesGet().map((x,i)=>`<option value="s${i}">จุดที่ตั้ง ${i+1}${x.name?' · '+esc(x.name):''}</option>`).join('')}
