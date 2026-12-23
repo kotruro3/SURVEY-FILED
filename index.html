@@ -1711,22 +1711,22 @@ function sheetSvg(M,idx){
   o.push(`<text x="${(bx+4*sb*k+12).toFixed(1)}" y="${by+9}" font-size="12">ม.</text>`);
   if(M.ov)o.push(ntBoxAt('obj',{x0:area.x0,y0:area.y0,x1:area.x1,y1:area.y1-46},400,330,14));
   // ---- right panel: legend + items ----
-  const px=1125,pw=340;
-  o.push(`<rect x="${px}" y="60" width="${pw}" height="380" fill="#f7f9fb" stroke="#333"/><text x="${px+12}" y="86" font-size="17" font-weight="700" fill="#1f3a5f">สัญลักษณ์ / รายการงาน</text>`);
+  const legFn=(lx,y0,lw,hAv)=>{const K=1.2,o=[],px=lx*K+4,pw=lw*K-8,lim=(y0+hAv)*K;
   const cats=new Map();inR.forEach(b=>{const c=b.it?b.it.cat:{k:'?',name:'ไม่พบรหัส',color:'#8e8e8e'};cats.set(c.k,c)});
-  let y=110;[...cats.values()].slice(0,8).forEach(c=>{o.push(`<rect x="${px+12}" y="${y-12}" width="22" height="14" fill="${c.color}" stroke="#333"/><text x="${px+44}" y="${y}" font-size="13">${esc(cut(c.name,32))}</text>`);y+=22});
+  let y=y0*K+18;[...cats.values()].slice(0,8).forEach(c=>{o.push(`<rect x="${px+12}" y="${y-12}" width="22" height="14" fill="${c.color}" stroke="#333"/><text x="${px+44}" y="${y}" font-size="13">${esc(cut(c.name,32))}</text>`);y+=22});
   o.push(`<rect x="${px+12}" y="${y-12}" width="22" height="14" fill="#a9b1ba" stroke="#2b2f36"/><text x="${px+44}" y="${y}" font-size="13">ผิวทาง (กว้างตามช่วงที่กรอก)</text>`);y+=22;
   if(rl0>0||rr0>0){o.push(`<line x1="${px+12}" y1="${y-5}" x2="${px+34}" y2="${y-5}" stroke="#555" stroke-width="2" stroke-dasharray="8 3 2 3"/><text x="${px+44}" y="${y}" font-size="13">แนวเขตทาง</text>`);y+=22}
   o.push(`<line x1="${px+12}" y1="${y-5}" x2="${px+34}" y2="${y-5}" stroke="#c0392b" stroke-width="2"/><text x="${px+44}" y="${y}" font-size="13">ขีด STA</text>`);y+=22;
   if(secIn.length||hasSec){o.push(`<line x1="${px+12}" y1="${y-5}" x2="${px+34}" y2="${y-5}" stroke="#d35400" stroke-width="2" stroke-dasharray="8 3"/><text x="${px+44}" y="${y}" font-size="13">แนวตัดรูปตัด</text>`);y+=22}
   if(g.segs.some(s=>s.t!=='L')&&!(g.hidePC&&g.hidePT)){o.push(`<circle cx="${px+23}" cy="${y-5}" r="4" fill="#8e44ad"/><text x="${px+44}" y="${y}" font-size="13">จุดต้น/ปลายโค้ง (PC/PT)</text>`);y+=22}
   y=drLegend(g,o,px,y);y=obLegend(g,o,px,y);y+=6;if(!M.ov)y=segNote(M,o,px,pw,y,s0,s1);o.push(`<line x1="${px+10}" y1="${y-10}" x2="${px+pw-10}" y2="${y-10}" stroke="#bbb"/><text x="${px+12}" y="${y+8}" font-size="14" font-weight="700" fill="#1f3a5f">${M.ov?'ข้อมูลภาพรวมโครงการ':'รายการงานในแผ่นนี้'}</text>`);y+=30;
-  if(M.ov){ovPanel(M,o,px,pw,y,inR,secIn)}else{
+  if(M.ov){ovPanel(M,o,px,pw,y,inR,secIn,lim-4)}else{
   const seen=new Set(),list=[];inR.forEach(b=>{const key=b.code+'|'+b.i;if(seen.has(key))return;seen.add(key);list.push(b)});
-  const maxRows=Math.floor((430-y)/21);
+  const maxRows=Math.floor((lim-y)/21);
   list.slice(0,maxRows).forEach(b=>{o.push(`<rect x="${px+12}" y="${y-10}" width="10" height="10" fill="${b.it?b.it.cat.color:'#888'}"/><text x="${px+28}" y="${y}" font-size="12"><tspan font-weight="700">${esc(b.code)}</tspan> ${esc(cut(b.it?b.it.name:'ไม่พบรหัส',17))}</text><text x="${px+pw-10}" y="${y}" font-size="11" fill="#555" text-anchor="end">${fmtSta(b.a)}–${fmtSta(b.b)}</text>`);y+=21});
   if(list.length>maxRows)o.push(`<text x="${px+12}" y="${y}" font-size="12" fill="#777">… และอีก ${list.length-maxRows} รายการ (ดูในตารางสำรวจ)</text>`);
   }
+  return '<g transform="scale('+(1/K)+')">'+o.join('')+'</g>'};
   if(M.ov&&M.ovT)ovTable(M,o);
   // PROFILE บนแผ่น PLAN
   if(M.ps){const ps=M.ps,sa=s0+sta0,sb=s1+sta0,eN=elN(g);
@@ -1736,14 +1736,14 @@ function sheetSvg(M,idx){
     else if(M.pfV)o.push(profV(g,{id:'v'+sid,x:780,y:60,w:330,h:hasSec?640:960,sa,sb,ps}))}
   // title block
   const tbc={cols:2,sheet:M.ov?'ผังบริเวณภาพรวม':`${idx+1} / ${chunks.length}  (STA ${fmtSta(s0+sta0)}–${fmtSta(s1+sta0)})`,scale:'1:'+N};
-  o.push(tbVs(px,450,pw,570,{...tbc,cols:1,noSn:1},1));
+  o.push(tbVs(1125,60,340,960,{...tbc,cols:1,noSn:1,legend:legFn},1.2));
   // sections panel
   if(hasSec&&!M.pfB){o.push(`<rect x="30" y="710" width="1080" height="310" fill="#fff" stroke="#333"/>`);
     if(!secIn.length)o.push(`<text x="570" y="870" font-size="15" fill="#888" text-anchor="middle">ไม่มีรูปตัดที่ตำแหน่งในแผ่นนี้</text>`);
     else{const n=Math.min(4,secIn.length),cw=1080/n;secIn.slice(0,n).forEach((q,j)=>o.push(secSvg(M,q,30+j*cw,710,cw,310)));
       if(secIn.length>4)o.push(`<text x="1100" y="1012" font-size="11" fill="#c0392b" text-anchor="end">มีรูปตัดอีก ${secIn.length-4} รูปในแผ่นนี้ (แสดงสูงสุด 4)</text>`)}}
   o.push('</svg>');return o.join('')}
-function ovPanel(M,o,px,pw,y,inR,secIn){const g=M.g,sta0=M.sta0,ln=[],T=(t,b,c)=>ln.push({t,b,c});
+function ovPanel(M,o,px,pw,y,inR,secIn,mY){const g=M.g,sta0=M.sta0,ln=[],T=(t,b,c)=>ln.push({t,b,c});
   const f1=v=>(Math.round(v*10)/10).toString(),cv=curvesList(g,sta0);
   let wmin=1e9,wmax=0;for(let t=0;t<=M.total;t+=Math.max(1,M.total/60)){const w=M.wf(t+sta0),s=w[0]+w[1];wmin=Math.min(wmin,s);wmax=Math.max(wmax,s)}
   T('ความยาวทั้งโครงการ '+f1(M.total)+' ม.',1,'#1f3a5f');T('STA '+fmtSta(sta0)+' – '+fmtSta(sta0+M.total));
@@ -1752,7 +1752,7 @@ function ovPanel(M,o,px,pw,y,inR,secIn){const g=M.g,sta0=M.sta0,ln=[],T=(t,b,c)=
   const pc=(g.pc||[]).filter(x=>x.type||x.cond);if(pc.length){T('ผิวทางเดิม:',1,'#7a4b00');pc.slice(0,3).forEach(x=>T(' · '+(x.a||'')+'–'+(x.b||'')+' '+(x.type||'')+(x.cond?' ('+x.cond+')':'')));if(pc.length>3)T(' … อีก '+(pc.length-3)+' ช่วง',0,'#777')}
   const ob={};(g.ob||[]).forEach(q=>{if(OB[q.k])ob[OB[q.k].n]=(ob[OB[q.k].n]||0)+1});const ok=Object.keys(ob);if(ok.length)T('สิ่งก่อสร้าง/จุดสำรวจ: '+ok.map(k=>k+' '+ob[k]).join(', '),0,'#444');
   const nj=new Set(inR.map(b=>b.code)).size;T('รายการงานทั้งหมด '+nj+' ชนิด · '+inR.length+' ช่วงงาน',0,'#444');
-  const maxY=598;let n=0;for(const l of ln){if(y>maxY-4)break;o.push('<text x="'+(px+12)+'" y="'+y+'" font-size="12" '+(l.b?'font-weight="700" ':'')+'fill="'+(l.c||'#222')+'">'+esc(cut(l.t,46))+'</text>');y+=17;n++}
+  const maxY=mY||598;let n=0;for(const l of ln){if(y>maxY-4)break;o.push('<text x="'+(px+12)+'" y="'+y+'" font-size="12" '+(l.b?'font-weight="700" ':'')+'fill="'+(l.c||'#222')+'">'+esc(cut(l.t,46))+'</text>');y+=17;n++}
   if(n<ln.length)o.push('<text x="'+(px+12)+'" y="'+(maxY)+'" font-size="11" fill="#c0392b">… ข้อมูลเพิ่มเติมดูในแผ่นถัดไป/ตารางสำรวจ</text>')}
 function ovSegs(g){return(g.pl||[]).filter(p=>!p.lead&&!p.turn&&p._b>p._a+1e-6)}
 function ovModel(M){const segs=ovSegs(M.g),n=segs.length,cols=Math.max(1,Math.min(3,Math.ceil(n/8))),rpc=Math.min(12,Math.ceil(n/cols)),tblH=n?34+rpc*17+10:0,y1=M.area.y1,area={...M.area,y1:y1-tblH},AH=M.AH-tblH;
@@ -1823,7 +1823,7 @@ function secSheets(M){const g=M.g,sta0=M.sta0,L=[];(g.secs||[]).forEach((sc,i)=>
 <rect x="10" y="10" width="${W-20}" height="${H-20}" fill="none" stroke="#111" stroke-width="3"/><rect x="20" y="20" width="${W-40}" height="${H-40}" fill="none" stroke="#111"/>`);
     T(32,50,'รูปตัดขวาง (CROSS SECTION)',24,'font-weight="700" fill="#1f3a5f"');T(W-36,50,`แผ่นที่ ${pi+1} / ${np}`,16,'text-anchor="end"');
     part.forEach((q,j)=>{const cx=30+(j%2)*540,cy=66+Math.floor(j/2)*478;o.push(`<rect x="${cx}" y="${cy}" width="540" height="472" fill="#fff" stroke="#333"/>`);o.push(secSvg({...M,idx:id},q,cx,cy,540,472))});
-    o.push(tbVs(1125,450,340,570,{cols:1,noSn:1,sheet:`${pi+1} / ${np}`,scale:'ตามรูปตัด'},1));
+    o.push(tbVs(1125,60,340,960,{cols:1,noSn:1,sheet:`${pi+1} / ${np}`,scale:'ตามรูปตัด'},1.2));
     o.push('</svg>');out.push(o.join(''))}
   return out}
 function renderSheets(){
@@ -2771,7 +2771,10 @@ async function mmTiles(V,k,F){F=F||A4;const S0=MM_SRC[k];if(!S0)return null;
       return{x:F.FX+F.FW/2+(tx*256-C.x)*f,y:F.FY+F.FH/2+(ty*256-C.y)*f,s:256*f,d}}catch(e){return null}finally{clearTimeout(tm)}};
   const rs=(await Promise.all(jobs.map(get))).filter(Boolean);return rs.length>=jobs.length*.6?rs:null}
 const mmFit=(t,max,fs,minfs)=>{t=String(t==null?'':t);max=max*.95;const ctx=_ntCtx||(_ntCtx=document.createElement('canvas').getContext('2d')),mw=(q,f)=>{ctx.font='700 '+f+'px Sarabun,Tahoma,sans-serif';return ctx.measureText(q).width};
-  let f=fs;const m=minfs||9;while(f>m&&mw(t,f)>max)f-=.5;if(mw(t,f)>max){let n=t.length;while(n>1&&mw(t.slice(0,n)+'…',f)>max)n--;t=t.slice(0,n)+'…'}return{t,f}};
+  let f=fs;const m=Math.min(minfs||9,5);while(f>m&&mw(t,f)>max)f-=.5;if(mw(t,f)>max){let n=t.length;while(n>1&&mw(t.slice(0,n)+'…',f)>max)n--;t=t.slice(0,n)+'…'}return{t,f}};
+function tbWrapFit(s,px,f0,fmin,maxH,lh){s=String(s||'').replace(/\n/g,' ');lh=lh||1.2;let f=f0,L;
+  for(;;){L=ntWrap(s,f*1.1,px*.95).map(q=>q.t).filter(x=>x!=='');if(!L.length)L=[''];if(L.length*f*lh<=maxH||f<=fmin)break;f-=.5}
+  const n=Math.max(1,Math.floor(maxH/(f*lh)));if(L.length>n){L=L.slice(0,n);L[n-1]=mmFit(L[n-1]+'…',px,f,f).t}return{L,f,h:L.length*f*lh}}
 function tbWrapPx(s,px,fs,n){s=String(s||'');const L=ntWrap(s.replace(/\n/g,' '),fs*1.1,px*.95).map(q=>q.t).filter(x=>x!=='');let r=L.length?L:[''];if(r.length>n){r=r.slice(0,n);r[n-1]=mmFit(r[n-1]+'…',px,fs,fs).t}return r}
 async function buildMapSheet(withTiles){
   const R=mmRoute();if(!R)return null;const g=R.g,{W,H,FX,FY,FW,FH,PX,PW}=A4,V=mmView(R,gnum(g.mpScale,0)||0),tb=mmTB(),osm=g.osm;
@@ -3056,7 +3059,7 @@ function mmDrawEdit(){const el=$('mmEdit');if(!el)return;let s='';const h=(x,y,i
   el.innerHTML=s;const fin=$('mmFin');if(fin)fin.style.display=ED.draft?'':'none'}
 // ---- แผงด้านขวา ----
 function mmLegendFn(x,y0,w,hAv){const g=G(),ma=maGet(),B=MMB,o=[],{PX}=A4;let y=y0;const T=(xx,yy,t,sz,ex)=>o.push(`<text x="${xx}" y="${yy}" font-size="${sz||12}" ${ex||''}>${esc(t)}</text>`);
-  const lim=y0+hAv,lg=(draw,t)=>{if(y>lim-4)return;o.push(draw(x+16,y));T(x+32,y+4,t,10,'');y+=15},sw=(c,s)=>(xx,yy)=>`<rect x="${xx-10}" y="${yy-5}" width="20" height="10" fill="${c}" stroke="${s||shade(c,-35)}"/>`;
+  const lim=y0+hAv,lg=(draw,t)=>{if(y>lim-4)return;o.push(draw(x+16,y));const ft=mmFit(t,w-38,10,5);T(x+32,y+4,ft.t,ft.f,'');y+=15},sw=(c,s)=>(xx,yy)=>`<rect x="${xx-10}" y="${yy-5}" width="20" height="10" fill="${c}" stroke="${s||shade(c,-35)}"/>`;
   T(x+6,y+4,'รัศมีบริเวณ '+Math.round(ma.r)+' ม. · 1:'+MMV.N+' ('+paperId()+')',9,'fill="#555"');y+=14;
   if(g.mpBg&&MMT.tiles)lg((xx,yy)=>`<rect x="${xx-10}" y="${yy-5}" width="20" height="10" fill="#e8eef2" stroke="#888"/>`,'ภาพพื้นหลัง: '+MM_SRC[g.mpBg].n);
   if(mmLayOn('area'))lg((xx,yy)=>`<circle cx="${xx}" cy="${yy}" r="6" fill="${mc('area')}" fill-opacity=".15" stroke="${mc('area')}" stroke-dasharray="3 2"/>`,'บริเวณก่อสร้าง (โดยสังเขป)');
@@ -3608,7 +3611,7 @@ function profSvgs0(g){const e=elN(g),ps=profScale(g);if(!ps)return[];
     o.push(`<text x="${W/2}" y="48" font-size="28" font-weight="700" text-anchor="middle">PROFILE ตามแนวสายทาง</text><text x="${W/2}" y="76" font-size="16" text-anchor="middle">STA ${fmtSta(sa)} – ${fmtSta(sb)} · แผ่นที่ ${idx+1}/${sheets.length}</text>`);
     o.push(profH(g,{id:'s'+idx,x:bx,y:96,w:bw,h:H-96-30,sa,sb,X,LW,ps,Nv:gnum(e.vs,0),hl:Nh}));
     const T=(x,y,t,sz,ex)=>o.push(`<text x="${x}" y="${y}" font-size="${sz}" ${ex||''}>${esc(t)}</text>`);
-    o.push(tbVs(1125,450,340,570,{cols:1,noSn:1,sheet:`${idx+1} / ${sheets.length}`,scale:'H 1:'+Nh+(gnum(e.vs,0)?'  V 1:'+gnum(e.vs):'')},1));
+    o.push(tbVs(1125,60,340,960,{cols:1,noSn:1,sheet:`${idx+1} / ${sheets.length}`,scale:'H 1:'+Nh+(gnum(e.vs,0)?'  V 1:'+gnum(e.vs):'')},1.2));
     ntWrap('ค่าที่ไม่ระบุใช้ระดับ Elev '+fmtSta(ss)+' = '+(isFinite(parseFloat(e.e0))?parseFloat(e.e0).toFixed(3):'-')+(e.mode==='i'?' (ประมาณค่าระหว่างจุดที่ระบุ)':''),11,330).forEach((q,i)=>T(1125,110+i*16,q.t,11,'fill="#555"'));
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Sarabun,Tahoma,sans-serif">${o.join('')}</svg>`})}
 function profCsv(g){const ps=profScale(g),v=elVals(g),D=ps&&ps.D;return '﻿STA,ระดับผิวทางเดิม (ม.),ระดับออกแบบ (ม.),แหล่งที่มา\n'+v.map(x=>{const d=D?D.f(x.s):null;return[fmtSta(x.s),elF(x.z),d==null?'':elF(d),x.src==='set'?'ระบุ':x.src==='int'?'ประมาณค่า':'ค่าเริ่มต้น'].join(',')}).join('\n')+'\n'}
@@ -5373,8 +5376,8 @@ function tbV(x,y,w,h,c){c=c||{};const d=tbD(),o=[],cols=1,fs=cols===2?9:10,dense
   const lh=cols===2?(dense?34:42):56;tbLogo(o,x+4,cy+3,lh-6,lh-6,d);const ag=mmFit(d.agency||'หน่วยงาน',w-lh-8,12,8);o.push(`<text x="${x+lh}" y="${cy+lh/2-1}" font-size="${ag.f}" font-weight="700">${E(ag.t)}</text>`);
   if(d.route){const rt=mmFit(d.route,w-lh-8,9.5,7.5);o.push(`<text x="${x+lh}" y="${cy+lh/2+12}" font-size="${rt.f}" fill="#444">${E(rt.t)}</text>`)}cy+=lh;hr(cy);
   if(c.key){const kh=c.keyH||110;o.push(`<text x="${x+6}" y="${cy+9}" font-size="8" fill="#666">แผนที่สังเขปและที่ตั้ง</text>`);o.push(tbKey(x+4,cy+12,w-8,kh-16));cy+=kh;hr(cy)}
-  const wh=(cols===2?(dense?32:64):(d.sheetName&&!c.noSn?60:46))+(cols===1&&d.loc?15:0),mx=Math.floor((w-12)/(cols===2?7.4:5.5)),wl=tbWrapPx(d.work,w-12,cols===2?12.5:11,2);o.push(`<text x="${x+5}" y="${cy+9}" font-size="8.5" fill="#666">โครงการ / ชื่องาน</text>`);
-  wl.forEach((t,i)=>o.push(`<text x="${x+5}" y="${cy+25+i*16}" font-size="${cols===2?12.5:11}" font-weight="700">${E(t)}</text>`));if(cols===1&&d.sheetName&&!c.noSn)o.push(`<text x="${x+5}" y="${cy+22+wl.length*13+4}" font-size="9.5" fill="#444">${E(mmFit(d.sheetName,w-10,9.5,7.5).t)}</text>`);if(d.loc){const lf=mmFit('ที่ตั้ง: '+d.loc,w-10,9,6.5);o.push(`<text x="${x+5}" y="${cy+wh-5}" font-size="${lf.f}" fill="#333">${E(lf.t)}</text>`)}cy+=wh;hr(cy);
+  const wf=tbWrapFit(d.work,w-12,11,6,48,1.22),snH=(d.sheetName&&!c.noSn)?15:0,wh=Math.max(46,16+wf.h+snH+(d.loc?15:3)),mx=0;o.push(`<text x="${x+5}" y="${cy+9}" font-size="8.5" fill="#666">โครงการ / ชื่องาน</text>`);
+  wf.L.forEach((t,i)=>o.push(`<text x="${x+5}" y="${(cy+14+wf.f*(1+i*1.22)).toFixed(1)}" font-size="${wf.f}" font-weight="700">${E(t)}</text>`));if(snH)o.push(`<text x="${x+5}" y="${(cy+16+wf.h+10).toFixed(1)}" font-size="9.5" fill="#444">${E(mmFit(d.sheetName,w-10,9.5,5).t)}</text>`);if(d.loc){const lf=mmFit('ที่ตั้ง: '+d.loc,w-10,9,5);o.push(`<text x="${x+5}" y="${cy+wh-5}" font-size="${lf.f}" fill="#333">${E(lf.t)}</text>`)}cy+=wh;hr(cy);
   const rows=Math.ceil(5/cols),cw=w/cols,rh=cols===2?Math.max(44,Math.min(84,(y+h-cy-28-24)/rows)):58;
   d.roles.forEach((r,i)=>{const cx=x+(i%cols)*cw,ry=cy+Math.floor(i/cols)*rh;o.push(tbCell(cx,ry,cw,rh,r,fs))});
   const n6=rows*cols-5;if(n6>0){const cx=x+(cols-1)*cw,ry=cy+(rows-1)*rh;o.push(`<text x="${cx+5}" y="${ry+12}" font-size="8" fill="#666">แผ่นที่ / ทั้งหมด</text><text x="${cx+5}" y="${ry+25}" font-size="11" font-weight="700">${E(c.sheet||d.sheetNo+' / '+d.sheetTot)}</text><text x="${cx+5}" y="${ry+rh-4}" font-size="8" fill="#666">วันที่ <tspan font-weight="700" fill="#000">${E(d.date)}</tspan></text>`)}
@@ -5382,17 +5385,17 @@ function tbV(x,y,w,h,c){c=c||{};const d=tbD(),o=[],cols=1,fs=cols===2?9:10,dense
   const sc=d.scaleT||c.scale||'',co=d.coordT||c.coord||tbCoord();
   if(cols===2){const rhh=dense?26:28;tbLV(o,x,cy,w/2,'มาตราส่วน',sc,10);tbLV(o,x+w/2,cy,w/2,'พิกัด',co,9);o.push(`<line x1="${x+w/2}" y1="${cy}" x2="${x+w/2}" y2="${cy+rhh}" stroke="#000"/>`);cy+=rhh;hr(cy);
     o.push(`<text x="${x+5}" y="${cy+9}" font-size="8.5" fill="#666">Remark</text><text x="${x+5}" y="${cy+20}" font-size="9">${E(mmFit(d.remark||'',w-10,9,7).t)}</text>`);return o.join('')}
-  tbLV(o,x,cy,w,'มาตราส่วน',sc,11);cy+=26;hr(cy);tbLV(o,x,cy,w,'พิกัด (WGS84)',co,11);const ma=maGet();if(ma){const u=utm(ma.lat,ma.lon);o.push(`<text x="${x+5}" y="${cy+34}" font-size="9" fill="#333">UTM ${u.zone}N  E ${Math.round(u.e)}  N ${Math.round(u.n)}</text>`)}cy+=40;hr(cy);
+  tbLV(o,x,cy,w,'มาตราส่วน',sc,11);cy+=26;hr(cy);tbLV(o,x,cy,w,'พิกัด (WGS84)',co,11);const ma=maGet();if(ma){const u=utm(ma.lat,ma.lon);{const uf=mmFit('UTM '+u.zone+'N  E '+Math.round(u.e)+'  N '+Math.round(u.n),w-10,9,5);o.push(`<text x="${x+5}" y="${cy+34}" font-size="${uf.f}" fill="#333">${E(uf.t)}</text>`)}}cy+=40;hr(cy);
   const bh=24+24+42,by=y+h-bh;if(c.legend){o.push(`<text x="${x+5}" y="${cy+11}" font-size="9.5" font-weight="700">รายการสัญลักษณ์</text>`);o.push(c.legend(x,cy+16,w,by-cy-16))}
   hr(by);tbLV(o,x,by,w,'แผ่นที่ / ทั้งหมด',c.sheet||d.sheetNo+' / '+d.sheetTot,11);hr(by+24);tbLV(o,x,by+24,w,'วันที่',d.date,11);hr(by+48);
-  o.push(`<text x="${x+5}" y="${by+57}" font-size="8.5" fill="#666">Remark</text>`);tbWrapPx(d.remark,w-10,9,2).forEach((t,i)=>o.push(`<text x="${x+5}" y="${by+69+i*11}" font-size="9">${E(t)}</text>`));return o.join('')}
+  o.push(`<text x="${x+5}" y="${by+57}" font-size="8.5" fill="#666">Remark</text>`);{const rf=tbWrapFit(d.remark,w-10,9,5,26,1.15);rf.L.forEach((t,i)=>o.push(`<text x="${x+5}" y="${(by+58+rf.f*(1+i*1.15)).toFixed(1)}" font-size="${rf.f}">${E(t)}</text>`))}return o.join('')}
 // แนวนอน (แถบด้านล่างของแผ่น PROFILE / SECTION)
 function tbStrip(x,y,w,h,c){return '<!--TB-->'+tbStrip0(x,y,w,h,c)+'<!--/TB-->'}
 function tbStrip0(x,y,w,h,c){c=c||{};const d=tbD(),o=[],E=esc,nr=w<1300,lw=nr?84:100,kw=0,ww=nr?290:340,iw=nr?226:250,rw=(w-lw-kw-ww-iw)/5;
   o.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" stroke="#000" stroke-width="1.5"/>`);let cx=x;const vl=xx=>o.push(`<line x1="${xx.toFixed(1)}" y1="${y}" x2="${xx.toFixed(1)}" y2="${y+h}" stroke="#000"/>`);
   tbLogo(o,cx+4,y+4,lw-8,h-8,d);cx+=lw;vl(cx);
   
-  o.push(`<text x="${cx+5}" y="${y+10}" font-size="8.5" fill="#666">โครงการ / ชื่องาน</text>`);tbWrapPx(d.work,ww-10,12.5,2).forEach((t,i)=>o.push(`<text x="${cx+5}" y="${y+25+i*15}" font-size="12.5" font-weight="700">${E(t)}</text>`));
+  o.push(`<text x="${cx+5}" y="${y+10}" font-size="8.5" fill="#666">โครงการ / ชื่องาน</text>`);{const wf=tbWrapFit(d.work,ww-10,12.5,6,h-48,1.2);wf.L.forEach((t,i)=>o.push(`<text x="${cx+5}" y="${(y+12+wf.f*(1+i*1.2)).toFixed(1)}" font-size="${wf.f}" font-weight="700">${E(t)}</text>`))}
   const ar=mmFit([d.agency,d.route].filter(Boolean).join(' · '),ww-10,10,7.5);o.push(`<text x="${cx+5}" y="${y+h-8}" font-size="${ar.f}" fill="#333">${E(ar.t)}</text>`);if(d.loc){const lf=mmFit('ที่ตั้ง: '+d.loc,ww-10,9,6.5);o.push(`<text x="${cx+5}" y="${y+h-21}" font-size="${lf.f}" fill="#333">${E(lf.t)}</text>`)}cx+=ww;vl(cx);
   d.roles.forEach(r=>{o.push(tbCell(cx,y,rw,h,r,10));cx+=rw;vl(cx)});
   const it=[['มาตราส่วน',d.scaleT||c.scale||''],['พิกัด',d.coordT||c.coord||tbCoord()],['แผ่นที่',c.sheet||d.sheetNo+' / '+d.sheetTot],['วันที่',d.date],['Remark',d.remark]],sp=h/5;
@@ -5432,7 +5435,7 @@ function ixSheets(){const L=ixArr(),n=L.length;if(!n)return[];const W=1485,H=105
     `<text x="32" y="52" font-size="24" font-weight="700" fill="#1f3a5f">${esc(x.title||x.name||'แบบขยาย')}</text><text x="${W-36}" y="52" font-size="16" text-anchor="end">แผ่นที่ ${i+1} / ${n}</text>`+
     `<text x="32" y="76" font-size="14" fill="#333">${esc((P0.name||'')+(P0.route?' · '+P0.route:'')+(x.scale?' · มาตราส่วน '+x.scale:''))}</text>`+
     `<image data-ix="${esc(x.id)}" x="0" y="0" width="${dw.toFixed(1)}" height="${dh.toFixed(1)}" preserveAspectRatio="none" transform="translate(${cx} ${cy}) rotate(${rot}) translate(${(-dw/2).toFixed(1)} ${(-dh/2).toFixed(1)})"/>`+
-    tbVs(1125,450,340,570,{cols:1,noSn:1,sheet:`${i+1} / ${n}`,scale:x.scale||'ตามที่แสดง'},1)+'</svg>'})}
+    tbVs(1125,60,340,960,{cols:1,noSn:1,sheet:`${i+1} / ${n}`,scale:x.scale||'ตามที่แสดง'},1.2)+'</svg>'})}
 function ixTrimCv(cv){const x=cv.getContext('2d'),w=cv.width,h=cv.height,d=x.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
   for(let y=0;y<h;y++){const o=y*w*4;for(let xx=0;xx<w;xx++){const i=o+xx*4;if(d[i]<235||d[i+1]<235||d[i+2]<235){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(y<y0)y0=y;if(y>y1)y1=y}}}
   if(x1<0)return cv;const m=Math.round(Math.max(w,h)*.006);x0=Math.max(0,x0-m);y0=Math.max(0,y0-m);x1=Math.min(w-1,x1+m);y1=Math.min(h-1,y1+m);
