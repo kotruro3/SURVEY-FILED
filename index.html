@@ -394,11 +394,11 @@ body.loc{padding-bottom:70px}#locBar button{padding:9px 16px;border-radius:8px;b
   <div class="wz"><div class="wzL"><div class="card" id="geoCard"></div></div>
   <div class="wzR"><div class="bar"><button class="b" id="pngBtn">⬇ บันทึกภาพ PLAN (PNG)</button><button class="b" data-pdf>📄 ส่งออก PDF</button><span class="pz"><button class="b ghost sm" id="pzO" title="ซูมออก">−</button><b id="pzv">100%</b><button class="b ghost sm" id="pzI" title="ซูมเข้า">＋</button><button class="b ghost sm" id="pzF">พอดี</button></span><label class="mck" style="margin-left:8px"><input type="checkbox" id="ovEnvT"><span>แสดงสภาพแวดล้อมซ้าย/ขวาในผังบริเวณ (แผ่นแรก)</span></label><label class="mck" style="margin-left:8px"><input type="checkbox" id="showPC" checked><span>แสดง PC</span></label><label class="mck" style="margin-left:8px"><input type="checkbox" id="showPT" checked><span>แสดง PT</span></label><label class="mck" style="margin-left:8px"><input type="checkbox" id="showDR" checked><span>แสดงงานระบายน้ำ</span></label></div><div class="mute" style="margin:-4px 0 6px">🔍 ซูมตรวจแปลน: ปุ่ม − ＋ / บีบสองนิ้ว / Ctrl+ลูกกลิ้งเมาส์ · ลากเพื่อเลื่อนดู (ซูมเฉพาะตอนดู ไม่กระทบมาตราส่วนตอนพิมพ์/ส่งออก)</div>
   <div class="card"><div id="planbox"></div><div class="legend" id="legend"></div></div></div></div>
-  <div class="card" id="ixCard" style="margin-top:12px"><h3 style="margin:0 0 6px">📎 นำเข้าแบบขยาย (PDF / PNG / JPG) เป็นแผ่นแบบเพิ่มเติม</h3>
-   <div class="mute">ใช้กับแบบจาก AutoCAD ที่พิมพ์เป็น PDF (เช่น แบบขยายท่อ/บ่อ/ฝาบ่อ แบบเสริมเหล็ก แบบคืนผิว) · ระบบแปลงเป็นภาพความละเอียดสูง ตัดขอบขาว แล้ววางในกรอบกระดาษของโครงการพร้อม Title Block เดียวกัน · PDF หลายหน้า = หลายแผ่น</div>
-   <div class="bar" style="margin-top:6px"><input type="file" id="ixFile" multiple accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"><label class="mck"><input type="checkbox" id="ixTrim" checked><span>ตัดขอบขาวอัตโนมัติ</span></label></div>
+  <div class="card" id="ixCard" style="margin-top:12px"><h3 style="margin:0 0 6px">📎 นำเข้าแบบขยาย / แบบมาตรฐาน (DXF / PDF / PNG / JPG) เป็นแผ่นแบบเพิ่มเติม</h3>
+   <div class="mute">🆕 <b>DXF</b> = นำเข้าเป็นเส้นและข้อความจริง (ไม่ใช่ภาพ) · ไม่ต้องกำหนดมาตราส่วน ระบบย่อ/ขยายให้พอดีกรอบและแสดง "ไม่ตามมาตราส่วน (N.T.S.)" ใน Title Block (แก้ข้อความได้) · ส่งออก DXF ออกมาเป็นเส้นแยก แก้ไขใน CAD ได้ · ข้อมูล DXF เก็บในโครงการและรวมในไฟล์สำรอง JSON<br>ใช้กับแบบจาก AutoCAD ที่พิมพ์เป็น PDF (เช่น แบบขยายท่อ/บ่อ/ฝาบ่อ แบบเสริมเหล็ก แบบคืนผิว) · ระบบแปลงเป็นภาพความละเอียดสูง ตัดขอบขาว แล้ววางในกรอบกระดาษของโครงการพร้อม Title Block เดียวกัน · PDF หลายหน้า = หลายแผ่น</div>
+   <div class="bar" style="margin-top:6px"><input type="file" id="ixFile" multiple accept=".dxf,.pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"><label class="mck"><input type="checkbox" id="ixTrim" checked><span>ตัดขอบขาวอัตโนมัติ (ภาพ/PDF)</span></label></div>
    <div id="ixList" style="margin-top:6px"></div>
-   <div class="mute">แผ่นที่นำเข้าเป็นภาพ: เข้าพรีวิว / PNG / PDF ได้ แต่ใน DXF จะมีเฉพาะกรอบและ Title Block · ไฟล์ภาพเก็บในเครื่องนี้ (ไม่รวมในไฟล์สำรอง JSON) · ถ้า PDF อ่านไม่ได้ (ต้องออนไลน์ครั้งแรกเพื่อโหลดตัวอ่าน PDF) ให้แปลงเป็น PNG แล้วนำเข้า</div></div>
+   <div class="mute">แผ่นที่นำเข้าเป็นภาพ (PDF/PNG/JPG): เข้าพรีวิว / PNG / PDF ได้ แต่ใน DXF จะมีเฉพาะกรอบและ Title Block · แผ่นที่นำเข้าเป็น DXF จะส่งออก DXF เป็นเส้น/ข้อความครบ · ไฟล์ภาพเก็บในเครื่องนี้ (ไม่รวมในไฟล์สำรอง JSON) · ถ้า PDF อ่านไม่ได้ (ต้องออนไลน์ครั้งแรกเพื่อโหลดตัวอ่าน PDF) ให้แปลงเป็น PNG แล้วนำเข้า</div></div>
   <div class="card" style="margin-top:12px"><h3 style="margin:0 0 6px">📤 ส่งออกแบบ PLAN / PROFILE / SECTION</h3>
    <div class="mute">ส่งออกจากแผ่นที่แสดงด้านบน (ใช้ Title block จากแท็บ ① DATA PROJECT)</div>
    <div style="font-weight:700;margin-top:8px">🖼 1) ไฟล์รูปภาพ (นำไปทำ Presentation / เอกสาร)</div>
@@ -534,11 +534,6 @@ body.loc{padding-bottom:70px}#locBar button{padding:9px 16px;border-radius:8px;b
       <label style="display:flex;gap:8px;align-items:flex-start;color:var(--ink);font-size:14px"><input type="radio" name="smode" value="picker" style="width:auto;margin-top:5px"><span><b>เลือกตำแหน่งบันทึก</b> — เลือกโฟลเดอร์เอง เช่น โฟลเดอร์ Google Drive บนคอมพิวเตอร์ (Chrome/Edge บนคอมพิวเตอร์) <span class="mute" id="smPick"></span></span></label>
     </div>
     <div class="mute" style="margin-top:6px">ไฟล์ PDF: เมื่อกดส่งออก PDF เครื่องจะเปิดหน้าต่างพิมพ์ ให้เลือก "บันทึกเป็น PDF" แล้วเลือกปลายทาง (บน Android เลือก Google Drive ได้ตรงนั้น)</div>
-  </div>
-  <div class="card">
-    <h3 style="margin:0 0 8px">📄 ส่งออกเป็น PDF (A4 / A3)</h3>
-    <div class="mute">เลือกขนาด/แนวกระดาษและหัวข้อที่ต้องการ มีรายละเอียดโครงการที่หัวกระดาษทุกหน้า</div>
-    <div class="bar"><button class="b" data-pdf>📄 ส่งออก PDF</button><span class="pz"><button class="b ghost sm" id="pzO" title="ซูมออก">−</button><b id="pzv">100%</b><button class="b ghost sm" id="pzI" title="ซูมเข้า">＋</button><button class="b ghost sm" id="pzF">พอดี</button></span></div><div class="mute" style="margin:-4px 0 6px">🔍 ซูมตรวจแปลน: ปุ่ม − ＋ / บีบสองนิ้ว / Ctrl+ลูกกลิ้งเมาส์ · ลากเพื่อเลื่อนดู (ซูมเฉพาะตอนดู ไม่กระทบมาตราส่วนตอนพิมพ์/ส่งออก)</div>
   </div>
   <div class="card">
     <h3 style="margin:0 0 8px">👁 ตรวจแผ่นงานทั้งหมดก่อนส่งออก · ขนาดกระดาษ</h3>
@@ -3386,10 +3381,10 @@ function dxfBuild(op){
     const inRect=(p,R)=>!R||(p[0]>=R[0]-1e-6&&p[0]<=R[2]+1e-6&&p[1]>=R[1]-1e-6&&p[1]<=R[3]+1e-6);
     const cnt={shapes:0,texts:0,skip:0};
     const emitSheet=(sh,pre,X0,Y0)=>{const k=shK(sh),svg=sh.svg,W0=(x,y)=>[X0+x*k,Y0-y*k];
-      const lyr=(role,aci,dash)=>lay(pre+'_'+role+aci+(dash?(dash>1?'_DD':'_D'):''),aci,dash?(dash>1?'CENTER':'DASHED'):'CONTINUOUS');
+      let curLy='';const lyr=(role,aci,dash)=>curLy?lay(pre+'_'+curLy.replace(/[<>\/\\":;?*|=`,']/g,'_').trim()+(dash?(dash>1?'_DD':'_D'):''),aci,dash?(dash>1?'CENTER':'DASHED'):'CONTINUOUS'):lay(pre+'_'+role+aci+(dash?(dash>1?'_DD':'_D'):''),aci,dash?(dash>1?'CENTER':'DASHED'):'CONTINUOUS');
       const emitPoly=(P,m,clip,color,dash,closed)=>{const Pw=P.map(q=>ap(m,q[0],q[1]));const pieces=clipPoly(Pw,clip,closed);const L=lyr('L',aciOf(color),dash);pieces.forEach(pc=>{pl(L,pc.p.map(q=>W0(q[0],q[1])),pc.closed);cnt.shapes++})};
       const walk=(el,m,clip)=>{const tag=(el.tagName||'').toLowerCase();if(!tag||['defs','clippath','pattern','style','title','desc','lineargradient','mask','marker','symbol'].includes(tag))return;
-        let mm=m;if(el.hasAttribute&&el.hasAttribute('transform'))mm=mul(m,parseTr(el.getAttribute('transform')));
+        let mm=m;if(el.hasAttribute&&el.hasAttribute('transform'))mm=mul(m,parseTr(el.getAttribute('transform')));curLy=inh(el,'data-ly')||'';
         let cl=clip;
         if(tag==='svg'&&el!==svg&&el.getAttribute('viewBox')&&el.getAttribute('width')){const vb=el.getAttribute('viewBox').trim().split(/[\s,]+/).map(Number),nx=+el.getAttribute('x')||0,ny=+el.getAttribute('y')||0,nw=+el.getAttribute('width'),nh=+el.getAttribute('height'),sx=nw/vb[2],sy=nh/vb[3];
           mm=mul(mm,[sx,0,0,sy,nx-vb[0]*sx,ny-vb[1]*sy]);const a=ap(m,nx,ny),b=ap(m,nx+nw,ny+nh);cl=[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])];
@@ -3413,7 +3408,7 @@ function dxfBuild(op){
             else{cnt.skip++;break}}
           flush(false)}}
         else if(tag==='text'){const s=(el.textContent||'').replace(/\s+/g,' ').trim();if(!s)return;const x=num('x'),y=num('y'),p=ap(mm,x,y);if(!inRect(p,cl))return;
-          const fs=parseFloat(inh(el,'font-size'))||10,sc=Math.hypot(mm[0],mm[1]),h=fs*sc*0.78*k,ang=-Math.atan2(mm[1],mm[0])*180/Math.PI,an=inh(el,'text-anchor')||'start',mid=inh(el,'dominant-baseline')==='middle';
+          const fs=parseFloat(inh(el,'data-fs'))||parseFloat(inh(el,'font-size'))||10,sc=Math.hypot(mm[0],mm[1]),h=fs*sc*0.78*k,ang=-Math.atan2(mm[1],mm[0])*180/Math.PI,an=inh(el,'text-anchor')||'start',mid=inh(el,'dominant-baseline')==='middle';
           const color=(fl&&fl!=='none'&&!/^url/.test(fl))?fl:'#000';if(isWhite(color))return;const L=lyr('T',aciOf(color),0),q=W0(p[0],p[1]),Q=wp(q[0],q[1]);
           W(0,'TEXT');W(8,L);W(7,'THAI');W(10,f(Q[0]));W(20,f(Q[1]));W(30,0);W(40,f(h));W(1,dxfStr(s));if(Math.abs(ang)>.05)W(50,f((ang+360)%360));
           const ha=an==='middle'?1:an==='end'?2:0;if(ha||mid){W(72,ha);W(11,f(Q[0]));W(21,f(Q[1]));W(31,0);W(73,mid?2:0)}else W(73,0);cnt.texts++}
@@ -5378,7 +5373,7 @@ function tbVs(x,y,w,h,c,sc){sc=sc||((c&&c.cols===1)?1.15:1.25);return `<!--TB-->
 function txtMin(){try{const v=G().txtMin;return v===undefined||v===''?2.5:Math.max(0,+v||0)}catch(e){return 2.5}}
 function pkTxt(h,u,noFl){if(!noFl&&h&&h.indexOf('<!--TB-->')>=0)return h.split(/(<!--TB-->[\s\S]*?<!--\/TB-->)/).map(q=>q.indexOf('<!--TB-->')===0?pkTxt(q,u,1):pkTxt(q,u,0)).join('');u=u||0.2;const k=PK(),fl=noFl?0:txtMin();if(!h||(k===1&&!fl))return h;return h.replace(/font-size="([\d.]+)"/g,(m,v)=>{let mm=v*u;if(fl&&mm<fl)mm=fl;return 'font-size="'+(mm/(u*k)).toFixed(2)+'"'}).replace(/stroke-width="([\d.]+)"/g,(m,v)=>k===1?m:'stroke-width="'+(v/k).toFixed(2)+'"')}
 // แนวตั้ง (แผงด้านขวา) — cols 1 = แผ่นแผนที่ / cols 2 = แผงแปลน
-function tbScaleTxt(c,d){const v=String(d.scaleT||c.scale||'').trim(),p='('+paperId()+')';return v?(/\(A[0-9]\)/.test(v)?v:v+' '+p):p}
+function tbScaleTxt(c,d){const v=String(d.scaleT||c.scale||'').trim(),p='('+paperId()+')';if(/N\.?T\.?S|ไม่ตามมาตราส่วน/i.test(v))return v;return v?(/\(A[0-9]\)/.test(v)?v:v+' '+p):p}
 function tbV(x,y,w,h,c){c=c||{};const d=tbD(),o=[],cols=1,fs=cols===2?9:10,dense=false,E=esc;
   o.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" stroke="#000" stroke-width="1.5"/>`);const hr=yy=>o.push(`<line x1="${x}" y1="${yy.toFixed(1)}" x2="${x+w}" y2="${yy.toFixed(1)}" stroke="#000"/>`);let cy=y;
   const lh=cols===2?(dense?34:42):56;tbLogo(o,x+4,cy+3,lh-6,lh-6,d);const ag=mmFit(d.agency||'หน่วยงาน',w-lh-8,12,8);o.push(`<text x="${x+lh}" y="${cy+lh/2-1}" font-size="${ag.f}" font-weight="700">${E(ag.t)}</text>`);
@@ -5432,17 +5427,116 @@ function xsInfo(){const s=xsSize(),n=xsSheets().length;$('xsInfo').textContent='
 
 // ===== v164: นำเข้าแบบขยาย (PDF/PNG/JPG) เป็นแผ่นแบบเพิ่มเติม ใต้ Title Block เดียวกัน =====
 const IXC={};
+// ===== v177: นำเข้า DXF แบบมาตรฐาน → เวกเตอร์ (เส้น/ข้อความ) วางเป็นแผ่นแบบ + ส่งออก DXF เป็นเส้นแยก =====
+function dxfAci(i){i=+i;if(i===7||i===0)return'#111111';const B={1:'#ff0000',2:'#d4a800',3:'#00a000',4:'#00a0a0',5:'#0000ff',6:'#c000c0',8:'#808080',9:'#a0a0a0'};if(B[i])return B[i];
+  if(i>=250&&i<=255)return['#333333','#5b5b5b','#848484','#adadad','#d6d6d6','#ffffff'][i-250].replace('#ffffff','#aaaaaa');
+  if(i>=10&&i<=249){const h=Math.floor((i-10)/10)*15,p=(i-10)%10,T=[[1,1],[.5,1],[1,.65],[.5,.65],[1,.5],[.5,.5],[1,.3],[.5,.3],[1,.15],[.5,.15]][p],s=T[0],v=T[1],f=n=>{const k=(n+h/60)%6,r=v-v*s*Math.max(0,Math.min(k,4-k,1));return Math.round(r*255)};
+    return'#'+[f(5),f(3),f(1)].map(x=>x.toString(16).padStart(2,'0')).join('')}return'#111111'}
+function dxfImpParse(txt){
+  const Ls=txt.split(/\r?\n/),P=[];for(let i=0;i+1<Ls.length;i+=2)P.push([Ls[i].trim(),Ls[i+1].replace(/\r$/,'')]);
+  const secs={};let cur=null,ent=null;
+  for(const [c,v] of P){if(c==='0'&&v==='SECTION'){cur=null;ent='sec';continue}if(ent==='sec'&&c==='2'){cur=secs[v.trim()]=[];ent=null;continue}if(c==='0'&&v==='ENDSEC'){cur=null;ent=null;continue}
+    if(!cur)continue;if(c==='0'){ent={t:v.trim(),g:[]};cur.push(ent)}else if(ent&&ent!=='sec')ent.g.push([c,v])}
+  const get=(e,c,d)=>{for(const g of e.g)if(g[0]===c)return g[1];return d},num=(e,c,d)=>{const v=get(e,c);return v==null?d:parseFloat(v)},all=(e,c)=>e.g.filter(g=>g[0]===c).map(g=>g[1]);
+  const lyc={};(secs.TABLES||[]).forEach(e=>{if(e.t==='LAYER')lyc[get(e,'2')]=Math.abs(num(e,'62',7))});
+  const blocks={};let bcur=null;(secs.BLOCKS||[]).forEach(e=>{if(e.t==='BLOCK'){bcur=blocks[get(e,'2')]={bx:num(e,'10',0),by:num(e,'20',0),ents:[]}}else if(e.t==='ENDBLK')bcur=null;else if(bcur)bcur.ents.push(e)});
+  const prims=[],st={unsup:{},txt:0,hatch:0,ml:0};
+  const mul=(m,n)=>[m[0]*n[0]+m[2]*n[1],m[1]*n[0]+m[3]*n[1],m[0]*n[2]+m[2]*n[3],m[1]*n[2]+m[3]*n[3],m[0]*n[4]+m[2]*n[5]+m[4],m[1]*n[4]+m[3]*n[5]+m[5]];
+  const ap=(m,x,y)=>[m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]];
+  const R4=v=>Math.round(v*10000)/10000;
+  const ltOf=n=>{n=(n||'').toUpperCase();return /HIDDEN|DASH|ISO02|ISO03|ISO05|MEDDASH/.test(n)?(/ISO05|DASHDOT|CENTER/.test(n)?2:1):0};
+  const clean=s=>String(s||'').replace(/%%%/g,'%').replace(/%%[cC]/g,'Ø').replace(/%%[dD]/g,'°').replace(/%%[pP]/g,'±').replace(/\\U\+([0-9A-Fa-f]{4})/g,(m,h)=>String.fromCharCode(parseInt(h,16)));
+  const mtClean=s=>clean(String(s).replace(/\\P/gi,'\n').replace(/\\[ACFHQTWfcpLlOoKk][^;\\{}]*;/g,'').replace(/\\S([^;^]*)[\^\/#]([^;]*);/g,'$1/$2').replace(/[{}]/g,'').replace(/\\~/g,' ').replace(/\\\\/g,'\\'));
+  const lw=n=>{const m=String(n||'').match(/(\d{3})\s*$/);return m?(+m[1])/100:.18};
+  function arcPts(cx,cy,r,a0,a1,ccw){if(ccw===0){a0=360-a0;a1=360-a1}let d=a1-a0;if(ccw===1){while(d<=0)d+=360}else{while(d>=0)d-=360}const n=Math.max(4,Math.ceil(Math.abs(d)/5)),o=[];for(let i=0;i<=n;i++){const a=(a0+d*i/n)*Math.PI/180;o.push([cx+r*Math.cos(a),cy+r*Math.sin(a)])}return o}
+  function bulgePts(V,closed){const o=[];const n=V.length,m=closed?n:n-1;for(let i=0;i<m;i++){const a=V[i],b=V[(i+1)%n];o.push([a[0],a[1]]);const bu=a[2]||0;if(Math.abs(bu)>1e-9){const dx=b[0]-a[0],dy=b[1]-a[1],c=Math.hypot(dx,dy);if(c<1e-12)continue;const th=4*Math.atan(bu),r=c/(2*Math.sin(th/2)),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,dd=r*Math.cos(th/2),cx=mx+(-dy/c)*dd,cy=my+(dx/c)*dd;
+        const a0=Math.atan2(a[1]-cy,a[0]-cx),k=Math.max(2,Math.ceil(Math.abs(th)/(5*Math.PI/180)));for(let j=1;j<k;j++){const t=a0+th*j/k;o.push([cx+Math.abs(r)*Math.cos(t),cy+Math.abs(r)*Math.sin(t)])}}}
+    if(!closed)o.push([V[n-1][0],V[n-1][1]]);return o}
+  function emit(e,M,ctx,depth){const t=e.t;let ly=get(e,'8','0');if(ly==='0'&&ctx.ly)ly=ctx.ly;const c62=num(e,'62',256);let col=c62===256||c62===0?(lyc[ly]!=null?lyc[ly]:7):Math.abs(c62);if(c62===0&&ctx.c!=null)col=ctx.c;
+    const lt=ltOf(get(e,'6',''))||ltOf('')||0,base={ly,c:col,w:lw(ly),lt};
+    const mp=(x,y)=>ap(M,x,y),sc=Math.sqrt(Math.abs(M[0]*M[3]-M[1]*M[2]))||1,rot=Math.atan2(M[1],M[0])*180/Math.PI;
+    if(t==='LINE'){const a=mp(num(e,'10',0),num(e,'20',0)),b=mp(num(e,'11',0),num(e,'21',0));prims.push({k:'l',p:[R4(a[0]),R4(a[1]),R4(b[0]),R4(b[1])],...base})}
+    else if(t==='LWPOLYLINE'){const V=[];e.g.forEach(g=>{if(g[0]==='10')V.push([parseFloat(g[1]),0,0]);else if(g[0]==='20'&&V.length)V[V.length-1][1]=parseFloat(g[1]);else if(g[0]==='42'&&V.length)V[V.length-1][2]=parseFloat(g[1])});
+      const closed=(num(e,'70',0)&1)===1;if(V.length<2)return;const pts=bulgePts(V,closed).map(q=>mp(q[0],q[1]));prims.push({k:'p',p:pts.map(q=>[R4(q[0]),R4(q[1])]),z:closed?1:0,...base})}
+    else if(t==='CIRCLE'){const c=mp(num(e,'10',0),num(e,'20',0));prims.push({k:'c',p:[R4(c[0]),R4(c[1]),R4(num(e,'40',0)*sc)],...base})}
+    else if(t==='ARC'){const pts=arcPts(num(e,'10',0),num(e,'20',0),num(e,'40',0),num(e,'50',0),num(e,'51',360),1).map(q=>mp(q[0],q[1]));prims.push({k:'p',p:pts.map(q=>[R4(q[0]),R4(q[1])]),z:0,...base})}
+    else if(t==='TEXT'||t==='MTEXT'){let s,h=num(e,'40',1),x=num(e,'10',0),y=num(e,'20',0),ha=0,va=0,r=num(e,'50',0);
+      if(t==='TEXT'){s=clean(get(e,'1',''));const h72=num(e,'72',0),v73=num(e,'73',0);ha=h72===1||h72===4||h72===5?1:h72===2?2:0;va=v73===1?1:v73===2?2:v73===3?3:0;if((h72||v73)&&get(e,'11')!=null){x=num(e,'11',x);y=num(e,'21',y)}if(h72===4){va=2}}
+      else{s=mtClean(all(e,'3').join('')+get(e,'1',''));const a=num(e,'71',1);ha=(a-1)%3;va=a<=3?3:a<=6?2:0;if(get(e,'11')!=null&&get(e,'50')==null)r=Math.atan2(num(e,'21',0),num(e,'11',1))*180/Math.PI}
+      if(!String(s).trim())return;const q=mp(x,y);const lines=s.split('\n');
+      lines.forEach((ln,i)=>{if(!ln.trim())return;const off=t==='MTEXT'?(va===3?-i:va===2?-(i-(lines.length-1)/2):-(i-(lines.length-1)))*h*1.6:0,rr=(r+rot)*Math.PI/180;
+        prims.push({k:'t',p:[R4(q[0]-Math.sin(rr)*off*sc*-1*-1),R4(q[1]+Math.cos(rr)*off*sc)],s:ln,h:R4(h*sc),r:R4(r+rot),ha,va,...base})});st.txt++}
+    else if(t==='INSERT'){const b=blocks[get(e,'2')];if(!b||depth>6)return;const sx=num(e,'41',1),sy=num(e,'42',sx),r=num(e,'50',0)*Math.PI/180,x=num(e,'10',0),y=num(e,'20',0),co=Math.cos(r),si=Math.sin(r);
+      const N=mul(M,mul([1,0,0,1,x,y],mul([co,si,-si,co,0,0],mul([sx,0,0,sy,0,0],[1,0,0,1,-b.bx,-b.by]))));b.ents.forEach(q=>emit(q,N,{ly:ly,c:col},depth+1))}
+    else if(t==='DIMENSION'){const b=blocks[get(e,'2')];if(b)b.ents.forEach(q=>emit(q,M,{ly:ly,c:col},depth+1))}
+    else if(t==='LEADER'){const V=[];e.g.forEach(g=>{if(g[0]==='10')V.push([parseFloat(g[1]),0]);else if(g[0]==='20'&&V.length)V[V.length-1][1]=parseFloat(g[1])});if(V.length>1)prims.push({k:'p',p:V.map(q=>{const a=mp(q[0],q[1]);return[R4(a[0]),R4(a[1])]}),z:0,...base})}
+    else if(t==='MULTILEADER'){st.ml++;let inLine=false,V=[],land=null,inLeader=false;
+      e.g.forEach(g=>{const c=g[0],v=g[1].trim();if(c==='302'&&v==='LEADER{'){inLeader=true;land=null;return}
+        if(c==='304'&&v==='LEADER_LINE{'){inLine=true;V=[];return}
+        if(c==='305'&&inLine){inLine=false;if(V.length){if(land)V.push(land);if(V.length>1)prims.push({k:'p',p:V.map(q=>{const a=mp(q[0],q[1]);return[R4(a[0]),R4(a[1])]}),z:0,...base})}return}
+        if(inLine&&c==='10')V.push([parseFloat(v),0]);else if(inLine&&c==='20'&&V.length)V[V.length-1][1]=parseFloat(v);
+        else if(inLeader&&!inLine&&c==='10'&&!land)land=[parseFloat(v),0];else if(inLeader&&!inLine&&c==='20'&&land&&land[1]===0)land[1]=parseFloat(v);
+        if(c==='303')inLeader=false})}
+    else if(t==='HATCH'){const loops=[];let i=0;const g=e.g;let idx=g.findIndex(q=>q[0]==='91');if(idx<0)return;const nb=parseInt(g[idx][1]);idx++;
+      for(let b=0;b<nb;b++){while(idx<g.length&&g[idx][0]!=='92')idx++;if(idx>=g.length)break;const fl=parseInt(g[idx][1]);idx++;let pts=[];
+        if(fl&2){let hasB=0,nv=0;while(idx<g.length&&g[idx][0]!=='93'){if(g[idx][0]==='72')hasB=+g[idx][1];idx++}nv=parseInt(g[idx][1]);idx++;const V=[];while(V.length<nv&&idx<g.length){if(g[idx][0]==='10'){const v=[parseFloat(g[idx][1]),0,0];idx++;if(g[idx]&&g[idx][0]==='20'){v[1]=parseFloat(g[idx][1]);idx++}if(g[idx]&&g[idx][0]==='42'){v[2]=parseFloat(g[idx][1]);idx++}V.push(v)}else idx++}pts=bulgePts(V,true)}
+        else{while(idx<g.length&&g[idx][0]!=='93')idx++;const ne=parseInt(g[idx][1]);idx++;for(let k=0;k<ne;k++){const ty=+g[idx][1];idx++;const d={};const keys=ty===1?['10','20','11','21']:ty===2?['10','20','40','50','51','73']:[];
+            while(idx<g.length&&keys.length&&Object.keys(d).length<keys.length&&keys.includes(g[idx][0])){d[g[idx][0]]=parseFloat(g[idx][1]);idx++}
+            if(ty===1){pts.push([d['10'],d['20']]);pts.push([d['11'],d['21']])}else if(ty===2){const ap_=arcPts(d['10'],d['20'],d['40'],d['50'],d['51'],d['73']===0?0:1);ap_.forEach(q=>pts.push(q))}else{st.unsup['HATCH-edge'+ty]=1}}
+          const dd=[];pts.forEach(q=>{const l=dd[dd.length-1];if(!l||Math.hypot(l[0]-q[0],l[1]-q[1])>1e-9)dd.push(q)});pts=dd}
+        while(idx<g.length&&g[idx][0]!=='97'&&g[idx][0]!=='92'&&g[idx][0]!=='75'&&g[idx][0]!=='91')idx++;if(g[idx]&&g[idx][0]==='97'){const n=+g[idx][1];idx++;idx+=0;}
+        if(pts.length>2)loops.push(pts.map(q=>{const a=mp(q[0],q[1]);return[R4(a[0]),R4(a[1])]}))}
+      const solid=num(e,'70',0)===1;prims.push({k:'h',L:loops,pat:get(e,'2','LINE'),ang:num(e,'52',45),ps:num(e,'41',1),solid:solid?1:0,...base});st.hatch++}
+    else if(t==='POINT'||t==='ATTDEF'||t==='ATTRIB'||t==='SOLID'&&false||t==='VIEWPORT'){}
+    else if(t==='SOLID'){const q=[[10,20],[11,21],[13,23],[12,22]].map(a=>mp(num(e,String(a[0]),0),num(e,String(a[1]),0)));prims.push({k:'p',p:q.map(a=>[R4(a[0]),R4(a[1])]),z:1,...base})}
+    else st.unsup[t]=(st.unsup[t]||0)+1}
+  (secs.ENTITIES||[]).forEach(e=>emit(e,[1,0,0,1,0,0],{},0));
+  // extents
+  let x0=1e18,y0=1e18,x1=-1e18,y1=-1e18;const ex=(x,y)=>{if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y};
+  prims.forEach(p=>{if(p.k==='l'){ex(p.p[0],p.p[1]);ex(p.p[2],p.p[3])}else if(p.k==='p')p.p.forEach(q=>ex(q[0],q[1]));else if(p.k==='c'){ex(p.p[0]-p.p[2],p.p[1]-p.p[2]);ex(p.p[0]+p.p[2],p.p[1]+p.p[2])}
+    else if(p.k==='t'){const w=p.s.length*p.h*.5;ex(p.p[0]-(p.ha===1?w/2:p.ha===2?w:0),p.p[1]-p.h);ex(p.p[0]+(p.ha===1?w/2:p.ha===2?0:w),p.p[1]+p.h*1.2)}else if(p.k==='h')p.L.forEach(L=>L.forEach(q=>ex(q[0],q[1])))});
+  const layers=[...new Set(prims.map(p=>p.ly))];
+  return{v:1,prims,vb:[x0,y0,x1,y1],st:{unsup:st.unsup,txt:st.txt,hatch:st.hatch,ml:st.ml,n:prims.length},layers}}
+// รูปแบบลายแรเงา → เส้นขนาน (ประมาณ) : [มุม, ระยะห่างเมตรบนแบบ]
+function dxfHatchLines(p,k){ // k = หน่วยแผ่นต่อเมตร ; คืนเส้น [x1,y1,x2,y2] ในพิกัดเมตร
+  if(p.solid)return[];const PT={'AR-CONC':[45,.07],'AR-HBONE':[45,.06],'STEEL':[45,.05],'HOUND':[0,.05],'ANSI31':[45,.06],'ANSI37':[45,.06]};let a,s;
+  if(PT[p.pat]){a=PT[p.pat][0];s=PT[p.pat][1]}else{a=p.ang||45;s=Math.max(.02,p.ps||.1)}
+  const mnL=Math.max(1.6/k,.015);if(s<mnL)s=mnL;const r=a*Math.PI/180,c=Math.cos(r),sn=Math.sin(r),out=[];
+  // หมุนจุดเข้าแกนที่เส้นขนานแกน x แล้ว scanline
+  const rot=L=>L.map(q=>[q[0]*c+q[1]*sn,-q[0]*sn+q[1]*c]);const LL=p.L.map(rot);let ymin=1e18,ymax=-1e18;LL.forEach(L=>L.forEach(q=>{ymin=Math.min(ymin,q[1]);ymax=Math.max(ymax,q[1])}));
+  let n=Math.ceil((ymax-ymin)/s);if(n>400){s=(ymax-ymin)/400}
+  for(let y=Math.ceil(ymin/s)*s+s*.001;y<ymax;y+=s){const xs=[];LL.forEach(L=>{for(let i=0;i<L.length;i++){const a=L[i],b=L[(i+1)%L.length];if((a[1]<=y&&b[1]>y)||(b[1]<=y&&a[1]>y))xs.push(a[0]+(y-a[1])/(b[1]-a[1])*(b[0]-a[0]))}});xs.sort((u,v)=>u-v);
+    for(let i=0;i+1<xs.length;i+=2){const x1=xs[i],x2=xs[i+1];if(x2-x1<1e-6)continue;out.push([x1*c-y*sn,x1*sn+y*c,x2*c-y*sn,x2*sn+y*c])}}
+  return out}
+// สร้าง SVG (พิกัดแผ่นสำเร็จรูป) ; vec=ผลจาก dxfImpParse ; k=หน่วยแผ่นต่อเมตร ; mono=ดำล้วน
+function dxfVecSvg(vec,k,mono){const [x0,y0,x1,y1]=vec.vb,X=x=>((x-x0)*k).toFixed(2),Y=y=>((y1-y)*k).toFixed(2),u=.2,sw=mm=>(mm/u).toFixed(2),esc_=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const byL={};vec.prims.forEach(p=>{(byL[p.ly]=byL[p.ly]||[]).push(p)});const o=[];
+  Object.keys(byL).forEach(ly=>{const L=byL[ly],col0=mono?'#111':dxfAci(L[0].c),lq=esc_(ly).replace(/"/g,'&quot;');const w=Math.max(.13,Math.min(.5,L[0].w));
+    o.push(`<g data-ly="${lq}" stroke="${col0}" stroke-width="${sw(w)}" fill="none" stroke-linecap="round" stroke-linejoin="round">`);
+    L.forEach(p=>{const da=p.lt===2?` stroke-dasharray="${sw(2.4)} ${sw(.6)} ${sw(.4)} ${sw(.6)}"`:p.lt===1?` stroke-dasharray="${sw(1.2)} ${sw(.7)}"`:'';
+      if(p.k==='l')o.push(`<line x1="${X(p.p[0])}" y1="${Y(p.p[1])}" x2="${X(p.p[2])}" y2="${Y(p.p[3])}"${da}/>`);
+      else if(p.k==='p'){const pts=p.p.map(q=>X(q[0])+','+Y(q[1])).join(' ');o.push(p.z?`<polygon points="${pts}"${da}/>`:`<polyline points="${pts}"${da}/>`)}
+      else if(p.k==='c')o.push(`<circle cx="${X(p.p[0])}" cy="${Y(p.p[1])}" r="${(p.p[2]*k).toFixed(2)}"${da}/>`);
+      else if(p.k==='h'){dxfHatchLines(p,k).forEach(l=>o.push(`<line x1="${X(l[0])}" y1="${Y(l[1])}" x2="${X(l[2])}" y2="${Y(l[3])}" stroke="${mono?'#666':dxfAci(p.c)}" stroke-width="${sw(.09)}"/>`))}
+      else if(p.k==='t'){const fs=p.h*k/.75,tx=X(p.p[0]),ty=Y(p.p[1]),an=p.ha===1?'middle':p.ha===2?'end':'start',db=p.va===2?' dominant-baseline="middle"':'',dy=p.va===3?p.h*k:p.va===1?0:0,
+          tr=Math.abs(p.r)>.01?` transform="rotate(${(-p.r).toFixed(2)} ${tx} ${ty})"`:'';
+        o.push(`<text x="${tx}" y="${(+ty+dy).toFixed(2)}" data-fs="${fs.toFixed(2)}" style="font-size:${fs.toFixed(2)}px" text-anchor="${an}"${db} stroke="none" fill="${mono?'#111':dxfAci(p.c)}" font-family="Sarabun,Tahoma,sans-serif"${tr}>${esc_(p.s)}</text>`)}});
+    o.push('</g>')});
+  return o.join('')}
+
+const IXVC={};
 function ixArr(){const g=G();return g.ix=g.ix||[]}
 async function ixLoad(id){if(IXC[id])return IXC[id];try{const r=await pGet('ix:'+id);if(!r)return'';return IXC[id]=await new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=()=>res('');f.readAsDataURL(r.blob)})}catch(e){return''}}
 function ixFillImgs(){document.querySelectorAll('#planbox image[data-ix]').forEach(el=>{const id=el.getAttribute('data-ix');if(IXC[id]){el.setAttribute('href',IXC[id]);return}
   ixLoad(id).then(u=>{if(u)document.querySelectorAll('#planbox image[data-ix="'+id+'"]').forEach(e=>e.setAttribute('href',u))})})}
 async function ixPrep(svg){try{for(const el of svg.querySelectorAll('image[data-ix]')){if(!el.getAttribute('href')){const u=await ixLoad(el.getAttribute('data-ix'));if(u)el.setAttribute('href',u)}}}catch(e){}}
+function ixVecG(x,k){const key=x.id+'|'+k.toFixed(3)+'|'+(x.mono!==false?1:0)+'|'+PK();return IXVC[key]||(IXVC[key]=dxfVecSvg(x.vd,k,x.mono!==false))}
 function ixSheets(){const L=ixArr(),n=L.length;if(!n)return[];const W=1485,H=1050,P0=S.proj||{};
   return L.map((x,i)=>{const rot=((+x.rot||0)%360+360)%360,sw=rot%180?x.h:x.w,sh=rot%180?x.w:x.h,RX=30,RY=90,RW=1172,RH=H-30-RY,k=Math.min(RW/sw,RH/sh),dw=x.w*k,dh=x.h*k,cx=RX+RW/2,cy=RY+RH/2;
     return `<svg class="sheet secsheet ixsheet" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="Sarabun,Tahoma,sans-serif"><rect width="${W}" height="${H}" fill="#fff"/><rect x="10" y="10" width="${W-20}" height="${H-20}" fill="none" stroke="#111" stroke-width="3"/><rect x="20" y="20" width="${W-40}" height="${H-40}" fill="none" stroke="#111"/>`+
     `<text x="32" y="52" font-size="24" font-weight="700" fill="#1f3a5f">${esc(x.title||x.name||'แบบขยาย')}</text><text x="${W-36}" y="52" font-size="16" text-anchor="end">แผ่นที่ ${i+1} / ${n}</text>`+
     `<text x="32" y="76" font-size="14" fill="#333">${esc((P0.name||'')+(P0.route?' · '+P0.route:'')+(x.scale?' · มาตราส่วน '+x.scale:''))}</text>`+
-    `<image data-ix="${esc(x.id)}" x="0" y="0" width="${dw.toFixed(1)}" height="${dh.toFixed(1)}" preserveAspectRatio="none" transform="translate(${cx} ${cy}) rotate(${rot}) translate(${(-dw/2).toFixed(1)} ${(-dh/2).toFixed(1)})"/>`+
+    (x.vd?`<g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)}) rotate(${rot}) translate(${(-dw/2).toFixed(1)} ${(-dh/2).toFixed(1)})">${ixVecG(x,k)}</g>`:`<image data-ix="${esc(x.id)}" x="0" y="0" width="${dw.toFixed(1)}" height="${dh.toFixed(1)}" preserveAspectRatio="none" transform="translate(${cx} ${cy}) rotate(${rot}) translate(${(-dw/2).toFixed(1)} ${(-dh/2).toFixed(1)})"/>`)+
     tbVs(1217,60,248,960,{cols:1,noSn:1,sheet:`${i+1} / ${n}`,scale:x.scale||'ตามที่แสดง'},1.2)+'</svg>'})}
 function ixTrimCv(cv){const x=cv.getContext('2d'),w=cv.width,h=cv.height,d=x.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
   for(let y=0;y<h;y++){const o=y*w*4;for(let xx=0;xx<w;xx++){const i=o+xx*4;if(d[i]<235||d[i+1]<235||d[i+2]<235){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(y<y0)y0=y;if(y>y1)y1=y}}}
@@ -5451,6 +5545,8 @@ function ixTrimCv(cv){const x=cv.getContext('2d'),w=cv.width,h=cv.height,d=x.get
 async function ixAdd(cv,name,trim){if(trim)cv=ixTrimCv(cv);
   const blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob)throw new Error('แปลงภาพไม่สำเร็จ');const id=uid();await pPut({id:'ix:'+id,blob,t:Date.now(),pid:S.id});
   IXC[id]=cv.toDataURL('image/png');ixArr().push({id,name,title:name,scale:'',rot:0,w:cv.width,h:cv.height})}
+async function ixDxfRead(file){const buf=await file.arrayBuffer();let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){try{t=new TextDecoder('windows-874').decode(buf)}catch(e2){t=new TextDecoder('latin1').decode(buf)}}return t}
+function ixAddVec(vec,name){const id=uid();ixArr().push({id,name,title:name,scale:'ไม่ตามมาตราส่วน (N.T.S.)',rot:0,w:vec.vb[2]-vec.vb[0],h:vec.vb[3]-vec.vb[1],vec:1,mono:true,vd:vec});return vec}
 function ixImgToCv(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const m=Math.max(im.naturalWidth,im.naturalHeight),k=m>5000?5000/m:1,c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c)};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('อ่านรูปภาพไม่ได้'))};im.src=u})}
 let IX_PDF=null;
 async function ixPdfLib(){if(window.pdfjsLib&&IX_PDF)return window.pdfjsLib;
@@ -5463,16 +5559,18 @@ async function ixPdfPages(file,cb){const lib=await ixPdfLib(),doc=await lib.getD
     const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:vp}).promise;await cb(c,p,doc.numPages)}}
 async function ixImport(files){const trim=$('ixTrim').checked;let n=0;
   for(const f of files){try{const base=f.name.replace(/\.[^.]+$/,'');
-    if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'){await ixPdfPages(f,async(c,p,np)=>{await ixAdd(c,np>1?base+' (หน้า '+p+')':base,trim);n++})}
+    if(/\.dxf$/i.test(f.name)){const vec=dxfImpParse(await ixDxfRead(f));if(!vec.prims.length)throw new Error('ไม่พบเส้นหรือข้อความในไฟล์ DXF');ixAddVec(vec,base);n++;
+      const u=Object.keys(vec.st.unsup);if(u.length)toast('⚠ DXF มีเอนทิตีที่ยังไม่รองรับ: '+u.join(', '),true)}
+    else if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'){await ixPdfPages(f,async(c,p,np)=>{await ixAdd(c,np>1?base+' (หน้า '+p+')':base,trim);n++})}
     else{await ixAdd(await ixImgToCv(f),base,trim);n++}}
    catch(e){toast('✖ '+f.name+': '+(e.message||e),true)}}
-  if(n){save(true);ixDraw();try{renderPlan()}catch(e){}toast('✔ นำเข้าแบบขยาย '+n+' แผ่น')}}
+  if(n){save(true);ixDraw();try{renderPlan()}catch(e){}toast('✔ นำเข้าแบบ '+n+' แผ่น')}}
 function ixDraw(){const L=ixArr(),b=$('ixList');if(!b)return;
-  b.innerHTML=L.length?L.map((x,i)=>`<div class="bar" style="gap:6px;align-items:center;margin:3px 0" data-ix="${i}"><b>${i+1}.</b><input data-f="title" value="${esc(x.title||'')}" placeholder="ชื่อแผ่น" style="flex:2;min-width:160px"><input data-f="scale" value="${esc(x.scale||'')}" placeholder="มาตราส่วน เช่น 1:25" style="flex:1;min-width:110px"><button class="b ghost sm" data-a="rot">↻ หมุน ${(+x.rot||0)%360}°</button><button class="b ghost sm" data-a="up">▲</button><button class="b ghost sm" data-a="dn">▼</button><button class="b ghost sm" data-a="del" style="color:#c62828">✖</button></div>`).join(''):'<div class="mute">ยังไม่มีแบบที่นำเข้า</div>'}
+  b.innerHTML=L.length?L.map((x,i)=>`<div class="bar" style="gap:6px;align-items:center;margin:3px 0" data-ix="${i}"><b>${i+1}.</b><input data-f="title" value="${esc(x.title||'')}" placeholder="ชื่อแผ่น" style="flex:2;min-width:160px"><input data-f="scale" value="${esc(x.scale||'')}" placeholder="มาตราส่วน เช่น 1:25" style="flex:1;min-width:110px">${x.vd?`<button class="b ghost sm" data-a="mono" title="สลับระหว่างพิมพ์ดำล้วน กับสีตามเลเยอร์เดิมใน DXF">${x.mono!==false?'⚫ ดำล้วน':'🎨 สีตามเลเยอร์'}</button>`:''}<button class="b ghost sm" data-a="rot">↻ หมุน ${(+x.rot||0)%360}°</button><button class="b ghost sm" data-a="up">▲</button><button class="b ghost sm" data-a="dn">▼</button><button class="b ghost sm" data-a="del" style="color:#c62828">✖</button></div>`).join(''):'<div class="mute">ยังไม่มีแบบที่นำเข้า</div>'}
 (function(){const f=$('ixFile');if(!f)return;f.onchange=async()=>{const fs=[...f.files];f.value='';if(fs.length)await ixImport(fs)};
   const b=$('ixList');b.addEventListener('input',e=>{const r=e.target.closest('[data-ix]');if(!r||!e.target.dataset.f)return;ixArr()[+r.dataset.ix][e.target.dataset.f]=e.target.value;save(true);clearTimeout(window._ixT);window._ixT=setTimeout(()=>{try{renderPlan()}catch(x){}},500)});
   b.addEventListener('click',e=>{const bt=e.target.closest('button[data-a]'),r=bt&&bt.closest('[data-ix]');if(!bt)return;const L=ixArr(),i=+r.dataset.ix,a=bt.dataset.a;
-    if(a==='rot')L[i].rot=((+L[i].rot||0)+90)%360;else if(a==='up'&&i>0)[L[i-1],L[i]]=[L[i],L[i-1]];else if(a==='dn'&&i<L.length-1)[L[i+1],L[i]]=[L[i],L[i+1]];else if(a==='del'){if(!confirm('ลบแผ่นนี้?'))return;const x=L.splice(i,1)[0];pDel('ix:'+x.id);delete IXC[x.id]}
+    if(a==='rot')L[i].rot=((+L[i].rot||0)+90)%360;else if(a==='mono')L[i].mono=L[i].mono===false;else if(a==='up'&&i>0)[L[i-1],L[i]]=[L[i],L[i-1]];else if(a==='dn'&&i<L.length-1)[L[i+1],L[i]]=[L[i],L[i+1]];else if(a==='del'){if(!confirm('ลบแผ่นนี้?'))return;const x=L.splice(i,1)[0];pDel('ix:'+x.id);delete IXC[x.id]}
     save(true);ixDraw();try{renderPlan()}catch(x){}})})();
 {const _p=svgToPng;svgToPng=async function(s){await ixPrep(s);return _p.apply(this,arguments)};const _j=svgToJpg;svgToJpg=async function(s){await ixPrep(s);return _j.apply(this,arguments)}}
 function xsSheets(w){const want=w||{plan:$('xsPlan').checked,prof:$('xsProf').checked,sec:$('xsSec').checked},out=[];let sv=[];try{renderPlan();sv=planSvgs()}catch(e){}
