@@ -3292,6 +3292,29 @@ $('mmPdf').onclick=()=>{const s=mmSvgStr();if(!s){toast('ยังไม่ม�
 const DXF_ACI=[[1,255,0,0],[2,255,255,0],[3,0,200,0],[4,0,200,200],[5,0,0,255],[6,200,0,200],[7,0,0,0],[8,128,128,128],[30,255,127,0],[94,120,170,230],[84,150,210,150],[41,200,150,90]];
 const dxfCol=hex=>{const m=String(hex||'').match(/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);if(!m)return 7;const r=parseInt(m[1],16),g=parseInt(m[2],16),b=parseInt(m[3],16);let best=7,bd=1e9;DXF_ACI.forEach(([c,R,G,B])=>{const d=(R-r)**2+(G-g)**2+(B-b)**2;if(d<bd){bd=d;best=c}});return best};
 const dxfStr=s=>String(s==null?'':s).replace(/[\r\n]+/g,' ').replace(/[^\x20-\x7e]/g,ch=>{const c=ch.codePointAt(0);return c>0xffff?'':'\\U+'+c.toString(16).toUpperCase().padStart(4,'0')});
+
+// ---- v181: ทำให้ DXF (รูปแบบ R12 / AC1009) เปิดใน AutoCAD ได้เสมอ: สตริงต้องยาว ≤ 255 ตัวอักษร (ไทยแบบ \U+XXXX กินที่ 7 ตัว/ตัวอักษร) + ทุก Layer ที่ใช้ต้องประกาศ
+let _dxfCv=null;
+function dxfMeasure(str,h){try{if(!_dxfCv){_dxfCv=document.createElement('canvas').getContext('2d');_dxfCv.font='100px Tahoma,Sarabun,sans-serif'}return _dxfCv.measureText(str).width/100*(h/.73)}catch(e){let w=0;for(const c of str){w+=/[\u0e31\u0e34-\u0e3a\u0e47-\u0e4e]/.test(c)?0:.55}return w*h/.73}}
+const dxfUnesc=s=>s.replace(/\\U\+([0-9A-Fa-f]{4})/g,(m,h)=>String.fromCharCode(parseInt(h,16)));
+function dxfFinal(ents,layers){const MAX=230,out=[];let nSplit=0,i=0;
+  while(i<ents.length){if(ents[i]!=='0\nTEXT'){out.push(ents[i]);i++;continue}
+    let j=i+1;while(j<ents.length&&!/^0\n/.test(ents[j]))j++;const G=ents.slice(i+1,j).map(x=>{const k=x.indexOf('\n');return[x.slice(0,k),x.slice(k+1)]}),gi=c=>G.findIndex(g=>g[0]===c),gv=(c,d)=>{const k=gi(c);return k<0?d:G[k][1]};
+    const enc=gv('1','');
+    if(enc.length<=MAX){for(let k=i;k<j;k++)out.push(ents[k]);i=j;continue}
+    const real=dxfUnesc(enc),chars=[...real],h=parseFloat(gv('40','2.5'))||2.5,rot=parseFloat(gv('50','0'))||0,ha=parseInt(gv('72','0'))||0,va=parseInt(gv('73','0'))||0;
+    const hasAl=gi('72')>=0||gi('73')>=0,ax=parseFloat(hasAl&&gi('11')>=0?gv('11'):gv('10','0')),ay=parseFloat(hasAl&&gi('21')>=0?gv('21'):gv('20','0'));
+    const Wt=dxfMeasure(real,h),sh0=ha===1?-Wt/2:ha===2?-Wt:0,r=rot*Math.PI/180,dx=Math.cos(r),dy=Math.sin(r);
+    const base=G.filter(g=>!['10','20','30','40','1','50','72','11','21','31','73'].includes(g[0]));
+    let pos=0;while(pos<chars.length){let n=0,L=0,lastSp=-1;while(pos+n<chars.length){const c=chars[pos+n],l=c.codePointAt(0)>126?7:1;if(L+l>MAX)break;L+=l;n++;if(c===' ')lastSp=n}
+      if(pos+n<chars.length&&lastSp>n*.6)n=lastSp;const part=chars.slice(pos,pos+n).join(''),off=sh0+dxfMeasure(chars.slice(0,pos).join(''),h),px=ax+dx*off,py=ay+dy*off,f3=v=>(Math.round(v*1000)/1000).toString();
+      out.push('0\nTEXT');base.forEach(g=>out.push(g[0]+'\n'+g[1]));out.push('10\n'+f3(px),'20\n'+f3(py),'30\n0','40\n'+f3(h),'1\n'+dxfStr(part));if(rot)out.push('50\n'+f3(rot));
+      if(va!==0){out.push('72\n0','11\n'+f3(px),'21\n'+f3(py),'31\n0','73\n'+va)}else out.push('73\n0');
+      pos+=n;nSplit++}
+    i=j}
+  ents.length=0;out.forEach(x=>ents.push(x));
+  for(let k=0;k<ents.length;k++){if(/^8\n/.test(ents[k])){const n=ents[k].slice(2);if(!layers[n])layers[n]={c:7,lt:'CONTINUOUS'}}}
+  return nSplit}
 function dxfPerSheet(N,utmOn,jobs,osm){const sheets=xsSheets({plan:true,prof:true,sec:true}),out=[];
   sheets.forEach(sh=>{try{const r=dxfBuild({th:N*0.0025,N,utm:utmOn,jobs,osm,sheets:[sh],only:true});if(r)out.push({n:sh.n,text:r.text})}catch(e){}});return out}
 function dxfBuild(op){
@@ -3399,7 +3422,7 @@ function dxfBuild(op){
     const inRect=(p,R)=>!R||(p[0]>=R[0]-1e-6&&p[0]<=R[2]+1e-6&&p[1]>=R[1]-1e-6&&p[1]<=R[3]+1e-6);
     const cnt={shapes:0,texts:0,skip:0};
     const emitSheet=(sh,pre,X0,Y0)=>{const k=shK(sh),svg=sh.svg,W0=(x,y)=>[X0+x*k,Y0-y*k];
-      let curLy='';const lyr=(role,aci,dash)=>curLy?lay(pre+'_'+curLy.replace(/[<>\/\\":;?*|=`,']/g,'_').trim()+(dash?(dash>1?'_DD':'_D'):''),aci,dash?(dash>1?'CENTER':'DASHED'):'CONTINUOUS'):lay(pre+'_'+role+aci+(dash?(dash>1?'_DD':'_D'):''),aci,dash?(dash>1?'CENTER':'DASHED'):'CONTINUOUS');
+      let curLy='';const lyr=(role,aci,dash)=>curLy?lay((pre+'_'+curLy.replace(/[^A-Za-z0-9_$\-]+/g,'_').replace(/^_+|_+$/g,'')).slice(0,28)+(dash?(dash>1?'_DD':'_D'):''),aci,dash?(dash>1?'CENTER':'DASHED'):'CONTINUOUS'):lay(pre+'_'+role+aci+(dash?(dash>1?'_DD':'_D'):''),aci,dash?(dash>1?'CENTER':'DASHED'):'CONTINUOUS');
       const emitPoly=(P,m,clip,color,dash,closed)=>{const Pw=P.map(q=>ap(m,q[0],q[1]));const pieces=clipPoly(Pw,clip,closed);const L=lyr('L',aciOf(color),dash);pieces.forEach(pc=>{pl(L,pc.p.map(q=>W0(q[0],q[1])),pc.closed);cnt.shapes++})};
       const walk=(el,m,clip)=>{const tag=(el.tagName||'').toLowerCase();if(!tag||['defs','clippath','pattern','style','title','desc','lineargradient','mask','marker','symbol'].includes(tag))return;
         let mm=m;if(el.hasAttribute&&el.hasAttribute('transform'))mm=mul(m,parseTr(el.getAttribute('transform')));curLy=inh(el,'data-ly')||'';
@@ -3451,7 +3474,7 @@ function dxfBuild(op){
   o.push('0\nLTYPE\n2\nDASHED\n70\n0\n3\nDashed\n72\n65\n73\n2\n40\n'+f(H*1.5)+'\n49\n'+f(H)+'\n49\n'+f(-H*.5));
   o.push('0\nLTYPE\n2\nCENTER\n70\n0\n3\nCenter\n72\n65\n73\n4\n40\n'+f(H*4)+'\n49\n'+f(H*2.5)+'\n49\n'+f(-H*.5)+'\n49\n'+f(H*.5)+'\n49\n'+f(-H*.5));
   P(0,'ENDTAB');
-  const names=Object.keys(layers);P(0,'TABLE');P(2,'LAYER');P(70,names.length);names.forEach(n=>o.push('0\nLAYER\n2\n'+n+'\n70\n0\n62\n'+layers[n].c+'\n6\n'+layers[n].lt));P(0,'ENDTAB');
+  dxfFinal(ents,layers);const names=Object.keys(layers);P(0,'TABLE');P(2,'LAYER');P(70,names.length);names.forEach(n=>o.push('0\nLAYER\n2\n'+n+'\n70\n0\n62\n'+layers[n].c+'\n6\n'+layers[n].lt));P(0,'ENDTAB');
   P(0,'TABLE');P(2,'STYLE');P(70,1);o.push('0\nSTYLE\n2\nTHAI\n70\n0\n40\n0\n41\n1\n50\n0\n71\n0\n42\n2.5\n3\ntahoma.ttf\n4\n');P(0,'ENDTAB');
   P(0,'ENDSEC');P(0,'SECTION');P(2,'ENTITIES');o.push(ents.join('\n'));P(0,'ENDSEC');P(0,'EOF');
   return{text:o.join('\n')+'\n',layers:names,count:ents.filter((_,i)=>true).length,len,zone,shInfo}}
@@ -5345,7 +5368,7 @@ function mmDxfBuild(op){const ma=maGet();if(!ma)return null;const g=G(),V=MMV||m
   Pw(0,'SECTION');Pw(2,'TABLES');Pw(0,'TABLE');Pw(2,'LTYPE');Pw(70,2);
   o.push('0\nLTYPE\n2\nCONTINUOUS\n70\n0\n3\nSolid line\n72\n65\n73\n0\n40\n0.0');
   o.push('0\nLTYPE\n2\nDASHED\n70\n0\n3\nDashed\n72\n65\n73\n2\n40\n'+f(H*1.5)+'\n49\n'+f(H)+'\n49\n'+f(-H*.5));Pw(0,'ENDTAB');
-  const nm=Object.keys(layers);Pw(0,'TABLE');Pw(2,'LAYER');Pw(70,nm.length);nm.forEach(n=>o.push('0\nLAYER\n2\n'+n+'\n70\n0\n62\n'+layers[n].c+'\n6\n'+layers[n].lt));Pw(0,'ENDTAB');
+  dxfFinal(ents,layers);const nm=Object.keys(layers);Pw(0,'TABLE');Pw(2,'LAYER');Pw(70,nm.length);nm.forEach(n=>o.push('0\nLAYER\n2\n'+n+'\n70\n0\n62\n'+layers[n].c+'\n6\n'+layers[n].lt));Pw(0,'ENDTAB');
   Pw(0,'TABLE');Pw(2,'STYLE');Pw(70,1);o.push('0\nSTYLE\n2\nTHAI\n70\n0\n40\n0\n41\n1\n50\n0\n71\n0\n42\n2.5\n3\ntahoma.ttf\n4\n');Pw(0,'ENDTAB');
   Pw(0,'ENDSEC');Pw(0,'SECTION');Pw(2,'ENTITIES');o.push(ents.join('\n'));Pw(0,'ENDSEC');Pw(0,'EOF');
   return{text:o.join('\n')+'\n',layers:nm,zone}}
