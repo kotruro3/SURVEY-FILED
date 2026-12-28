@@ -3732,10 +3732,19 @@ const lblNum=v=>Math.round(v*100)/100;
 function lblSet(el,o){
   const ox=el.dataset.ox,oy=el.dataset.oy,otr=el.dataset.otr,ofs=el.dataset.ofs;
   const dx=o&&o.dx||0,dy=o&&o.dy||0;
-  // ตำแหน่ง
-  if(otr){let tr=otr;if(dx||dy){const m=tr.match(/translate\(\s*([-\d.]+)[ ,]+([-\d.]+)\s*\)/);tr=m?tr.replace(m[0],'translate('+lblNum(+m[1]+dx)+','+lblNum(+m[2]+dy)+')'):'translate('+lblNum(dx)+','+lblNum(dy)+') '+tr}el.setAttribute('transform',tr)}
-  else if(ox!==''&&oy!==''){el.setAttribute('x',lblNum(+ox+dx));el.setAttribute('y',lblNum(+oy+dy));el.removeAttribute('transform')}
-  else if(dx||dy)el.setAttribute('transform','translate('+lblNum(dx)+','+lblNum(dy)+')');
+  // ตำแหน่ง + หมุน (หมุนรอบจุดยึดของข้อความ เครื่องหมาย + = ตามเข็มนาฬิกา)
+  let tr2='',ax=0,ay=0;
+  if(otr){let tr=otr;if(dx||dy){const m=tr.match(/translate\(\s*([-\d.]+)[ ,]+([-\d.]+)\s*\)/);tr=m?tr.replace(m[0],'translate('+lblNum(+m[1]+dx)+','+lblNum(+m[2]+dy)+')'):'translate('+lblNum(dx)+','+lblNum(dy)+') '+tr}tr2=tr;ax=parseFloat(el.getAttribute('x'))||0;ay=parseFloat(el.getAttribute('y'))||0}
+  else if(ox!==''&&oy!==''){el.setAttribute('x',lblNum(+ox+dx));el.setAttribute('y',lblNum(+oy+dy));ax=+ox+dx;ay=+oy+dy}
+  else if(dx||dy)tr2='translate('+lblNum(dx)+','+lblNum(dy)+')';
+  if(o&&o.r)tr2=(tr2?tr2+' ':'')+'rotate('+lblNum(o.r)+' '+lblNum(ax)+' '+lblNum(ay)+')';
+  if(tr2)el.setAttribute('transform',tr2);else el.removeAttribute('transform');
+  // ตัวหนา / ตัวเอียง / ขอบขาว
+  {const fw=(o&&o.b!=null)?(o.b?'700':''):(el.dataset.ofw||'');if(fw)el.setAttribute('font-weight',fw);else el.removeAttribute('font-weight');
+   const fi=(o&&o.i!=null)?(o.i?'italic':''):(el.dataset.ofi||'');if(fi)el.setAttribute('font-style',fi);else el.removeAttribute('font-style');
+   if(o&&o.hl!=null){if(o.hl){const f=parseFloat(el.getAttribute('font-size'))||10;el.setAttribute('paint-order','stroke');el.setAttribute('stroke','#fff');el.setAttribute('stroke-width',lblNum(Math.max(2,f*.3)));el.setAttribute('stroke-linejoin','round')}
+     else{el.removeAttribute('paint-order');el.removeAttribute('stroke');el.removeAttribute('stroke-width');el.removeAttribute('stroke-linejoin')}}
+   else{[['paint-order','ohpo'],['stroke','ohst'],['stroke-width','ohsw'],['stroke-linejoin','ohlj']].forEach(([a,k])=>{const v=el.dataset[k];if(v)el.setAttribute(a,v);else el.removeAttribute(a)})}}
   // ขนาด
   if(o&&o.fs>0)el.setAttribute('font-size',o.fs);else if(ofs)el.setAttribute('font-size',ofs);
   // สี
@@ -3751,21 +3760,23 @@ function lblSet(el,o){
     else{ln.setAttribute('x2',lblNum(+ln.dataset.ox2+dx));ln.setAttribute('y2',lblNum(+ln.dataset.oy2+dy))}
     ln.style.display=hide?'none':''})}
 }
+function lblKeep(el){el.dataset.ofw=el.getAttribute('font-weight')||'';el.dataset.ofi=el.getAttribute('font-style')||'';el.dataset.ohpo=el.getAttribute('paint-order')||'';el.dataset.ohst=el.getAttribute('stroke')||'';el.dataset.ohsw=el.getAttribute('stroke-width')||'';el.dataset.ohlj=el.getAttribute('stroke-linejoin')||''}
+const lblEmpty=o=>!o.dx&&!o.dy&&!(o.fs>0)&&!(o.t!=null&&o.t!=='')&&!o.h&&!o.c&&!o.r&&o.b==null&&o.i==null&&o.hl==null;
 function lblApply(){
   const lo=(G().lo)||{};
   document.querySelectorAll('#planbox svg.sheet').forEach((svg,si)=>{const cnt={};
     svg.querySelectorAll('text[data-ub]').forEach(e=>e.remove());
     try{ushDraw(svg,si)}catch(e){console.error(e)}
-    (G().utb||[]).filter(b=>b.sh===si).forEach(b=>{const el=document.createElementNS('http://www.w3.org/2000/svg','text');el.setAttribute('x',b.x);el.setAttribute('y',b.y);el.setAttribute('font-size',b.fs||14);el.setAttribute('font-weight','700');el.setAttribute('fill',b.c||'#c0392b');el.setAttribute('paint-order','stroke');el.setAttribute('stroke','#fff');el.setAttribute('stroke-width','3');el.setAttribute('font-family','Sarabun,Tahoma,sans-serif');el.textContent=b.t;el.dataset.ub=b.id;el.dataset.ot=b.t;el.dataset.ox=String(b.x);el.dataset.oy=String(b.y);el.dataset.otr='';el.dataset.ofs=String(b.fs||14);el.dataset.ofill=b.c||'#c0392b';el.dataset.lk=si+'|ub|'+b.id;svg.appendChild(el);const o=(G().lo||{})[el.dataset.lk];if(o)lblSet(el,o);el.classList.toggle('lbe',LBL.on)});
+    (G().utb||[]).filter(b=>b.sh===si).forEach(b=>{const el=document.createElementNS('http://www.w3.org/2000/svg','text');el.setAttribute('x',b.x);el.setAttribute('y',b.y);el.setAttribute('font-size',b.fs||14);el.setAttribute('font-weight','700');el.setAttribute('fill',b.c||'#c0392b');el.setAttribute('paint-order','stroke');el.setAttribute('stroke','#fff');el.setAttribute('stroke-width','3');el.setAttribute('font-family','Sarabun,Tahoma,sans-serif');el.textContent=b.t;el.dataset.ub=b.id;el.dataset.ot=b.t;el.dataset.ox=String(b.x);el.dataset.oy=String(b.y);el.dataset.otr='';el.dataset.ofs=String(b.fs||14);el.dataset.ofill=b.c||'#c0392b';lblKeep(el);el.dataset.lk=si+'|ub|'+b.id;svg.appendChild(el);const o=(G().lo||{})[el.dataset.lk];if(o)lblSet(el,o);el.classList.toggle('lbe',LBL.on)});
     svg.querySelectorAll('text').forEach(el=>{
-      if(el.dataset.ot===undefined){el.dataset.ot=el.textContent;el.dataset.ox=el.getAttribute('x')||'';el.dataset.oy=el.getAttribute('y')||'';el.dataset.otr=el.getAttribute('transform')||'';el.dataset.ofs=el.getAttribute('font-size')||'';el.dataset.ofill=el.getAttribute('fill')||''}
+      if(el.dataset.ot===undefined){el.dataset.ot=el.textContent;el.dataset.ox=el.getAttribute('x')||'';el.dataset.oy=el.getAttribute('y')||'';el.dataset.otr=el.getAttribute('transform')||'';el.dataset.ofs=el.getAttribute('font-size')||'';el.dataset.ofill=el.getAttribute('fill')||'';lblKeep(el)}
       if(el.dataset.ub)return;const ot=el.dataset.ot;if(!ot.trim())return;cnt[ot]=(cnt[ot]||0)+1;el.dataset.lk=si+'|'+ot+'|'+cnt[ot];
       const o=lo[el.dataset.lk];if(o)lblSet(el,o);
       el.classList.toggle('lbe',LBL.on)})})}
 const lblOv=()=>{const g=G();if(!g.lo)g.lo={};return g.lo};
 function lblUpd(patch){const el=LBL.sel;if(!el)return;const k=el.dataset.lk,lo=lblOv(),o=Object.assign({},lo[k]||{},patch);
   ['dx','dy'].forEach(f=>{if(o[f]!=null)o[f]=lblNum(o[f])});
-  if(!o.dx&&!o.dy&&!(o.fs>0)&&!(o.t!=null&&o.t!=='')&&!o.h&&!o.c)delete lo[k];else lo[k]=o;
+  if(lblEmpty(o))delete lo[k];else lo[k]=o;
   lblSet(el,lo[k]);save(true);lblPanelFill()}
 function lblSelect(el){if(LBL.sel)LBL.sel.classList.remove('lbsel');LBL.sel=el;if(el){el.classList.add('lbsel')}lblPanelFill()}
 function lblPanel(){let p=$('lblPanel');if(p)return p;p=document.createElement('div');p.id='lblPanel';
@@ -3776,6 +3787,10 @@ function lblPanel(){let p=$('lblPanel');if(p)return p;p=document.createElement('
    <span>ย้าย</span><button class="b ghost sm" data-mv="-1,0">◀</button><button class="b ghost sm" data-mv="0,-1">▲</button><button class="b ghost sm" data-mv="0,1">▼</button><button class="b ghost sm" data-mv="1,0">▶</button>
    <select id="lblStep" style="width:78px"><option value="0.5">0.5</option><option value="1" selected>1</option><option value="3">3</option><option value="8">8</option></select>
    <input type="color" id="lblCol" value="#c0392b" title="สีตัวอักษร" style="width:42px;height:38px;padding:2px"><label class="mck"><input type="checkbox" id="lblHide"><span>ซ่อน</span></label><button class="b red sm" id="lblDel" style="display:none">🗑 ลบกล่องนี้</button>
+   <span style="flex:1 1 100%;height:0"></span>
+   <span>หมุน</span><button class="b ghost sm" id="lblRm" title="หมุนทวนเข็ม 15°">↶ 15°</button><input id="lblRot" type="number" step="1" style="width:76px" title="องศา (+ = ตามเข็มนาฬิกา, − = ทวนเข็ม)"><span>°</span><button class="b ghost sm" id="lblRp" title="หมุนตามเข็ม 15°">↷ 15°</button>
+   <button class="b ghost sm" data-ra="0">0°</button><button class="b ghost sm" data-ra="-90">−90°</button><button class="b ghost sm" data-ra="90">90°</button><button class="b ghost sm" data-ra="180">180°</button>
+   <label class="mck"><input type="checkbox" id="lblB"><span><b>B</b> ตัวหนา</span></label><label class="mck"><input type="checkbox" id="lblI"><span><i>I</i> ตัวเอียง</span></label><label class="mck"><input type="checkbox" id="lblHl"><span>ขอบขาว</span></label>
    <button class="b ghost sm" id="lblReset">↺ คืนค่าข้อความนี้</button><button class="b red sm" id="lblResetAll">↺ คืนค่าทั้งหมด</button><button class="b sm" id="lblDone">✔ เสร็จ</button></div>`;
   document.body.appendChild(p);
   const st=()=>parseFloat($('lblStep').value)||1;
@@ -3785,6 +3800,11 @@ function lblPanel(){let p=$('lblPanel');if(p)return p;p=document.createElement('
   $('lblFm').onclick=()=>{if(LBL.sel)lblUpd({fs:Math.max(2,lblNum(fsCur()-1))})};$('lblFp').onclick=()=>{if(LBL.sel)lblUpd({fs:lblNum(fsCur()+1)})};
   $('lblFs').onchange=e=>{if(LBL.sel){const v=parseFloat(e.target.value);if(v>0)lblUpd({fs:v})}};
   $('lblCol').oninput=e=>{if(LBL.sel)lblUpd2({c:e.target.value})};
+  const rotCur=()=>{const o=lblOv()[LBL.sel.dataset.lk]||{};return +o.r||0},rotSet=v=>{if(!LBL.sel)return;v=((+v||0)%360+540)%360-180;if(v===-180)v=180;lblUpd({r:lblNum(v)||undefined})};
+  $('lblRm').onclick=()=>{if(LBL.sel)rotSet(rotCur()-15)};$('lblRp').onclick=()=>{if(LBL.sel)rotSet(rotCur()+15)};
+  $('lblRot').onchange=e=>{if(LBL.sel)rotSet(parseFloat(e.target.value))};
+  p.querySelectorAll('[data-ra]').forEach(b=>b.onclick=()=>{if(LBL.sel)rotSet(+b.dataset.ra)});
+  $('lblB').onchange=e=>{if(LBL.sel)lblUpd({b:e.target.checked})};$('lblI').onchange=e=>{if(LBL.sel)lblUpd({i:e.target.checked})};$('lblHl').onchange=e=>{if(LBL.sel)lblUpd({hl:e.target.checked})};
   $('lblDel').onclick=()=>{const el=LBL.sel;if(!el||!el.dataset.ub)return;const g=G();g.utb=(g.utb||[]).filter(b=>String(b.id)!==el.dataset.ub);if(g.lo)delete g.lo[el.dataset.lk];el.remove();lblSelect(null);save(true)};
   $('lblHide').onchange=e=>{if(LBL.sel)lblUpd({h:e.target.checked})};
   $('lblReset').onclick=()=>{if(!LBL.sel)return;delete lblOv()[LBL.sel.dataset.lk];lblSet(LBL.sel,null);save(true);lblPanelFill()};
@@ -3793,19 +3813,19 @@ function lblPanel(){let p=$('lblPanel');if(p)return p;p=document.createElement('
   return p}
 function lblUpd2(patch){ // พิมพ์ข้อความ: ไม่เติมช่อง input ใหม่ (รักษาเคอร์เซอร์)
   const el=LBL.sel;if(!el)return;const k=el.dataset.lk,lo=lblOv(),o=Object.assign({},lo[k]||{},patch);
-  if(!o.dx&&!o.dy&&!(o.fs>0)&&!(o.t!=null&&o.t!=='')&&!o.h&&!o.c)delete lo[k];else lo[k]=o;lblSet(el,lo[k]);save(true)}
+  if(lblEmpty(o))delete lo[k];else lo[k]=o;lblSet(el,lo[k]);save(true)}
 function lblPanelFill(){const p=lblPanel(),el=LBL.sel;p.style.display=LBL.on?'block':'none';if(!LBL.on)return;
   $('lblInfo').textContent=el?'ลากข้อความบนแผ่นเพื่อย้าย หรือใช้ปุ่มด้านล่าง · ข้อความเดิม: '+el.dataset.ot:'แตะ/คลิกข้อความบนแผ่นที่ต้องการปรับ แล้วลากเพื่อย้าย';
-  ['lblTxt','lblFs','lblFm','lblFp','lblHide','lblReset','lblCol'].forEach(i=>$(i).disabled=!el);$('lblDel').style.display=(el&&el.dataset.ub)?'':'none';if(!el)return;
+  ['lblTxt','lblFs','lblFm','lblFp','lblHide','lblReset','lblCol','lblRm','lblRp','lblRot','lblB','lblI','lblHl'].forEach(i=>$(i).disabled=!el);$('lblPanel').querySelectorAll('[data-ra]').forEach(b=>b.disabled=!el);$('lblDel').style.display=(el&&el.dataset.ub)?'':'none';if(!el)return;
   const o=lblOv()[el.dataset.lk]||{};if(document.activeElement!==$('lblTxt'))$('lblTxt').value=(o.t!=null&&o.t!=='')?o.t:el.dataset.ot;
-  $('lblFs').value=o.fs>0?o.fs:(parseFloat(el.dataset.ofs)||10);$('lblHide').checked=!!o.h;$('lblCol').value=/^#[0-9a-f]{6}$/i.test(o.c||el.dataset.ofill||'')?(o.c||el.dataset.ofill):'#222222'}
-function lblMode(on){LBL.on=on;if(on&&typeof SH!=='undefined'&&SH.on)shMode(false);const b=$('lblTog');if(b){b.classList.toggle('ghost',!on);b.textContent=on?'✔ ปิดโหมดปรับข้อความ':'✏ ปรับข้อความบนแผ่น (ย้าย / ขนาด / แก้ข้อความ)'}
+  $('lblFs').value=o.fs>0?o.fs:(parseFloat(el.dataset.ofs)||10);$('lblHide').checked=!!o.h;$('lblRot').value=o.r?o.r:0;$('lblB').checked=o.b!=null?!!o.b:(el.dataset.ofw==='700'||el.dataset.ofw==='bold');$('lblI').checked=o.i!=null?!!o.i:el.dataset.ofi==='italic';$('lblHl').checked=o.hl!=null?!!o.hl:(el.dataset.ohst==='#fff'||el.dataset.ohst==='#ffffff');$('lblCol').value=/^#[0-9a-f]{6}$/i.test(o.c||el.dataset.ofill||'')?(o.c||el.dataset.ofill):'#222222'}
+function lblMode(on){LBL.on=on;if(on&&typeof SH!=='undefined'&&SH.on)shMode(false);const b=$('lblTog');if(b){b.classList.toggle('ghost',!on);b.textContent=on?'✔ ปิดโหมดปรับข้อความ':'✏ ปรับข้อความบนแผ่น (ย้าย / ขนาด / หมุน / แก้ข้อความ)'}
   document.querySelectorAll('#planbox svg.sheet').forEach(s=>s.classList.toggle('lbmode',on));
   document.querySelectorAll('#planbox text').forEach(t=>t.classList.toggle('lbe',on));
   if(!on&&LBL.sel){LBL.sel.classList.remove('lbsel');LBL.sel=null}lblPanelFill()}
 (function(){
   const box=$('planbox'),card=box.parentNode,bar=document.createElement('div');bar.className='bar';bar.style.margin='0 0 6px';
-  bar.id='zmBar';bar.innerHTML='<button class="b sm" id="zmFull">⛶ เต็มจอ</button><span class="pz" style="margin:0"><button class="b ghost sm" id="zmO">−</button><b id="zmv">100%</b><button class="b ghost sm" id="zmI">＋</button><button class="b ghost sm" id="zmF">พอดี</button></span><button class="b ghost sm" id="lblTog">✏ ปรับข้อความบนแผ่น (ย้าย / ขนาด / แก้ข้อความ)</button><button class="b ghost sm" id="tbAdd">🅣 ＋ กล่องข้อความ</button><span class="mute" id="zmHint">ปรับแล้วบันทึกกับโครงการ และติดไปกับรูป/PDF/DXF ที่ส่งออก</span>';
+  bar.id='zmBar';bar.innerHTML='<button class="b sm" id="zmFull">⛶ เต็มจอ</button><span class="pz" style="margin:0"><button class="b ghost sm" id="zmO">−</button><b id="zmv">100%</b><button class="b ghost sm" id="zmI">＋</button><button class="b ghost sm" id="zmF">พอดี</button></span><button class="b ghost sm" id="lblTog">✏ ปรับข้อความบนแผ่น (ย้าย / ขนาด / หมุน / แก้ข้อความ)</button><button class="b ghost sm" id="tbAdd">🅣 ＋ กล่องข้อความ</button><span class="mute" id="zmHint">ปรับแล้วบันทึกกับโครงการ และติดไปกับรูป/PDF/DXF ที่ส่งออก</span>';
   card.insertBefore(bar,box);$('lblTog').onclick=()=>lblMode(!LBL.on);
   $('zmI').onclick=()=>pzSet(pzGet()*1.25);$('zmO').onclick=()=>pzSet(pzGet()/1.25);$('zmF').onclick=()=>pzSet(100);
   const full=on=>{if(on&&!card._ph){card._ph=document.createComment('zfs');card.parentNode.insertBefore(card._ph,card);document.body.appendChild(card)}else if(!on&&card._ph){card._ph.parentNode.insertBefore(card,card._ph);card._ph.remove();card._ph=null}card.classList.toggle('zfs',on);document.body.style.overflow=on?'hidden':'';$('zmFull').textContent=on?'✕ ออกจากเต็มจอ':'⛶ เต็มจอ';if(on&&!LBL.on)lblMode(true);try{pzSet(pzGet())}catch(_){}};
@@ -3830,7 +3850,25 @@ function lblMode(on){LBL.on=on;if(on&&typeof SH!=='undefined'&&SH.on)shMode(fals
 })();
 
 // ===== v112: สัญลักษณ์พื้นฐานบนแผ่นผัง (ลูกศร/กล่อง/วงกลม/วงรี/สามเหลี่ยม/เส้นต่อเนื่อง) =====
-const SH={on:false,tool:'sel',sel:null,drag:null,cur:null,c:'#c0392b',w:1,f:false,d:false};
+const SH={on:false,tool:'sel',sel:null,drag:null,cur:null,c:'#c0392b',w:1,f:false,d:false,ls:'solid',ah:null,as:1,fc:'',fo:0.22};
+const SH_LS=[['solid','ทึบ ────'],['dash','ประ - - -'],['dot','จุด · · ·'],['dd','ขีด-จุด -·-·'],['long','ประยาว ── ──']];
+const SH_AH=[['solid','▶ สามเหลี่ยมทึบ'],['open','➤ ปลายเปิด (V)'],['dot','● จุดกลม'],['none','— ไม่มีหัว'],['both','◀▶ สองหัว']];
+const SH_AS=[['0.7','เล็ก'],['1','กลาง'],['1.5','ใหญ่'],['2.2','ใหญ่มาก']];
+const SH_FO=[['0.12','จาง'],['0.22','กลาง'],['0.5','เข้ม'],['1','ทึบ']];
+const SH_WS=[['0.25','บางมาก'],['0.5','บาง'],['1','กลาง'],['1.5','ค่อนข้างหนา'],['2','หนา'],['3.5','หนามาก'],['5','หนาพิเศษ']];
+const SH_ROT=['rect','ell','tri','poly','pg'];
+const shLsOf=s=>s.ls||(s.d?'dash':'solid');
+const shDash=(ls,sw)=>{const P={dash:[4,3],dot:[.1,2.4],dd:[6,2.5,.1,2.5],long:[9,4]}[ls];return P?P.map(v=>shN(v*sw)).join(' '):''};
+const shCtr=s=>{const xs=s.pts.map(q=>q.x),ys=s.pts.map(q=>q.y);return{x:shN((Math.min(...xs)+Math.max(...xs))/2),y:shN((Math.min(...ys)+Math.max(...ys))/2)}};
+const shAhOf=s=>s.ah||(s.k==='arrow'?'solid':'none');
+function shNew(id,si,k,p){const s={id,sh:si,k,pts:[p,{x:p.x,y:p.y}],c:SH.c,w:SH.w,f:SH.f,ls:SH.ls,fo:SH.fo,as:SH.as,ah:SH.ah||(k==='arrow'?'solid':'none')};if(SH.fc)s.fc=SH.fc;return s}
+// หัวลูกศร: วาดที่ปลาย tip (มาจาก from) คืนจุดที่เส้นควรไปสิ้นสุด
+function shHead(g,tip,from,type,size,col,sw,vbw){const dx=tip.x-from.x,dy=tip.y-from.y,L=Math.hypot(dx,dy);if(L<1e-6||type==='none')return tip;
+  const ux=dx/L,uy=dy/L,h=Math.min(Math.max(sw*5,vbw/80)*size,L*0.7),bx=tip.x-ux*h,by=tip.y-uy*h,w2=h*0.4;
+  if(type==='solid'){g.appendChild(shEl('polygon',{points:shN(tip.x)+','+shN(tip.y)+' '+shN(bx-uy*w2)+','+shN(by+ux*w2)+' '+shN(bx+uy*w2)+','+shN(by-ux*w2),fill:col,stroke:col,'stroke-width':sw*0.5,'stroke-linejoin':'round'}));return{x:bx,y:by}}
+  if(type==='open'){g.appendChild(shEl('polyline',{points:shN(bx-uy*w2)+','+shN(by+ux*w2)+' '+shN(tip.x)+','+shN(tip.y)+' '+shN(bx+uy*w2)+','+shN(by-ux*w2),fill:'none',stroke:col,'stroke-width':sw,'stroke-linejoin':'round','stroke-linecap':'round'}));return tip}
+  if(type==='dot'){const r=h*0.35;g.appendChild(shEl('circle',{cx:shN(tip.x-ux*r),cy:shN(tip.y-uy*r),r:shN(r),fill:col,stroke:col,'stroke-width':sw*0.3}));return{x:tip.x-ux*r,y:tip.y-uy*r}}
+  return tip}
 const SH_T=[['sel','↖','เลือก/ย้าย'],['arrow','➜','ลูกศร'],['rect','▭','กล่องสี่เหลี่ยม'],['circ','◯','วงกลม'],['ell','⬭','วงรี'],['tri','△','สามเหลี่ยม'],['poly','⟋','เส้นต่อเนื่อง'],['pg','⬠','รูปหลายเหลี่ยม']];
 const SH_CLOSED=['rect','circ','ell','tri','pg'];
 const shNS='http://www.w3.org/2000/svg';
@@ -3852,24 +3890,30 @@ function ushDraw(svg,si){
   (G().ush||[]).filter(s=>s.sh===si&&s.pts&&s.pts.length).forEach(s=>{
     const g=shEl('g',{'data-us':s.id,'data-k':s.k}),sw=shN(vbw/450*(s.w||1)),col=s.c||'#c0392b',closed=SH_CLOSED.indexOf(s.k)>=0;
     const st={stroke:col,'stroke-width':sw,fill:'none','stroke-linejoin':'round','stroke-linecap':'round'};
-    if(s.d)st['stroke-dasharray']=shN(sw*4)+' '+shN(sw*3);
+    {const da=shDash(shLsOf(s),sw);if(da)st['stroke-dasharray']=da}
+    const ahT=shAhOf(s),ahS=+s.as||1;
+    if(s.r&&SH_ROT.indexOf(s.k)>=0){const c=s.rc||shCtr(s);g.setAttribute('transform','rotate('+s.r+' '+c.x+' '+c.y+')')}
     const hw=Math.max(sw,vbw/70),hit={stroke:'transparent','stroke-width':hw,fill:closed?'transparent':'none'};
-    if(s.k==='arrow'){const a=s.pts[0],b=s.pts[1]||a,L=Math.hypot(b.x-a.x,b.y-a.y)||1,ux=(b.x-a.x)/L,uy=(b.y-a.y)/L,h=Math.min(Math.max(sw*5,vbw/80),L*0.7),bx=b.x-ux*h,by=b.y-uy*h,w2=h*0.4;
-      const ln={x1:a.x,y1:a.y,x2:shN(bx),y2:shN(by)};
+    if(s.k==='arrow'){const a=s.pts[0],b=s.pts[1]||a,hd=document.createElementNS(shNS,'g');
+      const e2=shHead(hd,b,a,ahT==='both'?'solid':ahT,ahS,col,sw,vbw),e1=ahT==='both'?shHead(hd,a,b,'solid',ahS,col,sw,vbw):a;
+      const ln={x1:shN(e1.x),y1:shN(e1.y),x2:shN(e2.x),y2:shN(e2.y)};
       g.appendChild(shEl('line',Object.assign({},hit,{fill:'none'},ln)));
-      g.appendChild(shEl('line',Object.assign({},st,ln)));
-      g.appendChild(shEl('polygon',{points:shN(b.x)+','+shN(b.y)+' '+shN(bx-uy*w2)+','+shN(by+ux*w2)+' '+shN(bx+uy*w2)+','+shN(by-ux*w2),fill:col,stroke:col,'stroke-width':sw*0.5,'stroke-linejoin':'round'}))}
+      g.appendChild(shEl('line',Object.assign({},st,ln)));g.appendChild(hd)}
     else{const[tag,at]=shGeom(s);g.appendChild(shEl(tag,Object.assign({},hit,at)));
-      const v=shEl(tag,Object.assign({},st,at));if(closed&&s.f){v.setAttribute('fill',col);v.setAttribute('fill-opacity','0.22')}g.appendChild(v)}
+      const v=shEl(tag,Object.assign({},st,at));if(closed&&s.f){v.setAttribute('fill',s.fc||col);v.setAttribute('fill-opacity',String(s.fo!=null?s.fo:0.22))}g.appendChild(v);
+      if(s.k==='poly'&&ahT!=='none'&&s.pts.length>=2){const P=s.pts,n=P.length,hd=document.createElementNS(shNS,'g');shHead(hd,P[n-1],P[n-2],ahT==='both'?'solid':ahT,ahS,col,sw,vbw);if(ahT==='both')shHead(hd,P[0],P[1],'solid',ahS,col,sw,vbw);g.appendChild(hd)}}
     svg.appendChild(g)});
-  const s=shGet();if(s&&s.sh===si&&SH.on&&!SH.cur){const r=vbw/110;s.pts.forEach((q,i)=>svg.appendChild(shEl('circle',{cx:q.x,cy:q.y,r:shN(r),fill:'#fff',stroke:'#e67e00','stroke-width':shN(r/3),'data-hnd':'1','data-hi':i})))}}
+  const s=shGet();if(s&&s.sh===si&&SH.on&&!SH.cur){const r=vbw/110;s.pts.forEach((q,i)=>{const hc=shEl('circle',{cx:q.x,cy:q.y,r:shN(r),fill:'#fff',stroke:'#e67e00','stroke-width':shN(r/3),'data-hnd':'1','data-hi':i});if(s.r&&SH_ROT.indexOf(s.k)>=0){const c=s.rc||shCtr(s);hc.setAttribute('transform','rotate('+s.r+' '+c.x+' '+c.y+')')}svg.appendChild(hc)})}}
 function shRedraw(){shSvgs().forEach((s,i)=>ushDraw(s,i))}
 function shPanel(){let p=$('shPanel');if(p)return p;p=document.createElement('div');p.id='shPanel';
   p.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:761;background:var(--card);color:var(--ink);border:2px solid var(--brand);border-radius:12px;padding:8px 10px;box-shadow:0 4px 18px #0006;display:none;max-height:46vh;overflow:auto';
   p.innerHTML='<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><b style="color:var(--brand)">🔷 วาดสัญลักษณ์</b><span class="mute" id="shInfo" style="flex:1 1 100%"></span>'+
    SH_T.map(t=>'<button class="b ghost sm" data-shtool="'+t[0]+'" title="'+t[2]+'">'+t[1]+' '+t[2]+'</button>').join('')+
-   '<span style="flex:1 1 100%;height:0"></span><input type="color" id="shCol" value="#c0392b" title="สีเส้น" style="width:42px;height:38px;padding:2px"><span>เส้น</span><select id="shW" style="width:86px"><option value="0.5">บาง</option><option value="1" selected>กลาง</option><option value="2">หนา</option><option value="3.5">หนามาก</option></select>'+
-   '<label class="mck"><input type="checkbox" id="shF"><span>ระบายสี</span></label><label class="mck"><input type="checkbox" id="shD"><span>เส้นประ</span></label>'+
+   '<span style="flex:1 1 100%;height:0"></span><input type="color" id="shCol" value="#c0392b" title="สีเส้น" style="width:42px;height:38px;padding:2px"><span>เส้น</span><select id="shW" style="width:128px">'+SH_WS.map(o=>'<option value="'+o[0]+'"'+(o[0]==='1'?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>'+
+   '<span>ลายเส้น</span><select id="shLs" style="width:128px">'+SH_LS.map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join('')+'</select>'+
+   '<span class="shAh" style="display:contents"><span>หัวลูกศร</span><select id="shAh" style="width:150px">'+SH_AH.map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join('')+'</select><span>ขนาดหัว</span><select id="shAs" style="width:96px">'+SH_AS.map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join('')+'</select></span>'+
+   '<span class="shFl" style="display:contents"><label class="mck"><input type="checkbox" id="shF"><span>ระบายสี</span></label><input type="color" id="shFc" value="#c0392b" title="สีพื้น" style="width:42px;height:38px;padding:2px"><label class="mck"><input type="checkbox" id="shFcSame" checked><span>สีเดียวกับเส้น</span></label><select id="shFo" style="width:86px" title="ความเข้มสีพื้น">'+SH_FO.map(o=>'<option value="'+o[0]+'">พื้น'+o[1]+'</option>').join('')+'</select></span>'+
+   '<span class="shRt" style="display:contents"><span>หมุนรูป</span><button class="b ghost sm" id="shRm">↶ 15°</button><input id="shRot" type="number" step="1" style="width:76px"><span>°</span><button class="b ghost sm" id="shRp">↷ 15°</button><button class="b ghost sm" id="shR0">0°</button></span>'+
    '<button class="b sm" id="shFin" style="display:none">✔ จบเส้น</button><button class="b ghost sm" id="shDup">⧉ ทำสำเนา</button><button class="b red sm" id="shDel">🗑 ลบ</button><button class="b sm" id="shDone">✔ เสร็จ</button></div>';
   document.body.appendChild(p);
   p.querySelectorAll('[data-shtool]').forEach(b=>b.onclick=()=>shTool(b.dataset.shtool));
@@ -3877,9 +3921,16 @@ function shPanel(){let p=$('shPanel');if(p)return p;p=document.createElement('di
   $('shCol').oninput=e=>upd({sh:{c:e.target.value},s:{c:e.target.value}});
   $('shW').onchange=e=>upd({sh:{w:+e.target.value},s:{w:+e.target.value}});
   $('shF').onchange=e=>upd({sh:{f:e.target.checked},s:{f:e.target.checked}});
-  $('shD').onchange=e=>upd({sh:{d:e.target.checked},s:{d:e.target.checked}});
+  $('shLs').onchange=e=>upd({sh:{ls:e.target.value},s:{ls:e.target.value}});
+  $('shAh').onchange=e=>upd({sh:{ah:e.target.value},s:{ah:e.target.value}});
+  $('shAs').onchange=e=>upd({sh:{as:+e.target.value},s:{as:+e.target.value}});
+  $('shFo').onchange=e=>upd({sh:{fo:+e.target.value},s:{fo:+e.target.value}});
+  $('shFc').oninput=e=>{$('shFcSame').checked=false;upd({sh:{fc:e.target.value},s:{fc:e.target.value}})};
+  $('shFcSame').onchange=e=>{if(e.target.checked){SH.fc='';const s=shGet();if(s){delete s.fc;save(true);shRedraw()}}else{const v=$('shFc').value;upd({sh:{fc:v},s:{fc:v}})}};
+  const rotSet=v=>{const s=shGet();if(!s||SH_ROT.indexOf(s.k)<0)return;v=((+v||0)%360+540)%360-180;if(v===-180)v=180;v=shN(v);if(!v){delete s.r;delete s.rc}else{if(!s.rc)s.rc=shCtr(s);s.r=v}save(true);shRedraw();shPanelFill()};
+  $('shRm').onclick=()=>{const s=shGet();if(s)rotSet((+s.r||0)-15)};$('shRp').onclick=()=>{const s=shGet();if(s)rotSet((+s.r||0)+15)};$('shR0').onclick=()=>rotSet(0);$('shRot').onchange=e=>rotSet(parseFloat(e.target.value));
   $('shDel').onclick=shDelete;$('shDone').onclick=()=>shMode(false);$('shFin').onclick=shFinish;
-  $('shDup').onclick=()=>{const s=shGet();if(!s)return;const g=G(),svg=shSvgs()[s.sh],d=(svg?svg.viewBox.baseVal.width:1000)/60;const n=JSON.parse(JSON.stringify(s));n.id=Date.now().toString(36)+Math.floor(Math.random()*99);n.pts.forEach(q=>{q.x=shN(q.x+d);q.y=shN(q.y+d)});g.ush.push(n);SH.sel=n.id;save(true);shRedraw();shPanelFill()};
+  $('shDup').onclick=()=>{const s=shGet();if(!s)return;const g=G(),svg=shSvgs()[s.sh],d=(svg?svg.viewBox.baseVal.width:1000)/60;const n=JSON.parse(JSON.stringify(s));n.id=Date.now().toString(36)+Math.floor(Math.random()*99);n.pts.forEach(q=>{q.x=shN(q.x+d);q.y=shN(q.y+d)});if(n.rc){n.rc.x=shN(n.rc.x+d);n.rc.y=shN(n.rc.y+d)}g.ush.push(n);SH.sel=n.id;save(true);shRedraw();shPanelFill()};
   return p}
 function shDelete(){const s=shGet();if(!s)return;const g=G();g.ush=(g.ush||[]).filter(x=>x.id!==s.id);SH.sel=null;SH.cur=null;save(true);shRedraw();shPanelFill()}
 function shFinish(){const s=SH.cur;if(!s)return;const p=s.pts;
@@ -3888,8 +3939,13 @@ function shFinish(){const s=SH.cur;if(!s)return;const p=s.pts;
 function shTool(t){if(SH.cur)shFinish();SH.tool=t;if(t!=='sel')SH.sel=null;shSvgs().forEach(s=>s.classList.toggle('shdraw',t!=='sel'));shRedraw();shPanelFill()}
 function shPanelFill(){const p=shPanel();p.style.display=SH.on?'block':'none';if(!SH.on)return;
   p.querySelectorAll('[data-shtool]').forEach(b=>b.classList.toggle('ghost',b.dataset.shtool!==SH.tool));
-  const s=shGet(),cur=s||SH;if(s){$('shCol').value=/^#[0-9a-f]{6}$/i.test(s.c||'')?s.c:'#c0392b';$('shW').value=String(s.w||1);$('shF').checked=!!s.f;$('shD').checked=!!s.d}
-  else{$('shCol').value=SH.c;$('shW').value=String(SH.w);$('shF').checked=SH.f;$('shD').checked=SH.d}
+  const s=shGet(),cur=s||SH,kind=s?s.k:SH.tool;
+  const src=s?{c:s.c,w:s.w||1,f:!!s.f,ls:shLsOf(s),ah:shAhOf(s),as:+s.as||1,fc:s.fc||'',fo:s.fo!=null?s.fo:0.22}:{c:SH.c,w:SH.w,f:SH.f,ls:SH.ls,ah:SH.ah||(kind==='arrow'?'solid':'none'),as:SH.as,fc:SH.fc,fo:SH.fo};
+  $('shCol').value=/^#[0-9a-f]{6}$/i.test(src.c||'')?src.c:'#c0392b';$('shW').value=String(src.w);if(![...$('shW').options].some(o=>o.value===String(src.w)))$('shW').value='1';$('shF').checked=src.f;
+  $('shLs').value=src.ls;$('shAh').value=src.ah;$('shAs').value=String(src.as);$('shFo').value=String(src.fo);$('shFcSame').checked=!src.fc;$('shFc').value=/^#[0-9a-f]{6}$/i.test(src.fc)?src.fc:($('shCol').value);
+  const vis=(cls,on)=>p.querySelectorAll('.'+cls).forEach(e=>e.style.display=on?'contents':'none');
+  vis('shAh',kind==='arrow'||kind==='poly'||(kind==='sel'&&!s));vis('shFl',SH_CLOSED.indexOf(kind)>=0||(kind==='sel'&&!s));vis('shRt',!!s&&SH_ROT.indexOf(s.k)>=0);
+  if(s&&SH_ROT.indexOf(s.k)>=0)$('shRot').value=s.r||0;
   $('shDel').style.display=$('shDup').style.display=s?'':'none';$('shFin').style.display=SH.cur?'':'none';
   $('shInfo').textContent=SH.tool==='sel'?(s?'ลากรูปเพื่อย้าย · ลากจุดวงกลมสีส้มเพื่อปรับขนาด/รูปทรง':'แตะรูปที่วาดไว้เพื่อเลือก หรือเลือกเครื่องมือด้านล่างแล้วลากบนแผ่นผัง'):
    (SH.tool==='poly'||SH.tool==='pg')?'แตะทีละจุดบนแผ่น · แตะจุดสุดท้ายซ้ำ (หรือดับเบิลคลิก) หรือกด "จบเส้น" เมื่อครบ':'ลากบนแผ่นผังเพื่อวาด (แตะเฉยๆ = ขนาดมาตรฐาน)'}
@@ -3908,24 +3964,24 @@ function shMode(on){SH.on=on;if(on&&typeof LBL!=='undefined'&&LBL.on)lblMode(fal
     const hnd=e.target.closest('[data-hnd]'),s0=shGet();
     if(hnd&&s0&&!SH.cur){e.preventDefault();SH.drag={m:'h',svg,si,s:s0,i:+hnd.dataset.hi,moved:false};try{svg.setPointerCapture(e.pointerId)}catch(_){}return}
     if(SH.tool==='sel'){const hit=e.target.closest('[data-us]');e.preventDefault();
-      if(hit){SH.sel=hit.dataset.us;const s=shGet();SH.drag={m:'m',svg,si,s,sx:p.x,sy:p.y,o:JSON.parse(JSON.stringify(s.pts)),moved:false};try{svg.setPointerCapture(e.pointerId)}catch(_){}}else SH.sel=null;
+      if(hit){SH.sel=hit.dataset.us;const s=shGet();SH.drag={m:'m',svg,si,s,sx:p.x,sy:p.y,o:JSON.parse(JSON.stringify(s.pts)),orc:s.rc?{x:s.rc.x,y:s.rc.y}:null,moved:false};try{svg.setPointerCapture(e.pointerId)}catch(_){}}else SH.sel=null;
       shRedraw();shPanelFill();return}
     e.preventDefault();
     if(SH.tool==='poly'||SH.tool==='pg'){
       if(SH.cur&&SH.cur.sh!==si)return;
-      if(!SH.cur){const s={id:nid(),sh:si,k:SH.tool,pts:[p,{x:p.x,y:p.y}],c:SH.c,w:SH.w,f:SH.f,d:SH.d};g.ush.push(s);SH.cur=s;SH.sel=s.id}
+      if(!SH.cur){const s=shNew(nid(),si,SH.tool,p);g.ush.push(s);SH.cur=s;SH.sel=s.id}
       else{const q=SH.cur.pts,pv=q[q.length-2];q[q.length-1]={x:p.x,y:p.y};
         if(pv&&q.length>=3&&Math.hypot(p.x-pv.x,p.y-pv.y)<vbw/120){shFinish();return} // แตะซ้ำจุดเดิม = จบเส้น (ใช้ได้ทั้งเมาส์และนิ้ว)
         q.push({x:p.x,y:p.y})}
       shRedraw();shPanelFill();return}
-    const s={id:nid(),sh:si,k:SH.tool,pts:[p,{x:p.x,y:p.y}],c:SH.c,w:SH.w,f:SH.f,d:SH.d};g.ush.push(s);SH.sel=s.id;
+    const s=shNew(nid(),si,SH.tool,p);g.ush.push(s);SH.sel=s.id;
     SH.drag={m:'c',svg,si,s,sx:p.x,sy:p.y,moved:false,vbw};try{svg.setPointerCapture(e.pointerId)}catch(_){}ushDraw(svg,si)});
   box.addEventListener('pointermove',e=>{if(!SH.on)return;const d=SH.drag;
     if(!d){if(SH.cur){const svg=shSvgs()[SH.cur.sh],p=svg&&pt(svg,e);if(p){const q=SH.cur.pts;q[q.length-1]={x:p.x,y:p.y};ushDraw(svg,SH.cur.sh)}}return}
     const p=pt(d.svg,e);if(!p)return;e.preventDefault();
     if(d.m==='c'){d.s.pts[1]={x:p.x,y:p.y};d.moved=true}
-    else if(d.m==='h'){d.s.pts[d.i]={x:p.x,y:p.y};d.moved=true}
-    else{const dx=p.x-d.sx,dy=p.y-d.sy;if(!d.moved&&Math.hypot(dx,dy)<1.5)return;d.moved=true;d.s.pts=d.o.map(q=>({x:shN(q.x+dx),y:shN(q.y+dy)}))}
+    else if(d.m==='h'){let q=p;if(d.s.r&&d.s.rc){const a=-d.s.r*Math.PI/180,c=Math.cos(a),sn=Math.sin(a),rx=p.x-d.s.rc.x,ry=p.y-d.s.rc.y;q={x:shN(d.s.rc.x+rx*c-ry*sn),y:shN(d.s.rc.y+rx*sn+ry*c)}}d.s.pts[d.i]=q;d.moved=true}
+    else{const dx=p.x-d.sx,dy=p.y-d.sy;if(!d.moved&&Math.hypot(dx,dy)<1.5)return;d.moved=true;d.s.pts=d.o.map(q=>({x:shN(q.x+dx),y:shN(q.y+dy)}));if(d.orc)d.s.rc={x:shN(d.orc.x+dx),y:shN(d.orc.y+dy)}}
     ushDraw(d.svg,d.si)});
   const end=()=>{const d=SH.drag;SH.drag=null;if(!d)return;
     if(d.m==='c'){const s=d.s,a=s.pts[0],b=s.pts[1];if(Math.hypot(b.x-a.x,b.y-a.y)<d.vbw/200){ // แตะเฉยๆ = ขนาดมาตรฐาน
