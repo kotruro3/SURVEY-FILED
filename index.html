@@ -5457,7 +5457,7 @@ function tbV(x,y,w,h,c){c=c||{};const d=tbD(),o=[],cols=1,fs=cols===2?9:10,dense
   o.push(`<text x="${x+5}" y="${by+57}" font-size="8.5" fill="#666">Remark</text>`);{const rf=tbWrapFit(d.remark,w-10,9,5,26,1.15);rf.L.forEach((t,i)=>o.push(`<text x="${x+5}" y="${(by+58+rf.f*(1+i*1.15)).toFixed(1)}" font-size="${rf.f}">${E(t)}</text>`))}return o.join('')}
 // แนวนอน (แถบด้านล่างของแผ่น PROFILE / SECTION)
 function tbStrip(x,y,w,h,c){return '<!--TB-->'+tbStrip0(x,y,w,h,c)+'<!--/TB-->'}
-function tbStrip0(x,y,w,h,c){c=c||{};const d=tbD(),o=[],E=esc,nr=w<1300,lw=nr?131:156,kw=0,ww=nr?290:340,iw=nr?226:250,rw=(w-lw-kw-ww-iw)/5;
+function tbStrip0(x,y,w,h,c){c=c||{};const d=tbD(),o=[],E=esc,nr=w<1300,lw=nr?131:156,kw=0,rem=w-lw,iw=Math.round(Math.max(150,rem*0.140)),ww=Math.round(rem*0.207),rw=(w-lw-kw-ww-iw)/5;
   o.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" stroke="#000" stroke-width="1.5"/>`);let cx=x;const vl=xx=>o.push(`<line x1="${xx.toFixed(1)}" y1="${y}" x2="${xx.toFixed(1)}" y2="${y+h}" stroke="#000"/>`);
   tbLogo(o,cx+4,y+4,lw-8,h-8,d);cx+=lw;vl(cx);
   
@@ -5465,7 +5465,7 @@ function tbStrip0(x,y,w,h,c){c=c||{};const d=tbD(),o=[],E=esc,nr=w<1300,lw=nr?13
   const ar=mmFit([d.agency,d.route].filter(Boolean).join(' · '),ww-10,10,7.5);o.push(`<text x="${cx+5}" y="${y+h-8}" font-size="${ar.f}" fill="#333">${E(ar.t)}</text>`);if(d.loc){const lf=mmFit('ที่ตั้ง: '+d.loc,ww-10,9,6.5);o.push(`<text x="${cx+5}" y="${y+h-21}" font-size="${lf.f}" fill="#333">${E(lf.t)}</text>`)}cx+=ww;vl(cx);
   d.roles.forEach(r=>{o.push(tbCell(cx,y,rw,h,r,10));cx+=rw;vl(cx)});
   const it=[['มาตราส่วน',tbScaleTxt(c,d)],['พิกัด',d.coordT||c.coord||tbCoord()],['แผ่นที่',c.sheet||d.sheetNo+' / '+d.sheetTot],['วันที่',d.date],['Remark',d.remark]],sp=h/5;
-  it.forEach(([l,v],i)=>{const f=mmFit(String(v||''),iw-68,10,7);o.push(`<text x="${cx+5}" y="${(y+sp*i+sp*.68).toFixed(1)}" font-size="9" fill="#666">${l}</text><text x="${cx+56}" y="${(y+sp*i+sp*.68).toFixed(1)}" font-size="${f.f}" font-weight="700">${E(f.t)}</text>`)});
+  it.forEach(([l,v],i)=>{const f=mmFit(String(v||''),iw-60,10,6.5);o.push(`<text x="${cx+5}" y="${(y+sp*i+sp*.68).toFixed(1)}" font-size="9" fill="#666">${l}</text><text x="${cx+52}" y="${(y+sp*i+sp*.68).toFixed(1)}" font-size="${f.f}" font-weight="700">${E(f.t)}</text>`)});
   return o.join('')}
 // ---- UI: แท็บ ① DATA PROJECT ----
 function dpFill(){const r=$('dpRows');if(!r)return;if(!r.children.length)r.innerHTML=DP_KEYS.map(([k,l])=>`<div><label>${l}</label><input data-dpk="${k}" type="text" placeholder="(ใช้ข้อมูลโครงการ)"></div>`).join('');
