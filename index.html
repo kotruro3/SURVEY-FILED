@@ -3316,7 +3316,8 @@ $('mmPdf').onclick=()=>{const s=mmSvgStr();if(!s){toast('ยังไม่ม�
 // ===== v21: EXPORT DXF (เปิดด้วย AutoCAD / BricsCAD / DraftSight / QGIS ได้ — แล้ว Save As DWG) =====
 const DXF_ACI=[[1,255,0,0],[2,255,255,0],[3,0,200,0],[4,0,200,200],[5,0,0,255],[6,200,0,200],[7,0,0,0],[8,128,128,128],[30,255,127,0],[94,120,170,230],[84,150,210,150],[41,200,150,90]];
 const dxfCol=hex=>{const m=String(hex||'').match(/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);if(!m)return 7;const r=parseInt(m[1],16),g=parseInt(m[2],16),b=parseInt(m[3],16);let best=7,bd=1e9;DXF_ACI.forEach(([c,R,G,B])=>{const d=(R-r)**2+(G-g)**2+(B-b)**2;if(d<bd){bd=d;best=c}});return best};
-const dxfStr=s=>String(s==null?'':s).replace(/[\r\n]+/g,' ').replace(/[^\x20-\x7e]/g,ch=>{const c=ch.codePointAt(0);return c>0xffff?'':'\\U+'+c.toString(16).toUpperCase().padStart(4,'0')});
+const DXF_SYM={'\u00B7':'-','\u2022':'-','\u00D8':'%%c','\u00F8':'%%c','\u2205':'%%c','\u00B0':'%%d','\u00B1':'%%p','\u00D7':'x','\u2192':'->','\u2190':'<-','\u2194':'<->','\u00B2':'2','\u00B3':'3','\u00BD':'1/2','\u2013':'-','\u2014':'-','\u2018':"'",'\u2019':"'",'\u201C':'"','\u201D':'"','\u2264':'<=','\u2265':'>=','\u2248':'~','\u00A0':' ','\u2022':'-','\u25B2':'^','\u25BC':'v'};
+const dxfStr=s=>String(s==null?'':s).replace(/[\r\n]+/g,' ').replace(/[\u00A0-\u00FF\u2010-\u2265\u25B2\u25BC]/g,c=>DXF_SYM[c]!=null?DXF_SYM[c]:(/[\u00C0-\u00FF]/.test(c)?c.normalize('NFD').replace(/[\u0300-\u036f]/g,''):' ')).replace(/[^\x20-\x7e]/g,ch=>{const c=ch.codePointAt(0);return c>0xffff?'':'\\U+'+c.toString(16).toUpperCase().padStart(4,'0')});
 
 // ---- v181: ทำให้ DXF (รูปแบบ R12 / AC1009) เปิดใน AutoCAD ได้เสมอ: สตริงต้องยาว ≤ 255 ตัวอักษร (ไทยแบบ \U+XXXX กินที่ 7 ตัว/ตัวอักษร) + ทุก Layer ที่ใช้ต้องประกาศ
 let _dxfCv=null;
@@ -3337,6 +3338,21 @@ function dxfFinal(ents,layers){const MAX=230,out=[];let nSplit=0,i=0;
       if(va!==0){out.push('72\n0','11\n'+f3(px),'21\n'+f3(py),'31\n0','73\n'+va)}else out.push('73\n0');
       pos+=n;nSplit++}
     i=j}
+  // v196: Fit
+  const fit=[];let q=0;
+  while(q<out.length){if(out[q]!=='0\nTEXT'){fit.push(out[q]);q++;continue}
+    let j=q+1;while(j<out.length&&!/^0\n/.test(out[j]))j++;
+    const G=out.slice(q+1,j).map(x=>{const k=x.indexOf('\n');return[x.slice(0,k),x.slice(k+1)]}),gi=c=>G.findIndex(g=>g[0]===c),gv=(c,d)=>{const k=gi(c);return k<0?d:G[k][1]};
+    const enc=gv('1',''),real=dxfUnesc(enc).replace(/%%[cdpCDP]/g,'0'),h=parseFloat(gv('40','2.5'))||2.5,rot=parseFloat(gv('50','0'))||0,ha=parseInt(gv('72','0'))||0,va=parseInt(gv('73','0'))||0;
+    const hasAl=gi('72')>=0&&gi('11')>=0,ax=parseFloat(hasAl?gv('11'):gv('10','0')),ay=parseFloat(hasAl?gv('21'):gv('20','0'));
+    if(!real.trim()||ha>2||va>3||!isFinite(ax)||!isFinite(ay)){for(let k=q;k<j;k++)fit.push(out[k]);q=j;continue}
+    const Wt=Math.max(h*0.3,dxfMeasure(real,h)),r=rot*Math.PI/180,dx=Math.cos(r),dy=Math.sin(r),sx=ha===1?-Wt/2:ha===2?-Wt:0,sy=va===2?-h*0.5:va===3?-h*0.9:0;
+    const px=ax+dx*sx-dy*sy,py=ay+dy*sx+dx*sy,ex=px+dx*Wt,ey=py+dy*Wt,f3=v=>(Math.round(v*1000)/1000).toString();
+    const base=G.filter(g=>!['10','20','30','40','1','50','72','11','21','31','73'].includes(g[0]));
+    fit.push('0\nTEXT');base.forEach(g=>fit.push(g[0]+'\n'+g[1]));
+    fit.push('10\n'+f3(px),'20\n'+f3(py),'30\n0','40\n'+f3(h),'1\n'+enc,'72\n5','11\n'+f3(ex),'21\n'+f3(ey),'31\n0','73\n0');
+    q=j}
+  out.length=0;fit.forEach(x=>out.push(x));
   ents.length=0;out.forEach(x=>ents.push(x));
   for(let k=0;k<ents.length;k++){if(/^8\n/.test(ents[k])){const n=ents[k].slice(2);if(!layers[n])layers[n]={c:7,lt:'CONTINUOUS'}}}
   return nSplit}
