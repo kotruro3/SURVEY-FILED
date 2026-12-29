@@ -3353,7 +3353,7 @@ function dxfBuild(op){
   const pl=(layer,arr,closed)=>{if(arr.length<2)return;W(0,'POLYLINE');W(8,layer);W(66,1);W(10,0);W(20,0);W(30,0);W(70,closed?1:0);arr.forEach(p=>{const q=wp(p[0],p[1]);W(0,'VERTEX');W(8,layer);W(10,f(q[0]));W(20,f(q[1]));W(30,0)});W(0,'SEQEND');W(8,layer)};
   const ln=(layer,a,b)=>pl(layer,[a,b]);
   const ci=(layer,p,r)=>{const q=wp(p[0],p[1]);W(0,'CIRCLE');W(8,layer);W(10,f(q[0]));W(20,f(q[1]));W(30,0);W(40,f(r))};
-  const tx=(layer,p,str,h,rot,al)=>{if(!str)return;const q=wp(p[0],p[1]);W(0,'TEXT');W(8,layer);W(7,'THAI');W(10,f(q[0]));W(20,f(q[1]));W(30,0);W(40,f(h||H));W(1,dxfStr(str));if(rot)W(50,f(rot));if(al){W(72,al==='c'?1:al==='r'?2:0);W(11,f(q[0]));W(21,f(q[1]));W(31,0);W(73,al==='c'?2:al==='r'?2:0)}else W(73,0)};
+  const tx=(layer,p,str,h,rot,al)=>{if(!str)return;const q=wp(p[0],p[1]);W(0,'TEXT');W(8,layer);W(7,dxfSt(str));W(10,f(q[0]));W(20,f(q[1]));W(30,0);W(40,f(h||H));W(1,dxfStr(str));if(rot)W(50,f(rot));if(al){W(72,al==='c'?1:al==='r'?2:0);W(11,f(q[0]));W(21,f(q[1]));W(31,0);W(73,al==='c'?2:al==='r'?2:0)}else W(73,0)};
   const A=t=>ptAt(pts,Math.max(0,Math.min(len,t))),O=(t,off)=>{const p=A(t);return offPt(p,off)},ang=t=>((A(t).a/DEG)%360+360)%360;
   const samp=(a,b,st)=>{const o=[];st=st||1;for(let t=a;t<b-1e-9;t+=st)o.push(t);o.push(b);return o};
   const rel=sta=>{const v=parseSta(sta);return v==null?null:v-s0};
@@ -3476,11 +3476,11 @@ function dxfBuild(op){
         else if(tag==='text'){const s=(el.textContent||'').replace(/\s+/g,' ').trim();if(!s)return;const x=num('x'),y=num('y'),p=ap(mm,x,y);if(!inRect(p,cl))return;
           const fs=parseFloat(inh(el,'data-fs'))||parseFloat(inh(el,'font-size'))||10,sc=Math.hypot(mm[0],mm[1]),h=fs*sc*0.78*k,ang=-Math.atan2(mm[1],mm[0])*180/Math.PI,an=inh(el,'text-anchor')||'start',mid=inh(el,'dominant-baseline')==='middle';
           const color=(fl&&fl!=='none'&&!/^url/.test(fl))?fl:'#000';if(isWhite(color))return;const L=lyr('T',aciOf(color),0),q=W0(p[0],p[1]),Q=wp(q[0],q[1]);
-          W(0,'TEXT');W(8,L);W(7,'THAI');W(10,f(Q[0]));W(20,f(Q[1]));W(30,0);W(40,f(h));W(1,dxfStr(s));if(Math.abs(ang)>.05)W(50,f((ang+360)%360));
+          W(0,'TEXT');W(8,L);W(7,dxfSt(s));W(10,f(Q[0]));W(20,f(Q[1]));W(30,0);W(40,f(h));W(1,dxfStr(s));if(Math.abs(ang)>.05)W(50,f((ang+360)%360));
           const ha=an==='middle'?1:an==='end'?2:0;if(ha||mid){W(72,ha);W(11,f(Q[0]));W(21,f(Q[1]));W(31,0);W(73,mid?2:0)}else W(73,0);cnt.texts++}
         else if(tag!=='image'&&tag!=='tspan')cnt.skip++};
       walk(svg,[1,0,0,1,0,0],null);
-      const Lb=lay('SHEET_LABEL',2,'CONTINUOUS');const lq=wp(X0,Y0+H*1.2);W(0,'TEXT');W(8,Lb);W(7,'THAI');W(10,f(lq[0]));W(20,f(lq[1]));W(30,0);W(40,f(H*1.8));W(1,dxfStr(sh.n.replace('_',' ')));
+      const Lb=lay('SHEET_LABEL',2,'CONTINUOUS');const lq=wp(X0,Y0+H*1.2);W(0,'TEXT');W(8,Lb);W(7,dxfSt(sh.n.replace('_',' ')));W(10,f(lq[0]));W(20,f(lq[1]));W(30,0);W(40,f(H*1.8));W(1,dxfStr(sh.n.replace('_',' ')));
     };
     const types=[['PLAN','PLAN_SHEET'],['PROFILE','PROFILE'],['SECTION','SECTION'],['DRAIN_STA_PLAN','DRAIN_STA_PLAN'],['DRAIN_PROFILE','DRAIN_PROFILE'],['DRAIN_PLAN_PROFILE','DRAIN_PLAN_PROFILE'],['DETAIL','DETAIL']];let rowY=op.only?1050*shK(op.sheets[0]):bnd[1]-gap*2;
     types.forEach(([tp,pre])=>{const L=op.sheets.filter(s=>s.n.indexOf(tp)===0);if(!L.length)return;const Y0=rowY;
@@ -3500,7 +3500,7 @@ function dxfBuild(op){
   o.push('0\nLTYPE\n2\nCENTER\n70\n0\n3\nCenter\n72\n65\n73\n4\n40\n'+f(H*4)+'\n49\n'+f(H*2.5)+'\n49\n'+f(-H*.5)+'\n49\n'+f(H*.5)+'\n49\n'+f(-H*.5));
   P(0,'ENDTAB');
   dxfFinal(ents,layers);const names=Object.keys(layers);P(0,'TABLE');P(2,'LAYER');P(70,names.length);names.forEach(n=>o.push('0\nLAYER\n2\n'+n+'\n70\n0\n62\n'+layers[n].c+'\n6\n'+layers[n].lt));P(0,'ENDTAB');
-  P(0,'TABLE');P(2,'STYLE');P(70,1);o.push('0\nSTYLE\n2\nTHAI\n70\n0\n40\n0\n41\n1\n50\n0\n71\n0\n42\n2.5\n3\ntahoma.ttf\n4\n');P(0,'ENDTAB');
+  P(0,'TABLE');P(2,'STYLE');P(70,2);o.push('0\nSTYLE\n2\nTHAI\n70\n0\n40\n0\n41\n1\n50\n0\n71\n0\n42\n2.5\n3\n'+DXF_FONT.thai+'\n4\n');o.push('0\nSTYLE\n2\nMASTER\n70\n0\n40\n0\n41\n1\n50\n0\n71\n0\n42\n2.5\n3\n'+DXF_FONT.latin+'\n4\n');P(0,'ENDTAB');
   P(0,'ENDSEC');P(0,'SECTION');P(2,'ENTITIES');o.push(ents.join('\n'));P(0,'ENDSEC');P(0,'EOF');
   return{text:o.join('\n')+'\n',layers:names,count:ents.filter((_,i)=>true).length,len,zone,shInfo}}
 // ---- dialog ----
@@ -5224,6 +5224,9 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
   if((typeof LBL!=='undefined'&&LBL.on)||(typeof SH!=='undefined'&&SH.on))return;
   e.stopPropagation();e.preventDefault();drMhClick(t.getAttribute('data-mhk'),e)},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(window._brPick)drPickOff(true);drMhMenuHide()}});
+// v195: ฟอนต์ SHX สำหรับ DXF — ข้อความที่มีอักษรไทย -> THAISIMP.SHX, ข้อความอื่น -> MASTER.SHX
+const DXF_FONT={thai:'THAISIMP.SHX',latin:'MASTER.SHX'};
+function dxfSt(t){return /[\u0E00-\u0E7F]/.test(String(t||''))?'THAI':'MASTER'}
 function drUpd(id,skipMh){const r=drRuns().find(x=>x.id===id);if(!r)return;save();
   const q=$('drq-'+id);if(q)q.innerHTML=drQtyHtml(r);
   const x=drItemQ(r);['jp','jm','jr','jb'].forEach(f=>{const s=document.querySelector('#dri-'+id+' [data-ci="'+f+'"]');if(s)s.innerHTML=drCodeInfo(r[f],x.ok?x[f==='jp'?'pipe':f==='jm'?'mh':f==='jr'?'area':'br']:null)});
@@ -5445,7 +5448,7 @@ function mmDxfBuild(op){const ma=maGet();if(!ma)return null;const g=G(),V=MMV||m
   const col=(L,cl)=>{if(cl)W(62,dxfCol(cl))};
   const pl=(L,arr,closed,cl)=>{if(arr.length<2)return;W(0,'POLYLINE');W(8,L);col(L,cl);W(66,1);W(10,0);W(20,0);W(30,0);W(70,closed?1:0);arr.forEach(q=>{W(0,'VERTEX');W(8,L);W(10,f(q[0]));W(20,f(q[1]));W(30,0)});W(0,'SEQEND');W(8,L)};
   const ci=(L,q,r,cl)=>{W(0,'CIRCLE');W(8,L);col(L,cl);W(10,f(q[0]));W(20,f(q[1]));W(30,0);W(40,f(r))};
-  const tx=(L,q,str,h,rot,cl)=>{if(!str)return;W(0,'TEXT');W(8,L);col(L,cl);W(7,'THAI');W(10,f(q[0]));W(20,f(q[1]));W(30,0);W(40,f(h||H));W(1,dxfStr(str));if(rot)W(50,f(rot))};
+  const tx=(L,q,str,h,rot,cl)=>{if(!str)return;W(0,'TEXT');W(8,L);col(L,cl);W(7,dxfSt(str));W(10,f(q[0]));W(20,f(q[1]));W(30,0);W(40,f(h||H));W(1,dxfStr(str));if(rot)W(50,f(rot))};
   const P=arr=>arr.map(q=>XY(q[0],q[1]));
   // กรอบบริเวณ + จุดที่ตั้ง
   ci(lay('MAP_AREA',1,'DASHED'),XY(ma.lat,ma.lon),ma.r);tx('MAP_AREA',[XY(ma.lat,ma.lon)[0],XY(ma.lat,ma.lon)[1]+ma.r+H],'บริเวณสถานที่ก่อสร้าง (โดยสังเขป) รัศมี '+Math.round(ma.r)+' ม.',H*1.1);
@@ -5484,7 +5487,7 @@ function mmDxfBuild(op){const ma=maGet();if(!ma)return null;const g=G(),V=MMV||m
   o.push('0\nLTYPE\n2\nCONTINUOUS\n70\n0\n3\nSolid line\n72\n65\n73\n0\n40\n0.0');
   o.push('0\nLTYPE\n2\nDASHED\n70\n0\n3\nDashed\n72\n65\n73\n2\n40\n'+f(H*1.5)+'\n49\n'+f(H)+'\n49\n'+f(-H*.5));Pw(0,'ENDTAB');
   dxfFinal(ents,layers);const nm=Object.keys(layers);Pw(0,'TABLE');Pw(2,'LAYER');Pw(70,nm.length);nm.forEach(n=>o.push('0\nLAYER\n2\n'+n+'\n70\n0\n62\n'+layers[n].c+'\n6\n'+layers[n].lt));Pw(0,'ENDTAB');
-  Pw(0,'TABLE');Pw(2,'STYLE');Pw(70,1);o.push('0\nSTYLE\n2\nTHAI\n70\n0\n40\n0\n41\n1\n50\n0\n71\n0\n42\n2.5\n3\ntahoma.ttf\n4\n');Pw(0,'ENDTAB');
+  Pw(0,'TABLE');Pw(2,'STYLE');Pw(70,2);o.push('0\nSTYLE\n2\nTHAI\n70\n0\n40\n0\n41\n1\n50\n0\n71\n0\n42\n2.5\n3\n'+DXF_FONT.thai+'\n4\n');o.push('0\nSTYLE\n2\nMASTER\n70\n0\n40\n0\n41\n1\n50\n0\n71\n0\n42\n2.5\n3\n'+DXF_FONT.latin+'\n4\n');Pw(0,'ENDTAB');
   Pw(0,'ENDSEC');Pw(0,'SECTION');Pw(2,'ENTITIES');o.push(ents.join('\n'));Pw(0,'ENDSEC');Pw(0,'EOF');
   return{text:o.join('\n')+'\n',layers:nm,zone}}
 function mmXpInit(){const P=$('xpPaper');if(P.dataset.ok)return;P.dataset.ok=1;
