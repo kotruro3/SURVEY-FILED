@@ -6028,13 +6028,12 @@ async function cadImgPack(N,utmOn,jobs,osm,want){
   const r=dxfBuild({th:N*0.0025,N,utm:utmOn,jobs,osm,sheets});if(!r)return null;
   const pl=(r.shInfo&&r.shInfo.place)||[],f3=v=>(Math.round(v*1000)/1000).toString(),files=[],rows=[];
   const scr=['IMAGEFRAME','0','-LAYER','M','SHEET_IMG','C','8','SHEET_IMG',''];
-  scr.push('');
   for(const p of pl){const sh=sheets.find(q=>q.n===p.n);if(!sh)continue;const vb=sh.svg.viewBox.baseVal,pw=3508,ph=Math.round(pw*vb.height/vb.width);
     const b=await xsRaster(sh.svg,{w:pw,h:ph},'image/png');if(!b)continue;
     const fn='SHEET_'+p.n+'.png',ux=p.x,uy=p.y-vb.height*p.k,sc=vb.width*p.k/pw;
     files.push([fn,b]);rows.push(fn+'  | insertion point = '+f3(ux)+','+f3(uy)+'  | scale = '+sc.toPrecision(8)+'  | rotation = 0');
     scr.push('-IMAGE','A',fn,f3(ux)+','+f3(uy),sc.toPrecision(8),'0','-DRAWORDER','L','','B')}
-  scr.push('-LAYER','S','0','','ZOOM','E','');
+  scr.push('-LAYER','S','0','','ZOOM','E');
   const readme=['คำแนะนำ: ใช้ภาพพื้นหลัง (แผนที่/สี/โลโก้) ร่วมกับ DXF ใน AutoCAD','',
    '1) แตก ZIP นี้ทั้งหมดลงโฟลเดอร์เดียวกัน (DXF + ไฟล์ SHEET_*.png + ATTACH_IMAGES.scr)',
    '2) เปิดไฟล์ .dxf ใน AutoCAD จากโฟลเดอร์นั้น (ให้ AutoCAD หาภาพเจอจากโฟลเดอร์เดียวกับไฟล์วาด)',
