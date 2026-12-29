@@ -576,7 +576,7 @@ body.loc{padding-bottom:70px}#locBar button{padding:9px 16px;border-radius:8px;b
   <div class="card">
     <h3 style="margin:0 0 8px">📐 DXF + ภาพพื้นหลัง + สคริปต์ AutoCAD</h3>
     <div class="mute">ได้ .zip: ไฟล์ DXF ชุดแผ่น (รวมปก + แผนที่สังเขป) · ภาพพื้นหลังแต่ละแผ่น (PNG) · สคริปต์ ATTACH_IMAGES.scr แนบภาพเข้ากรอบอัตโนมัติใน AutoCAD · README วิธีใช้ — ใช้ค่ามาตราส่วน/ระบบพิกัด/ช่องติ๊กแผ่นที่ตั้งไว้ใน ④ STA → ส่งออก PLAN/PROFILE/SECTION</div>
-    <div class="bar"><button class="b" id="xsDxfImg2" style="background:#00695c">⬇ DXF + ภาพพื้นหลัง + สคริปต์ AutoCAD (.zip)</button><button class="b ghost" id="xsDxfGo">⚙ ไปตั้งค่า (④ STA)</button></div>
+    <div class="bar"><button class="b" id="xsDxfImg2" style="background:#00695c">⬇ DXF + ภาพพื้นหลัง + สคริปต์ AutoCAD (.zip)</button><button class="b ghost" id="xsDxfGo">⚙ ไปตั้งค่า (④ STA)</button><button class="b" id="ctbBtn" style="background:#4e342e" title="Plot style table ความหนาเส้น 0.09–0.50 มม. ตามสี ACI">⬇ Plot style (.ctb)</button></div>
   </div>
   <div class="card">
     <h3 style="margin:0 0 8px">ส่งออกเป็น Excel</h3>
@@ -1130,7 +1130,7 @@ async function pkgZip(){
     if(np)pf.file('index.csv','\ufeff'+rows.join('\r\n'));
     const gis=f.folder('03_GIS');if(features().length){gis.file(base+'.kml',kmlStr());gis.file(base+'.geojson',geojsonStr())}
     try{if(maGet()){const mb=await mmPngBlob();if(mb)f.folder('04_PLAN').file(base+'_MAP.png',mb)}}catch(e){}
-     try{const N=Math.max(100,gnum(($('xsN')||{}).value,1000)),utmOn=(($('xsCoord')||{}).value==='utm')&&!!G().mp,want={plan:true,prof:true,sec:true,cover:true,map:true},sheets=(await xsPrepFront(),xsSheets(want)),dx=dxfBuild({th:N*0.0025,N,utm:utmOn,jobs:$('xsJobs')?$('xsJobs').checked:true,osm:$('xsOsm')?$('xsOsm').checked:true,sheets});if(dx)f.folder('06_CAD').file(base+'_PLAN'+(sheets.length?'_SHEETS_รวมทุกแผ่น':'')+'.dxf',dx.text);if(dx&&sheets.length){const sf=f.folder('06_CAD').folder('แยกตามแผ่น');dxfPerSheet(N,utmOn,false,false).forEach(x=>sf.file(base+'_'+x.n+'.dxf',x.text))}else f.folder('06_CAD').file('DXF_ไม่ถูกสร้าง.txt','ยังไม่มีข้อมูลสายทาง (STA) จึงไม่สามารถสร้างไฟล์ DXF ได้')}catch(e){try{f.folder('06_CAD').file('DXF_ผิดพลาด.txt',String(e&&e.message||e))}catch(_){}}
+     try{const N=Math.max(100,gnum(($('xsN')||{}).value,1000)),utmOn=(($('xsCoord')||{}).value==='utm')&&!!G().mp,want={plan:true,prof:true,sec:true,cover:true,map:true},sheets=(await xsPrepFront(),xsSheets(want)),dx=dxfBuild({th:N*0.0025,N,utm:utmOn,jobs:$('xsJobs')?$('xsJobs').checked:true,osm:$('xsOsm')?$('xsOsm').checked:true,sheets});if(dx){f.folder('06_CAD').file(base+'_PLAN'+(sheets.length?'_SHEETS_รวมทุกแผ่น':'')+'.dxf',dx.text);f.folder('06_CAD').file('SF_LAYER_STYLE.scr',sfStyleScr(dx.text,N));f.folder('06_CAD').file('SFLW.lsp',SFLW_LSP)}if(dx&&sheets.length){const sf=f.folder('06_CAD').folder('แยกตามแผ่น');dxfPerSheet(N,utmOn,false,false).forEach(x=>sf.file(base+'_'+x.n+'.dxf',x.text))}else f.folder('06_CAD').file('DXF_ไม่ถูกสร้าง.txt','ยังไม่มีข้อมูลสายทาง (STA) จึงไม่สามารถสร้างไฟล์ DXF ได้')}catch(e){try{f.folder('06_CAD').file('DXF_ผิดพลาด.txt',String(e&&e.message||e))}catch(_){}}
      try{const g0=G();const ps=profSvgs(g0);if(ps.length){let n=0;for(const x of ps){const d=new DOMParser().parseFromString(x,'image/svg+xml').documentElement,b=await svgToPng(d);if(b)f.folder('04_PLAN').file(base+'_PROFILE_'+(++n)+'.png',b)}f.file(base+'_PROFILE.csv',profCsv(g0))}}catch(e){}
      const pbs=await pngBlobs();pbs.forEach((pb,i)=>f.folder('04_PLAN').file(base+'_PLAN'+(pbs.length>1?'_'+(i+1):'')+'.png',pb));
      try{const B=await bookPages(),p4=f.folder('04_PLAN'),pn=(a)=>a.length?pdfFromJpgs(a):null;
@@ -3539,7 +3539,7 @@ function dxfBuild(op){
  $('dxfGo').onclick=()=>{try{const N=Math.max(100,gnum($('dxfN').value,1000)),utmOn=$('dxfC').value==='utm';
    if(utmOn&&!G().mp){toast('ยังไม่มีจุดเริ่มต้นจาก MAKE MAP — ใช้พิกัดท้องถิ่นแทน',true)}
    const r=dxfBuild({th:N*0.0025,utm:utmOn,jobs:$('dxfJ').checked,osm:$('dxfO').checked});if(!r){problem('PLAN_EMPTY');return}
-   dl(new Blob([r.text],{type:'application/dxf'}),fname()+'_PLAN.dxf');close();toast('✔ ส่งออก DXF แล้ว · '+r.layers.length+' Layer · ยาว '+Math.round(r.len)+' ม.'+(r.zone?' · UTM '+r.zone:''))}catch(e){problem('EXPORT_FAIL',e&&e.message)}};
+   sfDl(r.text,fname()+'_PLAN',N);close();toast('✔ ส่งออก DXF แล้ว · '+r.layers.length+' Layer · ยาว '+Math.round(r.len)+' ม.'+(r.zone?' · UTM '+r.zone:''))}catch(e){problem('EXPORT_FAIL',e&&e.message)}};
  const b=document.createElement('button');b.className='b ghost';b.id='dxfBtn';b.textContent='⬇ DXF (AutoCAD)';b.onclick=window.openDxf;const k=$('gjBtn');k.parentNode.insertBefore(b,k.nextSibling);
  const b2=document.createElement('button');b2.className='b ghost sm';b2.textContent='⬇ DXF (AutoCAD)';b2.onclick=window.openDxf;const ex=$('mmExp');ex.appendChild(document.createTextNode(' '));ex.appendChild(b2);
 })();
@@ -5523,7 +5523,7 @@ $('xpDxf').onclick=async()=>{if(!maGet()){toast('ยังไม่มีแผ�
     if($('xpOsm').checked&&!(G().osm&&((G().osm.lines||[]).length+(G().osm.polys||[]).length+(G().osm.pois||[]).length))){
       if(navigator.onLine===false)note=' · ⚠ ยังไม่มีข้อมูล OSM (ออฟไลน์ ดึงไม่ได้)';
       else{bt.textContent='กำลังดึงข้อมูล OSM…';try{const V=mmView2(gnum(G().mpScale,0)||0);G().osm=await mmFetchOsm(V.view);save(true)}catch(e){note=' · ⚠ ดึง OSM ไม่สำเร็จ'}}}
-    const r=mmDxfBuild({utm:$('xpCoord').value==='utm',osm:$('xpOsm').checked,ann:$('xpAnn').checked,n:gnum($('xpN').value,0)||0});dl(new Blob([r.text],{type:'application/dxf'}),fname()+'_MAP.dxf');toast('✔ ได้ไฟล์ DXF '+r.layers.length+' เลเยอร์ ('+($('xpCoord').value==='utm'?'UTM '+r.zone:'พิกัดท้องถิ่น')+')'+note,!!note)}catch(e){problem('MAPDXF_FAIL',e&&e.message)}
+    const r=mmDxfBuild({utm:$('xpCoord').value==='utm',osm:$('xpOsm').checked,ann:$('xpAnn').checked,n:gnum($('xpN').value,0)||0});sfDl(r.text,fname()+'_MAP',gnum($('xpN').value,0)||1000);toast('✔ ได้ไฟล์ DXF '+r.layers.length+' เลเยอร์ ('+($('xpCoord').value==='utm'?'UTM '+r.zone:'พิกัดท้องถิ่น')+')'+note,!!note)}catch(e){problem('MAPDXF_FAIL',e&&e.message)}
   bt.disabled=false;bt.textContent=old};
 $('xpNext').onclick=()=>showTab('t10');
 mmXpInit();
@@ -6022,12 +6022,54 @@ if($('xsDxf'))$('xsDxf').onclick=async()=>{try{await xsPrepFront();const N=Math.
   dl(new Blob([r.text],{type:'application/dxf'}),fname()+'_PLAN'+(sheets.length?'_SHEETS':'')+'.dxf');toast('✔ ส่งออก DXF แล้ว · '+r.layers.length+' Layer · ยาว '+Math.round(r.len)+' ม.'+(sheets.length?' · แผ่นแบบ '+sheets.length+' แผ่น':'')+(r.zone?' · UTM '+r.zone:''))}catch(e){problem('EXPORT_FAIL',e&&e.message)}};
 if($('xsDxfSplit'))$('xsDxfSplit').onclick=async()=>{const bt=$('xsDxfSplit'),old=bt.textContent;try{if(!window.JSZip){problem('ZIP_LIB');return}bt.disabled=true;bt.textContent='กำลังสร้าง…';await xsPrepFront();const N=Math.max(100,gnum($('xsN').value,1000)),utmOn=$('xsCoord').value==='utm'&&!!G().mp,L=dxfPerSheet(N,utmOn,false,false);if(!L.length){toast('ไม่มีแผ่นให้ส่งออก — ตรวจว่ามีข้อมูล PLAN/PROFILE/SECTION แล้ว',true);return}const z=new JSZip();L.forEach(x=>z.file(fname()+'_'+x.n+'.dxf',x.text));dlReady(await z.generateAsync({type:'blob'}),fname()+'_DXF_แยกแผ่น_'+L.length+'.zip');toast('✔ ส่งออก DXF แยกแผ่น '+L.length+' ไฟล์')}catch(e){problem('EXPORT_FAIL',e&&e.message)}finally{bt.disabled=false;bt.textContent=old}};
 $('xsNext').onclick=()=>showTab('t1');
+// ===== v202: ตั้ง Lineweight/Linetype ทุก Layer ให้ใช้ได้ทันทีกับ plot style monochrome.ctb =====
+// DXF รูปแบบ R12 เก็บ Lineweight ใน Layer ไม่ได้ -> แนบสคริปต์ .scr (ใช้ได้ทั้ง AutoCAD และ LT ไม่ต้องใช้ LISP) ที่ตั้งค่าตามสี Layer
+const SFLW_LSP=";;; ---------------------------------------------------------------\n;;; SFLW.lsp  -  กำหนด Lineweight และ Linetype ให้ทุก Layer (งาน SurveyField)\n;;; Command : SFLW\n;;; Objects : ทุก Layer ในแบบ (ยกเว้น 0, DEFPOINTS และ Layer ของ Xref)\n;;; Output  : ตั้ง Lineweight ตามสีของ Layer (0.09-0.50 มม.), Linetype ตามชื่อ\n;;;           Layer (_D = DASHED, _DD = CENTER), เปิด LWDISPLAY, ตั้ง LTSCALE\n;;; Needs   : full AutoCAD และ LT 2024+ (ใช้ entget/entmod ไม่ใช้ ActiveX)\n;;; Load    : APPLOAD -> SFLW.lsp แล้วพิมพ์ SFLW\n;;; ---------------------------------------------------------------\n;;; ใช้คู่กับ plot style monochrome.ctb : monochrome.ctb ใช้ความหนาเส้นของ\n;;; Layer/วัตถุ (Use object lineweight) จึงต้องตั้ง Lineweight ที่ Layer\n\n;; ตารางความหนาเส้นตามสี ACI (หน่วย 1/100 มม.) ตรงกับ plot style .ctb ของแอป\n(setq SFLW:TBL\n  '((1 . 35) (2 . 25) (3 . 25) (4 . 18) (5 . 30) (6 . 40) (7 . 25)\n    (8 . 13) (9 . 9) (10 . 50) (20 . 40) (30 . 15) (34 . 13)\n    (40 . 35) (50 . 30) (250 . 9) (251 . 9) (252 . 13) (253 . 13)\n    (254 . 18) (255 . 18)))\n\n;; ความหนาของ Layer : ข้อความ (_T<สี>) = 0.18 ; อื่นๆ ตามสี ; ไม่พบ = 0.18\n(defun SFLW:width (nm aci / hit)\n  (cond\n    ((wcmatch (strcase nm) \"*_T#,*_T##,*_T###,*_T#_*\") 18)\n    ((setq hit (assoc aci SFLW:TBL)) (cdr hit))\n    (T 18)))\n\n;; Linetype ตามชื่อ Layer : \"\" = ไม่เปลี่ยน\n(defun SFLW:ltype (nm)\n  (cond\n    ((wcmatch (strcase nm) \"*_DD\") \"CENTER\")\n    ((wcmatch (strcase nm) \"*_D\")  \"DASHED\")\n    (T \"\")))\n\n;; เติมหรือแทนค่ากลุ่ม code ในรายการ entget\n(defun SFLW:put (code val ed / old)\n  (if (setq old (assoc code ed))\n    (subst (cons code val) old ed)\n    (append ed (list (cons code val)))))\n\n;; โหลด Linetype ถ้ายังไม่มีในแบบ\n(defun SFLW:needlt (lt)\n  (if (and (/= lt \"\") (not (tblsearch \"LTYPE\" lt)))\n    (vl-catch-all-apply\n      '(lambda ()\n         (command \"_.-LINETYPE\" \"_L\" lt\n                  (if (wcmatch (strcase (getvar \"PRODUCT\")) \"*LT*\") \"acadlt.lin\" \"acad.lin\")\n                  \"\"))))\n  (if (or (= lt \"\") (tblsearch \"LTYPE\" lt)) T nil))\n\n(defun c:SFLW ( / *error* names r nm lay ed aci w lt n nlw nlt scl oldlw)\n  (defun *error* (msg)\n    (command \"_.UNDO\" \"_E\")\n    (if (and msg (not (wcmatch (strcase msg) \"*CANCEL*,*QUIT*,*EXIT*\")))\n      (princ (strcat \"\\nSFLW error: \" msg)))\n    (princ))\n  ;; 1. รวมรายชื่อ Layer ก่อน แล้วค่อยแก้ (ไม่แก้ระหว่างวนตาราง)\n  (setq r (tblnext \"LAYER\" T))\n  (while r\n    (setq nm (cdr (assoc 2 r)))\n    (if (not (or (= nm \"0\") (= (strcase nm) \"DEFPOINTS\") (vl-string-search \"|\" nm)))\n      (setq names (cons nm names)))\n    (setq r (tblnext \"LAYER\")))\n  (if (null names)\n    (progn (princ \"\\nไม่พบ Layer ให้ปรับ\") (princ))\n    (progn\n      ;; 2. มาตราส่วนพิมพ์ -> LTSCALE (ลวดลายเส้นประออกแบบไว้ที่ 1:1000)\n      (initget 6)\n      (setq n (getint \"\\nมาตราส่วนพิมพ์ 1:N <1000>: \"))\n      (if (null n) (setq n 1000))\n      (setq scl (/ n 1000.0))\n      (command \"_.UNDO\" \"_BE\")\n      (setq nlw 0 nlt 0)\n      ;; 3. ตั้ง Lineweight / Linetype ทีละ Layer\n      (foreach nm (reverse names)\n        (setq lay (tblsearch \"LAYER\" nm)\n              ed  (entget (tblobjname \"LAYER\" nm))\n              aci (abs (cdr (assoc 62 lay)))\n              w   (SFLW:width nm aci)\n              lt  (SFLW:ltype nm))\n        (setq ed (SFLW:put 370 w ed))\n        (setq nlw (1+ nlw))\n        (if (and (/= lt \"\") (SFLW:needlt lt))\n          (progn (setq ed (SFLW:put 6 lt ed)) (setq nlt (1+ nlt))))\n        (entmod ed))\n      (setvar \"LWDISPLAY\" 1)\n      (setvar \"LTSCALE\" scl)\n      (command \"_.REGEN\")\n      (command \"_.UNDO\" \"_E\")\n      (princ (strcat \"\\nSFLW: ตั้ง Lineweight \" (itoa nlw) \" Layer, Linetype \" (itoa nlt)\n                     \" Layer, LTSCALE = \" (rtos scl 2 3)\n                     \"\\nเลือก plot style monochrome.ctb ตอนพิมพ์ (Layout/Plot)\")))))\n  (princ))\n\n(princ \"\\nSFLW loaded. Type SFLW to run.\")\n(princ)\n";
+function sfLayersOf(dxf){const T=String(dxf).split('\n'),out=[];for(let i=0;i<T.length-1;i++){if(T[i].trim()==='0'&&T[i+1].trim()==='LAYER'){let j=i+2,n='',c=7,lt='';while(j<T.length-1&&T[j].trim()!=='0'){const k=T[j].trim();if(k==='2')n=T[j+1].trim();if(k==='62')c=Math.abs(parseInt(T[j+1]))||7;if(k==='6')lt=T[j+1].trim();j+=2}if(n&&n!=='0'&&n.toUpperCase()!=='DEFPOINTS')out.push({n,c,lt})}}return out}
+function sfLayerW(n,c){if(/_T\d+(_|$)/i.test(n))return .18;return ctbWidth(c)}
+function sfLtOf(n,lt){if(/_DD$/i.test(n))return'CENTER';if(/_D$/i.test(n))return'DASHED';return /^(CENTER|DASHED)$/i.test(lt)?lt.toUpperCase():''}
+function sfStyleLines(dxf,N){const Ls=sfLayersOf(dxf),g={},lt={},o=[];if(!Ls.length)return o;
+  Ls.forEach(l=>{const w=sfLayerW(l.n,l.c).toFixed(2);(g[w]=g[w]||[]).push(l.n);const t=sfLtOf(l.n,l.lt);if(t)(lt[t]=lt[t]||[]).push(l.n)});
+  const chunk=(arr)=>{const r=[];let cur='';arr.forEach(n=>{if(cur&&(cur.length+n.length+1)>180){r.push(cur);cur=''}cur+=(cur?',':'')+n});if(cur)r.push(cur);return r};
+  o.push('LWDISPLAY','1','LTSCALE',String(Math.round((N||1000)/1000*1000)/1000),'-LAYER');
+  Object.keys(g).sort().forEach(w=>chunk(g[w]).forEach(c=>o.push('LWEIGHT',w,c)));
+  Object.keys(lt).forEach(t=>chunk(lt[t]).forEach(c=>o.push('LTYPE',t,c)));
+  o.push('');return o}
+function sfStyleScr(dxf,N){return sfStyleLines(dxf,N).join('\r\n')+'\r\n'}
+async function sfDl(dxfText,base,N){dl(new Blob([dxfText],{type:'application/dxf'}),base+'.dxf');
+  try{await new Promise(r=>setTimeout(r,500));dl(new Blob([sfStyleScr(dxfText,N)],{type:'text/plain'}),base+'_LAYER_STYLE.scr')}catch(e){}}
+
+// ===== v201: Plot style (.ctb) ความหนาเส้น 0.09–0.50 มม. ตามสี ACI ที่ DXF ใช้ =====
+const CTB_LW=[0,.05,.09,.10,.13,.15,.18,.20,.25,.30,.35,.40,.45,.50,.53,.60,.65,.70,.80,.90,1,1.06,1.2,1.4,1.58,2,2.11];
+const CTB_W={1:.35,2:.25,3:.25,4:.18,5:.30,6:.40,7:.25,8:.13,9:.09,10:.50,20:.40,30:.15,34:.13,40:.35,50:.30,250:.09,251:.09,252:.13,253:.13,254:.18,255:.18};
+const CTB_NOTE={1:'แดง · แนวศูนย์กลาง/ขนาด',2:'เหลือง · STA/หัวข้อ',3:'เขียว · ขอบผิวทาง',4:'ฟ้า · JOB',5:'น้ำเงิน · ROW/ผนัง',6:'ม่วง · เส้นเน้น',7:'ขาว/ดำ · กรอบ เส้นหลัก ข้อความ',8:'เทาเข้ม · เส้นรอง',9:'เทาอ่อน · เส้นบาง/กริด',10:'(สำรอง) เส้นหนาพิเศษ 0.50',20:'(สำรอง) เส้นหนา 0.40',30:'ส้ม · พื้นที่/ลายแรเงา',34:'น้ำตาล · เส้นชั้น/พื้นหลัง'};
+function ctbWidth(i){return CTB_W[i]!=null?CTB_W[i]:.18}
+function ctbTable(){return Array.from({length:255},(_,k)=>[k+1,ctbWidth(k+1),CTB_NOTE[k+1]||''])}
+function ctbAdler(u){let a=1,b=0;for(let i=0;i<u.length;i++){a=(a+u[i])%65521;b=(b+a)%65521}return((b<<16)|a)>>>0}
+async function ctbZlib(u){try{if(typeof CompressionStream!=='undefined'){const r=new Response(new Blob([u]).stream().pipeThrough(new CompressionStream('deflate')));return new Uint8Array(await r.arrayBuffer())}}catch(e){}
+  const out=[0x78,0x01];for(let p=0;p<u.length||p===0;p+=65535){const n=Math.min(65535,u.length-p),last=p+n>=u.length;out.push(last?1:0,n&255,n>>8,(~n)&255,((~n)>>8)&255);for(let i=0;i<n;i++)out.push(u[p+i]);if(last)break}
+  const ad=ctbAdler(u);out.push(ad>>>24&255,ad>>>16&255,ad>>>8&255,ad&255);return Uint8Array.from(out)}
+async function ctbBuild(){const L=[],W=t=>L.push(t);
+  W('description="SurveyField 0.09-0.50 mm"');W('aci_table_available=TRUE');W('scale_factor=1.000000');W('apply_factor=FALSE');W('custom_lineweight_display_units=0');
+  W('aci_table{');for(let i=0;i<255;i++)W(' '+i+'="Color_'+(i+1));W('}');
+  W('custom_lineweight_table{');CTB_LW.forEach((w,i)=>W(' '+i+'='+w.toFixed(6)));W('}');
+  W('plot_style{');for(let i=0;i<255;i++){const w=ctbWidth(i+1),li=CTB_LW.findIndex(x=>Math.abs(x-w)<1e-6);
+    W(' '+i+'{');W('  name="Color_'+(i+1)+'"');W('  localized_name="Color_'+(i+1)+'"');W('  description=""');W('  color=-1');W('  mode_color=-1');W('  color_policy=1');W('  physical_pen_number=0');W('  virtual_pen_number=0');W('  screen=100');W('  linepattern_size=0.500000');W('  linetype=31');W('  adaptive_linetype=TRUE');W('  lineweight='+li);W('  fill_style=73');W('  end_style=4');W('  join_style=5');W(' }')}
+  W('}');
+  const body=Uint8Array.from((L.join('\n')+'\n').split('').map(c=>c.charCodeAt(0)&255)),z=await ctbZlib(body),hd='PIAFILEVERSION_2.0,CTBVER1,compress\r\npmzlibcodec',out=new Uint8Array(hd.length+12+z.length);
+  for(let i=0;i<hd.length;i++)out[i]=hd.charCodeAt(i);const dv=new DataView(out.buffer);dv.setUint32(hd.length,ctbAdler(z),true);dv.setUint32(hd.length+4,body.length,true);dv.setUint32(hd.length+8,z.length,true);out.set(z,hd.length+12);
+  return new Blob([out],{type:'application/octet-stream'})}
+function lwReadme(){return ['','Lineweight / Linetype ของทุก Layer (ใช้กับ plot style monochrome.ctb):','  monochrome.ctb พิมพ์ดำทั้งหมดและใช้ความหนาเส้นของ Layer จึงต้องตั้งที่ Layer','  - ATTACH_IMAGES.scr / SF_LAYER_STYLE.scr : ตั้ง Lineweight ตามสี Layer (0.09-0.50 มม.) + Linetype (_D=DASHED, _DD=CENTER) + LWDISPLAY=1 + LTSCALE=N/1000 อัตโนมัติ (ใช้ได้ทั้ง AutoCAD และ LT)','  - SFLW.lsp : ทำเรื่องเดียวกันด้วยคำสั่ง SFLW (APPLOAD แล้วพิมพ์ SFLW) ใช้กับ DXF ใดๆ ของแอป','  - ข้อความ (Layer *_T<สี>) = 0.18 มม.'].join('\r\n')}
+function ctbReadme(){return ['','ไฟล์ Plot style (.ctb): SurveyField_0.09-0.50mm.ctb','  ใช้กำหนดความหนาเส้นตามสี (ACI) ของ Layer ที่ DXF ใช้ — คงสีเดิมของเส้นไว้ (Use object color)',
+ '  วิธีใช้: พิมพ์ STYLESMANAGER ใน AutoCAD แล้วคัดลอกไฟล์ .ctb ใส่โฟลเดอร์ที่เปิดขึ้น -> PAGESETUP/PLOT เลือก Plot style table เป็นไฟล์นี้ (ติ๊ก Display plot styles)',
+ '  ความหนาเส้นตามสี (มม.):'].concat(ctbTable().filter(r=>CTB_NOTE[r[0]]).map(r=>'    ACI '+String(r[0]).padStart(3)+' = '+r[1].toFixed(2)+'  '+r[2])).concat(['    สีอื่นๆ (ACI 11-249 ที่ไม่ได้ระบุ) = 0.18 ; เทา 250-255 = 0.09-0.18','  หมายเหตุ: .ctb แยกความหนาตาม "สี" ไม่ใช่ตามชื่อ Layer — Layer ที่สีเดียวกัน (เช่น เส้นกับข้อความสีขาว) จะได้ความหนาเท่ากัน ถ้าต้องการแยก ให้เปลี่ยนสี Layer นั้นในแท็บ Layer ของ AutoCAD','  ไม่ได้ทดสอบกับ AutoCAD จริง: ถ้าเปิดแล้วขึ้นว่าไฟล์ผิดพลาด แจ้งกลับ และใช้ตารางด้านบนตั้งค่าเองใน Plot Style Table Editor ได้']).join('\r\n')}
+
 // ===== v198: ชุด DXF + ภาพพื้นหลังต่อแผ่น + สคริปต์ AutoCAD (.scr) แนบภาพเข้ากรอบ =====
 async function cadImgPack(N,utmOn,jobs,osm,want){
   await xsPrepFront();const sheets=xsSheets(want);
-  const r=dxfBuild({th:N*0.0025,N,utm:utmOn,jobs,osm,sheets});if(!r)return null;
+  const r=dxfBuild({th:N*0.0025,N,utm:utmOn,jobs,osm,sheets});if(!r)return null;const dxfText0=r.text;
   const pl=(r.shInfo&&r.shInfo.place)||[],f3=v=>(Math.round(v*1000)/1000).toString(),files=[],rows=[];
-  const scr=['IMAGEFRAME','0','-LAYER','M','SHEET_IMG','C','8','SHEET_IMG',''];
+  const scr=sfStyleLines(dxfText0,N).concat(['IMAGEFRAME','0','-LAYER','M','SHEET_IMG','C','8','SHEET_IMG','']);
   for(const p of pl){const sh=sheets.find(q=>q.n===p.n);if(!sh)continue;const vb=sh.svg.viewBox.baseVal,pw=3508,ph=Math.round(pw*vb.height/vb.width);
     const b=await xsRaster(sh.svg,{w:pw,h:ph},'image/png');if(!b)continue;
     const fn='SHEET_'+p.n+'.png',ux=p.x,uy=p.y-vb.height*p.k,sc=vb.width*p.k/pw;
@@ -6042,16 +6084,17 @@ async function cadImgPack(N,utmOn,jobs,osm,want){
    '   วิธีที่นิยม: พิมพ์ที่ภาพเต็ม -> ปิด (OFF) Layer เส้น DXF ; หรือใช้ภาพเป็นแบบอ้างอิงตอนแก้ไข แล้ว FREEZE Layer SHEET_IMG ตอนพิมพ์',
    '5) ถ้าสคริปต์ไม่ทำงานในเวอร์ชันของคุณ (ลำดับคำถามต่างกัน) ให้ใช้คำสั่ง -IMAGE (หรือ IMAGEATTACH) เองด้วยค่าด้านล่าง','',
    'ไฟล์ภาพ | จุดแทรก (มุมซ้ายล่าง) | มาตราส่วนภาพ (หน่วยวาด/พิกเซล) | มุมหมุน','-'.repeat(60)].concat(rows);
-  return{dxf:r.text,files,scr:scr.join('\r\n')+'\r\n',readme:readme.join('\r\n')+'\r\n',n:files.length,r}}
+  return{dxf:r.text,files,scr:scr.join('\r\n')+'\r\n',readme:readme.join('\r\n')+'\r\n'+ctbReadme()+'\r\n'+lwReadme()+'\r\n',n:files.length,r}}
 window.cadImgDl=async function(bt){const old=bt.textContent;try{
   const N=Math.max(100,gnum($('xsN').value,1000)),utmOn=$('xsCoord').value==='utm';if(utmOn&&!G().mp){toast('ยังไม่มีพิกัดจุดเริ่มต้นสายทาง — กรอกก่อน หรือเลือกพิกัดท้องถิ่น',true);return}
   bt.disabled=true;bt.textContent='กำลังสร้างภาพและสคริปต์…';
   const want={plan:$('xdPlan').checked,prof:$('xdProf').checked,sec:$('xdSec').checked,cover:$('xdCover').checked,map:$('xdMap').checked};
   const R_=await cadImgPack(N,utmOn,$('xsJobs').checked,$('xsOsm').checked,want);if(!R_){problem('PLAN_EMPTY');return}
-  if(!R_.n){dl(new Blob([R_.dxf],{type:'application/dxf'}),fname()+'_PLAN.dxf');toast('✔ ส่งออก DXF แผนผังแล้ว (ไม่ได้ติ๊กเลือกแผ่นแบบ จึงไม่มีภาพพื้นหลัง)');return}
+  if(!R_.n){sfDl(R_.dxf,fname()+'_PLAN',N);toast('✔ ส่งออก DXF แผนผังแล้ว (ไม่ได้ติ๊กเลือกแผ่นแบบ จึงไม่มีภาพพื้นหลัง)');return}
   if(!window.JSZip){problem('ZIP_LIB');return}
-  const z=new JSZip();z.file(fname()+'_SHEETS.dxf',R_.dxf);R_.files.forEach(([n,b])=>z.file(n,b));z.file('ATTACH_IMAGES.scr',R_.scr);z.file('README_อ่านก่อน.txt','\ufeff'+R_.readme);
+  const z=new JSZip();z.file(fname()+'_SHEETS.dxf',R_.dxf);R_.files.forEach(([n,b])=>z.file(n,b));z.file('ATTACH_IMAGES.scr',R_.scr);z.file('SF_LAYER_STYLE.scr',sfStyleScr(R_.dxf,N));z.file('SFLW.lsp',SFLW_LSP);z.file('SurveyField_0.09-0.50mm.ctb',await ctbBuild());z.file('README_อ่านก่อน.txt','\ufeff'+R_.readme);
   dlReady(await z.generateAsync({type:'blob'}),fname()+'_DXF_ภาพพื้นหลัง_สคริปต์.zip');toast('✔ สร้างชุด DXF + ภาพ '+R_.n+' แผ่น + สคริปต์ .scr แล้ว')}catch(e){problem('EXPORT_FAIL',e&&e.message)}finally{bt.disabled=false;bt.textContent=old}};
+if($('ctbBtn'))$('ctbBtn').onclick=async()=>{try{dl(await ctbBuild(),'SurveyField_0.09-0.50mm.ctb');toast('✔ สร้างไฟล์ .ctb แล้ว — วางในโฟลเดอร์ Plot Styles ของ AutoCAD (พิมพ์ STYLESMANAGER)')}catch(e){problem('EXPORT_FAIL',e&&e.message)}};
 if($('xsDxfGo'))$('xsDxfGo').onclick=async()=>{await showTab('t3');const e=$('xsDxfImg');if(e)e.scrollIntoView({block:'center'})};
 ['xsDxfImg','xsDxfImg2'].forEach(i=>{const e=$(i);if(e)e.onclick=()=>cadImgDl(e)});
 
