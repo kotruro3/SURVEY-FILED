@@ -422,7 +422,7 @@ body.loc{padding-bottom:70px}#locBar button{padding:9px 16px;border-radius:8px;b
   <div class="card" style="margin-top:12px"><h3 style="margin:0 0 6px">📤 ส่งออกแบบ PLAN / PROFILE / SECTION</h3>
    <div class="mute">ส่งออกจากแผ่นที่แสดงด้านบน (ใช้ Title block จากแท็บ ① DATA PROJECT)</div>
    <div style="font-weight:700;margin-top:8px">🖼 1) ไฟล์รูปภาพ (นำไปทำ Presentation / เอกสาร)</div>
-   <div class="bar" style="gap:6px 18px;margin:6px 0"><label class="mck"><input type="checkbox" id="xsPlan" checked><span>แผ่น PLAN</span></label><label class="mck"><input type="checkbox" id="xsProf" checked><span>แผ่น PROFILE</span></label><label class="mck"><input type="checkbox" id="xsSec" checked><span>แผ่น SECTION</span></label></div>
+   <div class="bar" style="gap:6px 18px;margin:6px 0"><label class="mck"><input type="checkbox" id="xsPlan" checked><span>แผ่น PLAN</span></label><label class="mck"><input type="checkbox" id="xsProf" checked><span>แผ่น PROFILE</span></label><label class="mck"><input type="checkbox" id="xsSec" checked><span>แผ่น SECTION</span></label><label class="mck"><input type="checkbox" id="xsCover" checked><span>แผ่นปก</span></label><label class="mck"><input type="checkbox" id="xsMap" checked><span>แผนที่สังเขป</span></label></div>
    <div class="grid g3"><div><label>ขนาดกระดาษ / สไลด์</label><select id="xsPaper"></select></div><div><label>ความละเอียด</label><select id="xsRes"></select></div><div><label>ชนิดไฟล์</label><select id="xsFmt"><option value="png">PNG (คมชัด)</option><option value="jpg">JPG (ไฟล์เล็ก)</option></select></div></div>
    <div class="mute" id="xsInfo" style="margin:4px 0"></div>
    <div class="bar"><button class="b" id="xsImg">⬇ ดาวน์โหลดรูปภาพ</button></div>
@@ -431,9 +431,9 @@ body.loc{padding-bottom:70px}#locBar button{padding:9px 16px;border-radius:8px;b
    <div class="grid g2"><div><label>พิกัดจุดเริ่มต้นสายทาง (สำหรับ UTM จริง · วางจาก Google Maps)</label><input id="xsLL" placeholder="13.7563, 100.5018"></div><div><label>&nbsp;</label><div class="bar" style="margin:0"><select id="xsLLSel" style="width:auto"></select><button class="b ghost sm" id="xsLLClr" style="color:#b3261e">ล้างพิกัด</button></div></div></div>
    <div class="bar" style="gap:6px 18px;margin:6px 0"><label class="mck"><input type="checkbox" id="xsJobs" checked><span>รวมรายการงาน (JOB) ตาม STA</span></label><label class="mck"><input type="checkbox" id="xsOsm" checked><span>รวมข้อมูลสภาพแวดล้อม OSM (ต้องมีพิกัดจุดเริ่มต้นสายทางและดึงข้อมูลไว้แล้ว)</span></label></div>
    <div style="font-weight:700;margin-top:6px">แผ่นแบบที่แปลงจากภาพ (วางต่อใต้แผนผังจริงในไฟล์เดียวกัน)</div>
-   <div class="bar" style="gap:6px 18px;margin:4px 0"><label class="mck"><input type="checkbox" id="xdPlan" checked><span>แผ่น PLAN (กรอบ · Legend · Title block)</span></label><label class="mck"><input type="checkbox" id="xdProf" checked><span>แผ่น PROFILE (ระดับ ELEVATION · ตาราง)</span></label><label class="mck"><input type="checkbox" id="xdSec" checked><span>แผ่น SECTION (รูปตัด) + แผ่นระบายน้ำ (ผัง STA / PROFILE / PLAN+PROFILE) · ขนาดกรอบตามกระดาษ A4/A3 ของโครงการ และมาตราส่วน H ที่ตั้งไว้ในแต่ละแผ่น</span></label></div>
+   <div class="bar" style="gap:6px 18px;margin:4px 0"><label class="mck"><input type="checkbox" id="xdPlan" checked><span>แผ่น PLAN (กรอบ · Legend · Title block)</span></label><label class="mck"><input type="checkbox" id="xdProf" checked><span>แผ่น PROFILE (ระดับ ELEVATION · ตาราง)</span></label><label class="mck"><input type="checkbox" id="xdSec" checked><span>แผ่น SECTION (รูปตัด) + แผ่นระบายน้ำ (ผัง STA / PROFILE / PLAN+PROFILE) · ขนาดกรอบตามกระดาษ A4/A3 ของโครงการ และมาตราส่วน H ที่ตั้งไว้ในแต่ละแผ่น</span></label><label class="mck"><input type="checkbox" id="xdCover" checked><span>แผ่นปก (A4)</span></label><label class="mck"><input type="checkbox" id="xdMap" checked><span>แผนที่สังเขป (A4 · เส้น/ข้อความ — พื้นหลังภาพแผนที่ไม่ถูกแปลง)</span></label></div>
    <div class="mute">แต่ละแผ่นแปลงเป็นเส้นและข้อความที่แก้ไขได้ (แยก Layer ตามประเภท/สี) ขนาด A3 ที่มาตราส่วนพิมพ์ 1:N ตามช่องด้านบน · พื้นสี/ลายแรเงา/รูป LOGO ไม่ถูกแปลง (เหลือเฉพาะเส้นขอบและข้อความ) · ไม่ติ๊ก = ได้เฉพาะแผนผังจริงแบบเดิม</div>
-   <div class="bar"><button class="b" id="xsDxf">⬇ ดาวน์โหลด .dxf</button><button class="b" id="xsDxfSplit" style="background:#1565c0">⬇ แยกไฟล์ DXF ทีละแผ่น (.zip)</button></div>
+   <div class="bar"><button class="b" id="xsDxf">⬇ ดาวน์โหลด .dxf</button><button class="b" id="xsDxfSplit" style="background:#1565c0">⬇ แยกไฟล์ DXF ทีละแผ่น (.zip)</button><button class="b" id="xsDxfImg" style="background:#00695c" title="DXF + ภาพพื้นหลังแต่ละแผ่น + สคริปต์ .scr ให้ AutoCAD แนบภาพเข้ากรอบอัตโนมัติ">⬇ DXF + ภาพพื้นหลัง + สคริปต์ AutoCAD (.zip)</button></div>
    <div class="mute">ไฟล์เป็น 2 มิติ แยกเลเยอร์ (แนวทาง, ขอบผิวทาง, ROW, STA, สภาพแวดล้อม, วัตถุสำรวจ, JOB ฯลฯ) · SketchUp ฟรีรุ่นเว็บนำเข้า DXF ไม่ได้ ต้องเป็น SketchUp Pro หรือเปิดใน AutoCAD แล้วบันทึกเป็น DWG</div></div>
   <div class="bar" style="margin:14px 0"><button class="b" id="xsNext">ขั้นตอนถัดไป → ⑤ MAKE JOB</button></div>
 </section>
@@ -1125,7 +1125,7 @@ async function pkgZip(){
     if(np)pf.file('index.csv','\ufeff'+rows.join('\r\n'));
     const gis=f.folder('03_GIS');if(features().length){gis.file(base+'.kml',kmlStr());gis.file(base+'.geojson',geojsonStr())}
     try{if(maGet()){const mb=await mmPngBlob();if(mb)f.folder('04_PLAN').file(base+'_MAP.png',mb)}}catch(e){}
-     try{const N=Math.max(100,gnum(($('xsN')||{}).value,1000)),utmOn=(($('xsCoord')||{}).value==='utm')&&!!G().mp,want={plan:true,prof:true,sec:true},sheets=xsSheets(want),dx=dxfBuild({th:N*0.0025,N,utm:utmOn,jobs:$('xsJobs')?$('xsJobs').checked:true,osm:$('xsOsm')?$('xsOsm').checked:true,sheets});if(dx)f.folder('06_CAD').file(base+'_PLAN'+(sheets.length?'_SHEETS_รวมทุกแผ่น':'')+'.dxf',dx.text);if(dx&&sheets.length){const sf=f.folder('06_CAD').folder('แยกตามแผ่น');dxfPerSheet(N,utmOn,false,false).forEach(x=>sf.file(base+'_'+x.n+'.dxf',x.text))}else f.folder('06_CAD').file('DXF_ไม่ถูกสร้าง.txt','ยังไม่มีข้อมูลสายทาง (STA) จึงไม่สามารถสร้างไฟล์ DXF ได้')}catch(e){try{f.folder('06_CAD').file('DXF_ผิดพลาด.txt',String(e&&e.message||e))}catch(_){}}
+     try{const N=Math.max(100,gnum(($('xsN')||{}).value,1000)),utmOn=(($('xsCoord')||{}).value==='utm')&&!!G().mp,want={plan:true,prof:true,sec:true,cover:true,map:true},sheets=(await xsPrepFront(),xsSheets(want)),dx=dxfBuild({th:N*0.0025,N,utm:utmOn,jobs:$('xsJobs')?$('xsJobs').checked:true,osm:$('xsOsm')?$('xsOsm').checked:true,sheets});if(dx)f.folder('06_CAD').file(base+'_PLAN'+(sheets.length?'_SHEETS_รวมทุกแผ่น':'')+'.dxf',dx.text);if(dx&&sheets.length){const sf=f.folder('06_CAD').folder('แยกตามแผ่น');dxfPerSheet(N,utmOn,false,false).forEach(x=>sf.file(base+'_'+x.n+'.dxf',x.text))}else f.folder('06_CAD').file('DXF_ไม่ถูกสร้าง.txt','ยังไม่มีข้อมูลสายทาง (STA) จึงไม่สามารถสร้างไฟล์ DXF ได้')}catch(e){try{f.folder('06_CAD').file('DXF_ผิดพลาด.txt',String(e&&e.message||e))}catch(_){}}
      try{const g0=G();const ps=profSvgs(g0);if(ps.length){let n=0;for(const x of ps){const d=new DOMParser().parseFromString(x,'image/svg+xml').documentElement,b=await svgToPng(d);if(b)f.folder('04_PLAN').file(base+'_PROFILE_'+(++n)+'.png',b)}f.file(base+'_PROFILE.csv',profCsv(g0))}}catch(e){}
      const pbs=await pngBlobs();pbs.forEach((pb,i)=>f.folder('04_PLAN').file(base+'_PLAN'+(pbs.length>1?'_'+(i+1):'')+'.png',pb));
      try{const B=await bookPages(),p4=f.folder('04_PLAN'),pn=(a)=>a.length?pdfFromJpgs(a):null;
@@ -3356,7 +3356,7 @@ function dxfFinal(ents,layers){const MAX=230,out=[];let nSplit=0,i=0;
   ents.length=0;out.forEach(x=>ents.push(x));
   for(let k=0;k<ents.length;k++){if(/^8\n/.test(ents[k])){const n=ents[k].slice(2);if(!layers[n])layers[n]={c:7,lt:'CONTINUOUS'}}}
   return nSplit}
-function dxfPerSheet(N,utmOn,jobs,osm){const sheets=xsSheets({plan:true,prof:true,sec:true}),out=[];
+function dxfPerSheet(N,utmOn,jobs,osm){const sheets=xsSheets({plan:true,prof:true,sec:true,cover:!$('xdCover')||$('xdCover').checked,map:!$('xdMap')||$('xdMap').checked}),out=[];
   sheets.forEach(sh=>{try{const r=dxfBuild({th:N*0.0025,N,utm:utmOn,jobs,osm,sheets:[sh],only:true});if(r)out.push({n:sh.n,text:r.text})}catch(e){}});return out}
 function dxfBuild(op){
   const g=G();compilePL(g);const s0=parseSta(g.sta0)||0,len=Math.max(0,(g._end!=null?g._end:s0)-s0);if(!(len>0))return null;
@@ -3436,10 +3436,10 @@ function dxfBuild(op){
   tx(lay('TITLE',7),tbx,'โครงการ: '+(S.proj.name||'-')+'   สายทาง: '+(S.proj.route||'-')+(locText()?'   ที่ตั้ง: '+locText():''),H*1.3);tx('TITLE',[tbx[0],tbx[1]-H*2],'หน่วยงาน: '+(S.proj.agency||'-')+'   รหัส: '+(S.code||'-')+'   STA '+fmtSta(s0)+' - '+fmtSta(s0+len),H);
   tx('TITLE',[tbx[0],tbx[1]-H*3.7],'พิกัด: '+(ox?('UTM โซน '+zone+' (WGS84) หน่วยเมตร'):'พิกัดท้องถิ่น (จุดเริ่ม = 0,0 ทิศเหนือ = +Y)')+'   สร้างจาก Survey Field '+APPVER+'   '+new Date().toISOString().slice(0,10),H*.8);
   // ---- v46: แผ่นแบบ (PLAN-sheet / PROFILE / SECTION) แปลงจาก SVG เป็นเส้น+ข้อความ DXF ----
-  let shInfo=null;
+  let shInfo=null;const place=[];
   if(op.sheets&&op.sheets.length){
     if(op.only){ents.length=0;Object.keys(layers).forEach(k=>delete layers[k]);ox=0;oy=0;zone=''}
-    const NN=op.N||1000,PW=(PAPERS[paperId()]||PAPERS.A3).mm[0]/1000,shK=sh=>{const n=+(sh.svg&&sh.svg.getAttribute&&sh.svg.getAttribute('data-hn'));return PW*(n>0?n:NN)/1485},k=shK({}),gap=NN*0.04;
+    const NN=op.N||1000,PW=(PAPERS[paperId()]||PAPERS.A3).mm[0]/1000,shK=sh=>{const n=+(sh.svg&&sh.svg.getAttribute&&sh.svg.getAttribute('data-hn'));if(sh&&sh.mmw)return sh.mmw/1000*NN/sh.vw;return PW*(n>0?n:NN)/1485},k=shK({}),gap=NN*0.04;
     const ACI=[[1,255,0,0],[2,255,255,0],[3,0,200,0],[4,0,200,200],[5,0,0,255],[6,255,0,255],[7,0,0,0],[8,128,128,128],[9,192,192,192],[30,255,127,0],[34,150,100,40]];
     const hex=s=>{s=String(s||'').trim().toLowerCase();let m=s.match(/^#([0-9a-f]{3})$/);if(m)s='#'+m[1].split('').map(c=>c+c).join('');m=s.match(/^#([0-9a-f]{6})$/);if(m){const n=parseInt(m[1],16);return[n>>16,n>>8&255,n&255]}const nm={black:[0,0,0],red:[255,0,0],blue:[0,0,255],green:[0,128,0],gray:[128,128,128],grey:[128,128,128],orange:[255,165,0]};return nm[s]||null};
     const aciOf=s=>{const c=hex(s);if(!c)return 7;let b=7,bd=1e9;ACI.forEach(a=>{const d=(a[1]-c[0])**2+(a[2]-c[1])**2+(a[3]-c[2])**2;if(d<bd){bd=d;b=a[0]}});if(c[0]+c[1]+c[2]<160)return 7;return b};
@@ -3498,13 +3498,13 @@ function dxfBuild(op){
       walk(svg,[1,0,0,1,0,0],null);
       const Lb=lay('SHEET_LABEL',2,'CONTINUOUS');const lq=wp(X0,Y0+H*1.2);W(0,'TEXT');W(8,Lb);W(7,dxfSt(sh.n.replace('_',' ')));W(10,f(lq[0]));W(20,f(lq[1]));W(30,0);W(40,f(H*1.8));W(1,dxfStr(sh.n.replace('_',' ')));
     };
-    const types=[['PLAN','PLAN_SHEET'],['PROFILE','PROFILE'],['SECTION','SECTION'],['DRAIN_STA_PLAN','DRAIN_STA_PLAN'],['DRAIN_PROFILE','DRAIN_PROFILE'],['DRAIN_PLAN_PROFILE','DRAIN_PLAN_PROFILE'],['DETAIL','DETAIL']];let rowY=op.only?1050*shK(op.sheets[0]):bnd[1]-gap*2;
+    const types=[['COVER','COVER'],['MAP','MAP_SHEET'],['PLAN','PLAN_SHEET'],['PROFILE','PROFILE'],['SECTION','SECTION'],['DRAIN_STA_PLAN','DRAIN_STA_PLAN'],['DRAIN_PROFILE','DRAIN_PROFILE'],['DRAIN_PLAN_PROFILE','DRAIN_PLAN_PROFILE'],['DETAIL','DETAIL']];let rowY=op.only?(op.sheets[0].vh||1050)*shK(op.sheets[0]):bnd[1]-gap*2;
     types.forEach(([tp,pre])=>{const L=op.sheets.filter(s=>s.n.indexOf(tp)===0);if(!L.length)return;const Y0=rowY;
       let yy=Y0,x=op.only?0:bnd[0],rowH=0,col=0;
-      L.forEach(sh=>{const kk=shK(sh),w=1485*kk,h=1050*kk;const gp=w*.05;if(col>=3){col=0;x=bnd[0];yy-=rowH+gp;rowH=0}
-        emitSheet(sh,pre,x,yy);x+=w+gp;rowH=Math.max(rowH,h);col++});
+      L.forEach(sh=>{const kk=shK(sh),w=(sh.vw||1485)*kk,h=(sh.vh||1050)*kk;const gp=w*.05;if(col>=3){col=0;x=bnd[0];yy-=rowH+gp;rowH=0}
+        place.push({n:sh.n,x:x,y:yy,k:kk});emitSheet(sh,pre,x,yy);x+=w+gp;rowH=Math.max(rowH,h);col++});
       rowY=yy-rowH-gap});
-    shInfo={n:op.sheets.length,cnt};
+    shInfo={n:op.sheets.length,cnt,place};
   }
   // ---- ประกอบไฟล์
   const o=[];const P=(c,v)=>o.push(c+'\n'+v);
@@ -5983,7 +5983,13 @@ function mhInit(){if($('mhCard').dataset.ok){mhPrev();return}$('mhCard').dataset
   mhPrev()}
 {const _s=showTab;showTab=async function(t){const r=await _s.apply(this,arguments);if(t==='t3')try{mhInit()}catch(e){console.error(e)}return r}}
 {const _p=svgToPng;svgToPng=async function(s){await ixPrep(s);return _p.apply(this,arguments)};const _j=svgToJpg;svgToJpg=async function(s){await ixPrep(s);return _j.apply(this,arguments)}}
-function xsSheets(w){const want=w||{plan:$('xsPlan').checked,prof:$('xsProf').checked,sec:$('xsSec').checked},out=[];let sv=[];try{renderPlan();sv=planSvgs()}catch(e){}
+// v197: แผ่นปก + แผนที่สังเขป (A4 แนวนอน 1123x794) ใส่ร่วมในชุดแผ่นที่ส่งออก
+async function xsPrepFront(){const par=t=>new DOMParser().parseFromString(t,'image/svg+xml').documentElement,r=[];
+  try{r.push({n:'COVER',svg:par(coverSvg()),vw:1123,vh:794,mmw:297})}catch(e){}
+  try{if(maGet()){await renderMapSheet();const m=mmSvgStr();if(m)r.push({n:'MAP_SHEET',svg:par(m),vw:1123,vh:794,mmw:297})}}catch(e){}
+  window._xsFront=r;return r}
+function xsSheets(w){const want=w||{plan:$('xsPlan').checked,prof:$('xsProf').checked,sec:$('xsSec').checked,cover:!$('xsCover')||$('xsCover').checked,map:!$('xsMap')||$('xsMap').checked},out=[];let sv=[];try{renderPlan();sv=planSvgs()}catch(e){}
+  (window._xsFront||[]).forEach(x=>{if((x.n==='COVER'&&want.cover)||(x.n==='MAP_SHEET'&&want.map))out.push(x)});
   if(want.plan){let pn=0;sv.filter(s=>!s.classList.contains('secsheet')).forEach(s=>{try{if(!s.dataset.ov&&window.PLANM&&PLANM.N)s.setAttribute('data-hn',PLANM.N)}catch(e){}}),sv.filter(s=>!s.classList.contains('secsheet')).forEach(s=>out.push({n:s.dataset.ov?'PLAN_OVERVIEW':'PLAN_'+(++pn),svg:s}))};
   if(want.prof){try{profSvgs(G()).forEach((x,i)=>out.push({n:'PROFILE_'+(i+1),svg:new DOMParser().parseFromString(x,'image/svg+xml').documentElement}))}catch(e){}}
   if(want.sec){sv.filter(s=>s.classList.contains('secsheet')&&!s.classList.contains('drsheet')&&!s.classList.contains('drcomb')&&!s.classList.contains('ixsheet')).forEach((s,i)=>out.push({n:'SECTION_'+(i+1),svg:s}));sv.filter(s=>s.classList.contains('ixsheet')).forEach((s,i)=>out.push({n:'DETAIL_'+(i+1),svg:s}));{sv.filter(s=>s.classList.contains('drcomb')).forEach((s,i)=>out.push({n:'DRAIN_PLAN_PROFILE_'+(i+1),svg:s}))};sv.filter(s=>s.classList.contains('drsheet')&&!s.classList.contains('drplan')).forEach((s,i)=>out.push({n:'DRAIN_PROFILE_'+(i+1),svg:s}));sv.filter(s=>s.classList.contains('drplan')).forEach((s,i)=>out.push({n:'DRAIN_STA_PLAN_'+(i+1),svg:s}))}return out}
@@ -5997,7 +6003,7 @@ function xsInit(){const P=$('xsPaper');if(P.dataset.ok)return;P.dataset.ok=1;P.i
 function xsLLFill(){const m=G().mp,i=$('xsLL');if(i&&document.activeElement!==i)i.value=m?m.lat.toFixed(6)+', '+m.lon.toFixed(6):'';
   const s=$('xsLLSel');if(s)s.innerHTML='<option value="">เติมจาก…</option>'+(maGet()?'<option value="a">ศูนย์กลางบริเวณก่อสร้าง</option>':'')+sitesGet().map((x,i)=>`<option value="s${i}">จุดที่ตั้ง ${i+1}${x.name?' · '+esc(x.name):''}</option>`).join('')}
 function xsSetStart(la,lo){const g=G();if(la==null){g.mp=null}else g.mp={lat:la,lon:lo};save(true);xsLLFill()}
-$('xsImg').onclick=async()=>{const sh=xsSheets();if(!sh.length){toast('ไม่มีแผ่นให้ส่งออก — ติ๊กเลือกชุดแผ่น และตรวจว่ามีข้อมูล PLAN/PROFILE/SECTION แล้ว',true);return}
+$('xsImg').onclick=async()=>{await xsPrepFront();const sh=xsSheets();if(!sh.length){toast('ไม่มีแผ่นให้ส่งออก — ติ๊กเลือกชุดแผ่น และตรวจว่ามีข้อมูล PLAN/PROFILE/SECTION แล้ว',true);return}
   const bt=$('xsImg'),old=bt.textContent,z=xsSize(),jpg=$('xsFmt').value==='jpg',type=jpg?'image/jpeg':'image/png',ext=jpg?'.jpg':'.png';bt.disabled=true;
   try{const files=[];for(let i=0;i<sh.length;i++){bt.textContent='กำลังสร้างรูป '+(i+1)+' / '+sh.length+'…';const b=await xsRaster(sh[i].svg,z,type);if(!b)throw new Error('สร้างรูปไม่สำเร็จ');files.push([fname()+'_'+sh[i].n+'_'+$('xsPaper').value.toUpperCase()+'_'+z.w+'x'+z.h+ext,b])}
     if(files.length===1)dlReady(files[0][1],files[0][0]);
@@ -6006,11 +6012,41 @@ $('xsImg').onclick=async()=>{const sh=xsSheets();if(!sh.length){toast('ไม่
 $('xsLL').addEventListener('change',e=>{const v=e.target.value.trim();if(!v){xsSetStart(null);toast('ล้างพิกัดจุดเริ่มต้นสายทางแล้ว');return}const q=parseLL(v);if(!q){toast('อ่านพิกัดไม่ได้ — วางตัวเลข เช่น 13.7563, 100.5018 หรือลิงก์ Google Maps แบบยาว',true);return}xsSetStart(q.lat,q.lon);toast('✔ ตั้งพิกัดจุดเริ่มต้นสายทางแล้ว')});
 $('xsLLSel').onchange=e=>{const v=e.target.value;if(!v)return;const m=maGet(),p=v==='a'?m:sitesGet()[+v.slice(1)];if(p)xsSetStart(p.lat,p.lon!=null?p.lon:p.lon);e.target.value=''};
 $('xsLLClr').onclick=()=>{xsSetStart(null);toast('ล้างพิกัดจุดเริ่มต้นสายทางแล้ว')};
-$('xsDxf').onclick=()=>{try{const N=Math.max(100,gnum($('xsN').value,1000)),utmOn=$('xsCoord').value==='utm';if(utmOn&&!G().mp){toast('ยังไม่มีพิกัดจุดเริ่มต้นสายทาง — กรอกช่อง "พิกัดจุดเริ่มต้นสายทาง" ก่อน หรือเลือกพิกัดท้องถิ่น',true);return}
-  const want={plan:$('xdPlan').checked,prof:$('xdProf').checked,sec:$('xdSec').checked};const sheets=(want.plan||want.prof||want.sec)?xsSheets(want):[];const r=dxfBuild({th:N*0.0025,N,utm:utmOn,jobs:$('xsJobs').checked,osm:$('xsOsm').checked,sheets});if(!r){problem('PLAN_EMPTY');return}
+$('xsDxf').onclick=async()=>{try{await xsPrepFront();const N=Math.max(100,gnum($('xsN').value,1000)),utmOn=$('xsCoord').value==='utm';if(utmOn&&!G().mp){toast('ยังไม่มีพิกัดจุดเริ่มต้นสายทาง — กรอกช่อง "พิกัดจุดเริ่มต้นสายทาง" ก่อน หรือเลือกพิกัดท้องถิ่น',true);return}
+  const want={plan:$('xdPlan').checked,prof:$('xdProf').checked,sec:$('xdSec').checked,cover:$('xdCover').checked,map:$('xdMap').checked};const sheets=(want.plan||want.prof||want.sec||want.cover||want.map)?xsSheets(want):[];const r=dxfBuild({th:N*0.0025,N,utm:utmOn,jobs:$('xsJobs').checked,osm:$('xsOsm').checked,sheets});if(!r){problem('PLAN_EMPTY');return}
   dl(new Blob([r.text],{type:'application/dxf'}),fname()+'_PLAN'+(sheets.length?'_SHEETS':'')+'.dxf');toast('✔ ส่งออก DXF แล้ว · '+r.layers.length+' Layer · ยาว '+Math.round(r.len)+' ม.'+(sheets.length?' · แผ่นแบบ '+sheets.length+' แผ่น':'')+(r.zone?' · UTM '+r.zone:''))}catch(e){problem('EXPORT_FAIL',e&&e.message)}};
-$('xsDxfSplit').onclick=async()=>{const bt=$('xsDxfSplit'),old=bt.textContent;try{if(!window.JSZip){problem('ZIP_LIB');return}bt.disabled=true;bt.textContent='กำลังสร้าง…';const N=Math.max(100,gnum($('xsN').value,1000)),utmOn=$('xsCoord').value==='utm'&&!!G().mp,L=dxfPerSheet(N,utmOn,false,false);if(!L.length){toast('ไม่มีแผ่นให้ส่งออก — ตรวจว่ามีข้อมูล PLAN/PROFILE/SECTION แล้ว',true);return}const z=new JSZip();L.forEach(x=>z.file(fname()+'_'+x.n+'.dxf',x.text));dlReady(await z.generateAsync({type:'blob'}),fname()+'_DXF_แยกแผ่น_'+L.length+'.zip');toast('✔ ส่งออก DXF แยกแผ่น '+L.length+' ไฟล์')}catch(e){problem('EXPORT_FAIL',e&&e.message)}finally{bt.disabled=false;bt.textContent=old}};
+$('xsDxfSplit').onclick=async()=>{const bt=$('xsDxfSplit'),old=bt.textContent;try{if(!window.JSZip){problem('ZIP_LIB');return}bt.disabled=true;bt.textContent='กำลังสร้าง…';await xsPrepFront();const N=Math.max(100,gnum($('xsN').value,1000)),utmOn=$('xsCoord').value==='utm'&&!!G().mp,L=dxfPerSheet(N,utmOn,false,false);if(!L.length){toast('ไม่มีแผ่นให้ส่งออก — ตรวจว่ามีข้อมูล PLAN/PROFILE/SECTION แล้ว',true);return}const z=new JSZip();L.forEach(x=>z.file(fname()+'_'+x.n+'.dxf',x.text));dlReady(await z.generateAsync({type:'blob'}),fname()+'_DXF_แยกแผ่น_'+L.length+'.zip');toast('✔ ส่งออก DXF แยกแผ่น '+L.length+' ไฟล์')}catch(e){problem('EXPORT_FAIL',e&&e.message)}finally{bt.disabled=false;bt.textContent=old}};
 $('xsNext').onclick=()=>showTab('t1');
+// ===== v198: ชุด DXF + ภาพพื้นหลังต่อแผ่น + สคริปต์ AutoCAD (.scr) แนบภาพเข้ากรอบ =====
+async function cadImgPack(N,utmOn,jobs,osm,want){
+  await xsPrepFront();const sheets=xsSheets(want);if(!sheets.length)return null;
+  const r=dxfBuild({th:N*0.0025,N,utm:utmOn,jobs,osm,sheets});if(!r)return null;
+  const pl=(r.shInfo&&r.shInfo.place)||[],f3=v=>(Math.round(v*1000)/1000).toString(),files=[],rows=[];
+  const scr=['IMAGEFRAME','0','-LAYER','M','SHEET_IMG','C','8','SHEET_IMG',''];
+  scr.push('');
+  for(const p of pl){const sh=sheets.find(q=>q.n===p.n);if(!sh)continue;const vb=sh.svg.viewBox.baseVal,pw=3508,ph=Math.round(pw*vb.height/vb.width);
+    const b=await xsRaster(sh.svg,{w:pw,h:ph},'image/png');if(!b)continue;
+    const fn='SHEET_'+p.n+'.png',ux=p.x,uy=p.y-vb.height*p.k,sc=vb.width*p.k/pw;
+    files.push([fn,b]);rows.push(fn+'  | insertion point = '+f3(ux)+','+f3(uy)+'  | scale = '+sc.toPrecision(8)+'  | rotation = 0');
+    scr.push('-IMAGE','A',fn,f3(ux)+','+f3(uy),sc.toPrecision(8),'0','-DRAWORDER','L','','B')}
+  scr.push('-LAYER','S','0','','ZOOM','E','');
+  const readme=['คำแนะนำ: ใช้ภาพพื้นหลัง (แผนที่/สี/โลโก้) ร่วมกับ DXF ใน AutoCAD','',
+   '1) แตก ZIP นี้ทั้งหมดลงโฟลเดอร์เดียวกัน (DXF + ไฟล์ SHEET_*.png + ATTACH_IMAGES.scr)',
+   '2) เปิดไฟล์ .dxf ใน AutoCAD จากโฟลเดอร์นั้น (ให้ AutoCAD หาภาพเจอจากโฟลเดอร์เดียวกับไฟล์วาด)',
+   '3) พิมพ์คำสั่ง SCRIPT แล้วเลือก ATTACH_IMAGES.scr  -> ระบบแนบภาพทุกแผ่นเข้ากรอบ ใต้เส้น ที่ Layer SHEET_IMG',
+   '4) พิมพ์: Layer SHEET_IMG เปิด = เห็นภาพพื้นหลัง (ภาพมีเส้น/ข้อความซ้ำกับ DXF จึงควรลดความชัดภาพด้วย IMAGEADJUST หรือปิดบาง Layer ของ DXF)',
+   '   วิธีที่นิยม: พิมพ์ที่ภาพเต็ม -> ปิด (OFF) Layer เส้น DXF ; หรือใช้ภาพเป็นแบบอ้างอิงตอนแก้ไข แล้ว FREEZE Layer SHEET_IMG ตอนพิมพ์',
+   '5) ถ้าสคริปต์ไม่ทำงานในเวอร์ชันของคุณ (ลำดับคำถามต่างกัน) ให้ใช้คำสั่ง -IMAGE (หรือ IMAGEATTACH) เองด้วยค่าด้านล่าง','',
+   'ไฟล์ภาพ | จุดแทรก (มุมซ้ายล่าง) | มาตราส่วนภาพ (หน่วยวาด/พิกเซล) | มุมหมุน','-'.repeat(60)].concat(rows);
+  return{dxf:r.text,files,scr:scr.join('\r\n')+'\r\n',readme:readme.join('\r\n')+'\r\n',n:files.length,r}}
+$('xsDxfImg').onclick=async()=>{const bt=$('xsDxfImg'),old=bt.textContent;try{if(!window.JSZip){problem('ZIP_LIB');return}
+  const N=Math.max(100,gnum($('xsN').value,1000)),utmOn=$('xsCoord').value==='utm';if(utmOn&&!G().mp){toast('ยังไม่มีพิกัดจุดเริ่มต้นสายทาง — กรอกก่อน หรือเลือกพิกัดท้องถิ่น',true);return}
+  bt.disabled=true;bt.textContent='กำลังสร้างภาพและสคริปต์…';
+  const want={plan:$('xdPlan').checked,prof:$('xdProf').checked,sec:$('xdSec').checked,cover:$('xdCover').checked,map:$('xdMap').checked};
+  const R_=await cadImgPack(N,utmOn,$('xsJobs').checked,$('xsOsm').checked,want);if(!R_||!R_.n){toast('ไม่มีแผ่นให้ส่งออก — ติ๊กเลือกแผ่นใน "แผ่นแบบที่แปลงจากภาพ" ก่อน',true);return}
+  const z=new JSZip();z.file(fname()+'_SHEETS.dxf',R_.dxf);R_.files.forEach(([n,b])=>z.file(n,b));z.file('ATTACH_IMAGES.scr',R_.scr);z.file('README_อ่านก่อน.txt','\ufeff'+R_.readme);
+  dlReady(await z.generateAsync({type:'blob'}),fname()+'_DXF_ภาพพื้นหลัง_สคริปต์.zip');toast('✔ สร้างชุด DXF + ภาพ '+R_.n+' แผ่น + สคริปต์ .scr แล้ว')}catch(e){problem('EXPORT_FAIL',e&&e.message)}finally{bt.disabled=false;bt.textContent=old}};
+
 xsInit();
 
 // ===== v44 MAKE JOB : ฐานจากการสำรวจ STA + ค่าที่ใช้ออกแบบแทนค่าสำรวจ =====
