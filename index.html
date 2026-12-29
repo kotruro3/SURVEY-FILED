@@ -433,7 +433,7 @@ body.loc{padding-bottom:70px}#locBar button{padding:9px 16px;border-radius:8px;b
    <div style="font-weight:700;margin-top:6px">แผ่นแบบที่แปลงจากภาพ (วางต่อใต้แผนผังจริงในไฟล์เดียวกัน)</div>
    <div class="bar" style="gap:6px 18px;margin:4px 0"><label class="mck"><input type="checkbox" id="xdPlan" checked><span>แผ่น PLAN (กรอบ · Legend · Title block)</span></label><label class="mck"><input type="checkbox" id="xdProf" checked><span>แผ่น PROFILE (ระดับ ELEVATION · ตาราง)</span></label><label class="mck"><input type="checkbox" id="xdSec" checked><span>แผ่น SECTION (รูปตัด) + แผ่นระบายน้ำ (ผัง STA / PROFILE / PLAN+PROFILE) · ขนาดกรอบตามกระดาษ A4/A3 ของโครงการ และมาตราส่วน H ที่ตั้งไว้ในแต่ละแผ่น</span></label><label class="mck"><input type="checkbox" id="xdCover" checked><span>แผ่นปก (A4)</span></label><label class="mck"><input type="checkbox" id="xdMap" checked><span>แผนที่สังเขป (A4 · เส้น/ข้อความ — พื้นหลังภาพแผนที่ไม่ถูกแปลง)</span></label></div>
    <div class="mute">แต่ละแผ่นแปลงเป็นเส้นและข้อความที่แก้ไขได้ (แยก Layer ตามประเภท/สี) ขนาด A3 ที่มาตราส่วนพิมพ์ 1:N ตามช่องด้านบน · พื้นสี/ลายแรเงา/รูป LOGO ไม่ถูกแปลง (เหลือเฉพาะเส้นขอบและข้อความ) · ไม่ติ๊ก = ได้เฉพาะแผนผังจริงแบบเดิม</div>
-   <div class="bar"><button class="b" id="xsDxf">⬇ ดาวน์โหลด .dxf</button><button class="b" id="xsDxfSplit" style="background:#1565c0">⬇ แยกไฟล์ DXF ทีละแผ่น (.zip)</button><button class="b" id="xsDxfImg" style="background:#00695c" title="DXF + ภาพพื้นหลังแต่ละแผ่น + สคริปต์ .scr ให้ AutoCAD แนบภาพเข้ากรอบอัตโนมัติ">⬇ DXF + ภาพพื้นหลัง + สคริปต์ AutoCAD (.zip)</button></div>
+   <div class="bar"><button class="b" id="xsDxfImg" style="background:#00695c" title="DXF + ภาพพื้นหลังแต่ละแผ่น + สคริปต์ .scr ให้ AutoCAD แนบภาพเข้ากรอบอัตโนมัติ">⬇ DXF + ภาพพื้นหลัง + สคริปต์ AutoCAD (.zip)</button></div>
    <div class="mute">ไฟล์เป็น 2 มิติ แยกเลเยอร์ (แนวทาง, ขอบผิวทาง, ROW, STA, สภาพแวดล้อม, วัตถุสำรวจ, JOB ฯลฯ) · SketchUp ฟรีรุ่นเว็บนำเข้า DXF ไม่ได้ ต้องเป็น SketchUp Pro หรือเปิดใน AutoCAD แล้วบันทึกเป็น DWG</div></div>
   <div class="bar" style="margin:14px 0"><button class="b" id="xsNext">ขั้นตอนถัดไป → ⑤ MAKE JOB</button></div>
 </section>
@@ -572,6 +572,11 @@ body.loc{padding-bottom:70px}#locBar button{padding:9px 16px;border-radius:8px;b
     <h3 style="margin:0 0 8px">📦 แฟ้มโครงการ (แนะนำ — ไฟล์เดียวครบทุกอย่าง)</h3>
     <div class="mute">รวมทุกอย่างของโครงการนี้เป็น .zip เดียว แตกออกมาได้โฟลเดอร์ <b id="pkgName">SV01_ชื่อโครงการ</b> ภายในแยกเป็น 01_Excel · 02_Photos · 03_GIS · 04_PLAN · 05_Backup เก็บเข้า Google Drive โฟลเดอร์เดียวได้เลย</div>
     <div class="bar"><button class="b" id="pkgBtn">📦 ดาวน์โหลดแฟ้มโครงการ (.zip)</button></div>
+  </div>
+  <div class="card">
+    <h3 style="margin:0 0 8px">📐 DXF + ภาพพื้นหลัง + สคริปต์ AutoCAD</h3>
+    <div class="mute">ได้ .zip: ไฟล์ DXF ชุดแผ่น (รวมปก + แผนที่สังเขป) · ภาพพื้นหลังแต่ละแผ่น (PNG) · สคริปต์ ATTACH_IMAGES.scr แนบภาพเข้ากรอบอัตโนมัติใน AutoCAD · README วิธีใช้ — ใช้ค่ามาตราส่วน/ระบบพิกัด/ช่องติ๊กแผ่นที่ตั้งไว้ใน ④ STA → ส่งออก PLAN/PROFILE/SECTION</div>
+    <div class="bar"><button class="b" id="xsDxfImg2" style="background:#00695c">⬇ DXF + ภาพพื้นหลัง + สคริปต์ AutoCAD (.zip)</button><button class="b ghost" id="xsDxfGo">⚙ ไปตั้งค่า (④ STA)</button></div>
   </div>
   <div class="card">
     <h3 style="margin:0 0 8px">ส่งออกเป็น Excel</h3>
@@ -6012,14 +6017,14 @@ $('xsImg').onclick=async()=>{await xsPrepFront();const sh=xsSheets();if(!sh.leng
 $('xsLL').addEventListener('change',e=>{const v=e.target.value.trim();if(!v){xsSetStart(null);toast('ล้างพิกัดจุดเริ่มต้นสายทางแล้ว');return}const q=parseLL(v);if(!q){toast('อ่านพิกัดไม่ได้ — วางตัวเลข เช่น 13.7563, 100.5018 หรือลิงก์ Google Maps แบบยาว',true);return}xsSetStart(q.lat,q.lon);toast('✔ ตั้งพิกัดจุดเริ่มต้นสายทางแล้ว')});
 $('xsLLSel').onchange=e=>{const v=e.target.value;if(!v)return;const m=maGet(),p=v==='a'?m:sitesGet()[+v.slice(1)];if(p)xsSetStart(p.lat,p.lon!=null?p.lon:p.lon);e.target.value=''};
 $('xsLLClr').onclick=()=>{xsSetStart(null);toast('ล้างพิกัดจุดเริ่มต้นสายทางแล้ว')};
-$('xsDxf').onclick=async()=>{try{await xsPrepFront();const N=Math.max(100,gnum($('xsN').value,1000)),utmOn=$('xsCoord').value==='utm';if(utmOn&&!G().mp){toast('ยังไม่มีพิกัดจุดเริ่มต้นสายทาง — กรอกช่อง "พิกัดจุดเริ่มต้นสายทาง" ก่อน หรือเลือกพิกัดท้องถิ่น',true);return}
+if($('xsDxf'))$('xsDxf').onclick=async()=>{try{await xsPrepFront();const N=Math.max(100,gnum($('xsN').value,1000)),utmOn=$('xsCoord').value==='utm';if(utmOn&&!G().mp){toast('ยังไม่มีพิกัดจุดเริ่มต้นสายทาง — กรอกช่อง "พิกัดจุดเริ่มต้นสายทาง" ก่อน หรือเลือกพิกัดท้องถิ่น',true);return}
   const want={plan:$('xdPlan').checked,prof:$('xdProf').checked,sec:$('xdSec').checked,cover:$('xdCover').checked,map:$('xdMap').checked};const sheets=(want.plan||want.prof||want.sec||want.cover||want.map)?xsSheets(want):[];const r=dxfBuild({th:N*0.0025,N,utm:utmOn,jobs:$('xsJobs').checked,osm:$('xsOsm').checked,sheets});if(!r){problem('PLAN_EMPTY');return}
   dl(new Blob([r.text],{type:'application/dxf'}),fname()+'_PLAN'+(sheets.length?'_SHEETS':'')+'.dxf');toast('✔ ส่งออก DXF แล้ว · '+r.layers.length+' Layer · ยาว '+Math.round(r.len)+' ม.'+(sheets.length?' · แผ่นแบบ '+sheets.length+' แผ่น':'')+(r.zone?' · UTM '+r.zone:''))}catch(e){problem('EXPORT_FAIL',e&&e.message)}};
-$('xsDxfSplit').onclick=async()=>{const bt=$('xsDxfSplit'),old=bt.textContent;try{if(!window.JSZip){problem('ZIP_LIB');return}bt.disabled=true;bt.textContent='กำลังสร้าง…';await xsPrepFront();const N=Math.max(100,gnum($('xsN').value,1000)),utmOn=$('xsCoord').value==='utm'&&!!G().mp,L=dxfPerSheet(N,utmOn,false,false);if(!L.length){toast('ไม่มีแผ่นให้ส่งออก — ตรวจว่ามีข้อมูล PLAN/PROFILE/SECTION แล้ว',true);return}const z=new JSZip();L.forEach(x=>z.file(fname()+'_'+x.n+'.dxf',x.text));dlReady(await z.generateAsync({type:'blob'}),fname()+'_DXF_แยกแผ่น_'+L.length+'.zip');toast('✔ ส่งออก DXF แยกแผ่น '+L.length+' ไฟล์')}catch(e){problem('EXPORT_FAIL',e&&e.message)}finally{bt.disabled=false;bt.textContent=old}};
+if($('xsDxfSplit'))$('xsDxfSplit').onclick=async()=>{const bt=$('xsDxfSplit'),old=bt.textContent;try{if(!window.JSZip){problem('ZIP_LIB');return}bt.disabled=true;bt.textContent='กำลังสร้าง…';await xsPrepFront();const N=Math.max(100,gnum($('xsN').value,1000)),utmOn=$('xsCoord').value==='utm'&&!!G().mp,L=dxfPerSheet(N,utmOn,false,false);if(!L.length){toast('ไม่มีแผ่นให้ส่งออก — ตรวจว่ามีข้อมูล PLAN/PROFILE/SECTION แล้ว',true);return}const z=new JSZip();L.forEach(x=>z.file(fname()+'_'+x.n+'.dxf',x.text));dlReady(await z.generateAsync({type:'blob'}),fname()+'_DXF_แยกแผ่น_'+L.length+'.zip');toast('✔ ส่งออก DXF แยกแผ่น '+L.length+' ไฟล์')}catch(e){problem('EXPORT_FAIL',e&&e.message)}finally{bt.disabled=false;bt.textContent=old}};
 $('xsNext').onclick=()=>showTab('t1');
 // ===== v198: ชุด DXF + ภาพพื้นหลังต่อแผ่น + สคริปต์ AutoCAD (.scr) แนบภาพเข้ากรอบ =====
 async function cadImgPack(N,utmOn,jobs,osm,want){
-  await xsPrepFront();const sheets=xsSheets(want);if(!sheets.length)return null;
+  await xsPrepFront();const sheets=xsSheets(want);
   const r=dxfBuild({th:N*0.0025,N,utm:utmOn,jobs,osm,sheets});if(!r)return null;
   const pl=(r.shInfo&&r.shInfo.place)||[],f3=v=>(Math.round(v*1000)/1000).toString(),files=[],rows=[];
   const scr=['IMAGEFRAME','0','-LAYER','M','SHEET_IMG','C','8','SHEET_IMG',''];
@@ -6039,13 +6044,17 @@ async function cadImgPack(N,utmOn,jobs,osm,want){
    '5) ถ้าสคริปต์ไม่ทำงานในเวอร์ชันของคุณ (ลำดับคำถามต่างกัน) ให้ใช้คำสั่ง -IMAGE (หรือ IMAGEATTACH) เองด้วยค่าด้านล่าง','',
    'ไฟล์ภาพ | จุดแทรก (มุมซ้ายล่าง) | มาตราส่วนภาพ (หน่วยวาด/พิกเซล) | มุมหมุน','-'.repeat(60)].concat(rows);
   return{dxf:r.text,files,scr:scr.join('\r\n')+'\r\n',readme:readme.join('\r\n')+'\r\n',n:files.length,r}}
-$('xsDxfImg').onclick=async()=>{const bt=$('xsDxfImg'),old=bt.textContent;try{if(!window.JSZip){problem('ZIP_LIB');return}
+window.cadImgDl=async function(bt){const old=bt.textContent;try{
   const N=Math.max(100,gnum($('xsN').value,1000)),utmOn=$('xsCoord').value==='utm';if(utmOn&&!G().mp){toast('ยังไม่มีพิกัดจุดเริ่มต้นสายทาง — กรอกก่อน หรือเลือกพิกัดท้องถิ่น',true);return}
   bt.disabled=true;bt.textContent='กำลังสร้างภาพและสคริปต์…';
   const want={plan:$('xdPlan').checked,prof:$('xdProf').checked,sec:$('xdSec').checked,cover:$('xdCover').checked,map:$('xdMap').checked};
-  const R_=await cadImgPack(N,utmOn,$('xsJobs').checked,$('xsOsm').checked,want);if(!R_||!R_.n){toast('ไม่มีแผ่นให้ส่งออก — ติ๊กเลือกแผ่นใน "แผ่นแบบที่แปลงจากภาพ" ก่อน',true);return}
+  const R_=await cadImgPack(N,utmOn,$('xsJobs').checked,$('xsOsm').checked,want);if(!R_){problem('PLAN_EMPTY');return}
+  if(!R_.n){dl(new Blob([R_.dxf],{type:'application/dxf'}),fname()+'_PLAN.dxf');toast('✔ ส่งออก DXF แผนผังแล้ว (ไม่ได้ติ๊กเลือกแผ่นแบบ จึงไม่มีภาพพื้นหลัง)');return}
+  if(!window.JSZip){problem('ZIP_LIB');return}
   const z=new JSZip();z.file(fname()+'_SHEETS.dxf',R_.dxf);R_.files.forEach(([n,b])=>z.file(n,b));z.file('ATTACH_IMAGES.scr',R_.scr);z.file('README_อ่านก่อน.txt','\ufeff'+R_.readme);
   dlReady(await z.generateAsync({type:'blob'}),fname()+'_DXF_ภาพพื้นหลัง_สคริปต์.zip');toast('✔ สร้างชุด DXF + ภาพ '+R_.n+' แผ่น + สคริปต์ .scr แล้ว')}catch(e){problem('EXPORT_FAIL',e&&e.message)}finally{bt.disabled=false;bt.textContent=old}};
+if($('xsDxfGo'))$('xsDxfGo').onclick=async()=>{await showTab('t3');const e=$('xsDxfImg');if(e)e.scrollIntoView({block:'center'})};
+['xsDxfImg','xsDxfImg2'].forEach(i=>{const e=$(i);if(e)e.onclick=()=>cadImgDl(e)});
 
 xsInit();
 
