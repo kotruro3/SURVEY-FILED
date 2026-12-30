@@ -1300,7 +1300,7 @@ function refresh(light){
   $('info').innerHTML=(lo==null?'ยังไม่มีข้อมูล STA — กรอกตารางด้านล่างได้เลย':`STA ${fmtSta(lo)} – ${fmtSta(hi)} · ความยาวรวมโครงการ ${nf(hi-lo)} ม.`)+` · ${n} รายการ`+(inc?` · <b class="warn">ยังไม่ครบ/ติดธง ${inc}</b>`:'');
   curLabel();
   const act=document.querySelector('.tab.on').id;
-  if(act==='t2'||!light)renderSummary();if(act==='t3'||!light)renderPlan();
+  if(act==='t2'||!light)renderSummary();if(act==='t3'||(!light&&!['t6','t7','t8','t9','t10'].includes(act)))renderPlan();
 }
 function curLabel(){$('curName').textContent=(S.code?S.code+' · ':'')+(S.proj.name||'(โครงการไม่มีชื่อ)')}
 const safeN=s=>String(s).replace(/[\\/:*?"<>|\s]+/g,'_').replace(/^_+|_+$/g,'').slice(0,40);
@@ -3833,7 +3833,7 @@ function lblPanel(){let p=$('lblPanel');if(p)return p;p=document.createElement('
   $('lblHide').onchange=e=>{if(LBL.sel)lblUpd({h:e.target.checked})};
   $('lblReset').onclick=()=>{if(!LBL.sel)return;delete lblOv()[LBL.sel.dataset.lk];lblSet(LBL.sel,null);save(true);lblPanelFill()};
   $('lblResetAll').onclick=()=>{if(!confirm('คืนค่าข้อความที่ปรับไว้ทั้งหมด (ทุกแผ่น)?'))return;G().lo={};save(true);renderPlan();lblSelect(null)};
-  $('lblDone').onclick=()=>lblMode(false);
+  $('lblDone').onclick=()=>{lblMode(false);if(window.zmExitFull)window.zmExitFull()};
   return p}
 function lblUpd2(patch){ // พิมพ์ข้อความ: ไม่เติมช่อง input ใหม่ (รักษาเคอร์เซอร์)
   const el=LBL.sel;if(!el)return;const k=el.dataset.lk,lo=lblOv(),o=Object.assign({},lo[k]||{},patch);
@@ -3850,9 +3850,11 @@ function lblMode(on){LBL.on=on;if(on&&typeof SH!=='undefined'&&SH.on)shMode(fals
 (function(){
   const box=$('planbox'),card=box.parentNode,bar=document.createElement('div');bar.className='bar';bar.style.margin='0 0 6px';
   bar.id='zmBar';bar.innerHTML='<button class="b sm" id="zmFull">⛶ เต็มจอ</button><span class="pz" style="margin:0"><button class="b ghost sm" id="zmO">−</button><b id="zmv">100%</b><button class="b ghost sm" id="zmI">＋</button><button class="b ghost sm" id="zmF">พอดี</button></span><button class="b ghost sm" id="lblTog">✏ ปรับข้อความบนแผ่น (ย้าย / ขนาด / หมุน / แก้ข้อความ)</button><button class="b ghost sm" id="tbAdd">🅣 ＋ กล่องข้อความ</button><span class="mute" id="zmHint">ปรับแล้วบันทึกกับโครงการ และติดไปกับรูป/PDF/DXF ที่ส่งออก</span>';
-  card.insertBefore(bar,box);$('lblTog').onclick=()=>lblMode(!LBL.on);
+  card.insertBefore(bar,box);$('lblTog').onclick=()=>{lblMode(!LBL.on);if(!LBL.on&&window.zmExitFull)window.zmExitFull()};
   $('zmI').onclick=()=>pzSet(pzGet()*1.25);$('zmO').onclick=()=>pzSet(pzGet()/1.25);$('zmF').onclick=()=>pzSet(100);
-  const full=on=>{if(on&&!card._ph){card._ph=document.createComment('zfs');card.parentNode.insertBefore(card._ph,card);document.body.appendChild(card)}else if(!on&&card._ph){card._ph.parentNode.insertBefore(card,card._ph);card._ph.remove();card._ph=null}card.classList.toggle('zfs',on);document.body.style.overflow=on?'hidden':'';$('zmFull').textContent=on?'✕ ออกจากเต็มจอ':'⛶ เต็มจอ';if(on&&!LBL.on)lblMode(true);try{pzSet(pzGet())}catch(_){}};
+  const full=on=>{if(on&&!card._ph){card._ph=document.createComment('zfs');card.parentNode.insertBefore(card._ph,card);document.body.appendChild(card)}else if(!on&&card._ph){card._ph.parentNode.insertBefore(card,card._ph);card._ph.remove();card._ph=null}card.classList.toggle('zfs',on);document.body.style.overflow=on?'hidden':'';$('zmFull').textContent=on?'✕ ออกจากเต็มจอ':'⛶ เต็มจอ';if(on&&!LBL.on)lblMode(true);try{pzSet(pzGet())}catch(_){}
+    if(!on){if(LBL.on)lblMode(false);try{if(typeof SH!=='undefined'&&SH.on)shMode(false)}catch(_){}}};
+  window.zmExitFull=()=>{if(card.classList.contains('zfs'))full(false)}; // v206: ปุ่มเสร็จ/ปิดโหมด ในเต็มจอ = ออกจากเต็มจอด้วย (กดปุ่มเดียว)
   $('zmFull').onclick=()=>full(!card.classList.contains('zfs'));
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&card.classList.contains('zfs')&&!document.activeElement.matches('input,select,textarea'))full(false)});
   $('tbAdd').onclick=()=>{ // วางกล่องข้อความกลางจอบนแผ่นที่มองเห็น
@@ -3953,7 +3955,7 @@ function shPanel(){let p=$('shPanel');if(p)return p;p=document.createElement('di
   $('shFcSame').onchange=e=>{if(e.target.checked){SH.fc='';const s=shGet();if(s){delete s.fc;save(true);shRedraw()}}else{const v=$('shFc').value;upd({sh:{fc:v},s:{fc:v}})}};
   const rotSet=v=>{const s=shGet();if(!s||SH_ROT.indexOf(s.k)<0)return;v=((+v||0)%360+540)%360-180;if(v===-180)v=180;v=shN(v);if(!v){delete s.r;delete s.rc}else{if(!s.rc)s.rc=shCtr(s);s.r=v}save(true);shRedraw();shPanelFill()};
   $('shRm').onclick=()=>{const s=shGet();if(s)rotSet((+s.r||0)-15)};$('shRp').onclick=()=>{const s=shGet();if(s)rotSet((+s.r||0)+15)};$('shR0').onclick=()=>rotSet(0);$('shRot').onchange=e=>rotSet(parseFloat(e.target.value));
-  $('shDel').onclick=shDelete;$('shDone').onclick=()=>shMode(false);$('shFin').onclick=shFinish;
+  $('shDel').onclick=shDelete;$('shDone').onclick=()=>{shMode(false);if(window.zmExitFull)window.zmExitFull()};$('shFin').onclick=shFinish;
   $('shDup').onclick=()=>{const s=shGet();if(!s)return;const g=G(),svg=shSvgs()[s.sh],d=(svg?svg.viewBox.baseVal.width:1000)/60;const n=JSON.parse(JSON.stringify(s));n.id=Date.now().toString(36)+Math.floor(Math.random()*99);n.pts.forEach(q=>{q.x=shN(q.x+d);q.y=shN(q.y+d)});if(n.rc){n.rc.x=shN(n.rc.x+d);n.rc.y=shN(n.rc.y+d)}g.ush.push(n);SH.sel=n.id;save(true);shRedraw();shPanelFill()};
   return p}
 function shDelete(){const s=shGet();if(!s)return;const g=G();g.ush=(g.ush||[]).filter(x=>x.id!==s.id);SH.sel=null;SH.cur=null;save(true);shRedraw();shPanelFill()}
@@ -3979,7 +3981,7 @@ function shMode(on){SH.on=on;if(on&&typeof LBL!=='undefined'&&LBL.on)lblMode(fal
   if(!on){SH.sel=null;SH.cur=null;SH.drag=null}shRedraw();shPanelFill()}
 (function(){
   const box=$('planbox');$('tbAdd').insertAdjacentHTML('afterend','<button class="b ghost sm" id="shTog">🔷 วาดสัญลักษณ์ (ลูกศร/กล่อง/วงกลม/เส้น)</button>');
-  $('shTog').onclick=()=>shMode(!SH.on);
+  $('shTog').onclick=()=>{shMode(!SH.on);if(!SH.on&&window.zmExitFull)window.zmExitFull()};
   const st=document.createElement('style');st.textContent='[data-us]{pointer-events:none}svg.shmode [data-us]{pointer-events:auto;cursor:move}svg.shmode [data-hnd]{cursor:pointer;touch-action:none}svg.shmode [data-us] *{touch-action:none}svg.shdraw{cursor:crosshair;touch-action:none}';document.head.appendChild(st);
   const pt=(svg,e)=>{const m=svg.getScreenCTM();if(!m)return null;const q=svg.createSVGPoint();q.x=e.clientX;q.y=e.clientY;const r=q.matrixTransform(m.inverse());return{x:shN(r.x),y:shN(r.y)}};
   const nid=()=>Date.now().toString(36)+Math.floor(Math.random()*99);
@@ -10925,29 +10927,49 @@ ${n.nh} \u0E23\u0E39/\u0E1D\u0E32 @${f(k)} \u0E21. \u0E43\u0E19\u0E17\u0E49\u0E2
 </body>
 </html>
 </script>
-<script id="sfManualData">window.SF_MANUAL={"ver": "v190", "date": "2026-12-26T11:52:50.392Z", "dir": "manual/", "tabs": {"t0": {"no": "①", "title": "DATA PROJECT", "file": "TAB1_DATA_PROJECT.pdf", "kb": 1168}, "t5": {"no": "②", "title": "LOCATION", "file": "TAB2_LOCATION.pdf", "kb": 1075}}};</script>
+<script id="sfManualData">window.SF_MANUAL={"ver": "v205", "date": "2026-12-30T07:44:20.210Z", "tabs": {"t0": {"no": "①", "title": "DATA PROJECT"}, "t5": {"no": "②", "title": "LOCATION"}, "t10": {"no": "③", "title": "MAP ROUTE"}}};</script>
 <script>
-// ===== v190: ปุ่ม Manual — คู่มือ PDF แยกตามแท็บ (ไฟล์อยู่ในโฟลเดอร์ manual/ ข้างไฟล์โปรแกรม) =====
+// ===== v204: คู่มืออยู่ในแอป (HTML) อ่านได้ตลอด/ออฟไลน์ + ปุ่มบันทึกเป็น PDF แยกแท็บ (ไม่ต้องใช้ไฟล์ในโฟลเดอร์ manual/) =====
 (function(){
- const g=id=>document.getElementById(id),M=window.SF_MANUAL||{tabs:{},dir:'manual/'};
+ const g=id=>document.getElementById(id),M=window.SF_MANUAL||{tabs:{}};let DOCS=null;
+ let LOADED=false,ERR='';
+ async function load(){if(LOADED)return;try{const r=await fetch('manual/manual_data.json',{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status);DOCS=await r.json();LOADED=true;ERR=''}catch(e){ERR=String(e.message||e)}}
  const ALL=[['t0','①','DATA PROJECT'],['t5','②','LOCATION'],['t10','③','MAP ROUTE'],['t3','④','STA'],['t1','⑤','MAKE JOB'],['t9','⑥','งานระบายน้ำ'],['t6','⑦','PHOTO'],['t2','⑧','BOQ FIELD'],['t4','⑨','EXPORT / BACKUP'],['t7','⑩','SETTING JOB LIST'],['t8','⑪','UNIT COST']];
  const ov=document.createElement('div');ov.className='ov';ov.id='manOv';document.body.appendChild(ov);
- const url=t=>M.dir+encodeURIComponent(M.tabs[t].file);
- const miss={};
- function cur(){const b=document.querySelector('nav button.on');return b?b.dataset.t:''}
- function render(){const c=cur();
+ const cur=()=>{const b=document.querySelector('nav button.on');return b?b.dataset.t:''};
+ const bs='text-decoration:none;display:inline-block;padding:6px 12px;border-radius:8px;font-weight:700;border:2px solid var(--pop-ink,#111);cursor:pointer;margin-left:6px;font:inherit;font-weight:700';
+ const bp=bs+';background:var(--pop-ink,#1f4e79);color:var(--pop-bg,#fff)',bq=bs+';background:transparent;color:var(--pop-ink,#111)';
+ function render(){const c=cur(),ks=ALL.filter(x=>DOCS[x[0]]);
+  if(!LOADED){ov.innerHTML='<div class="box"><div class="bar" style="margin-top:0"><h3 style="margin:0;flex:1">📖 คู่มือการใช้งาน (Manual)</h3><button class="b ghost sm" id="manX">ปิด ✕</button></div><div style="color:var(--warn)">ไม่พบไฟล์คู่มือ manual/manual_data.json ('+esc(ERR)+') — อัปโหลดไฟล์นี้ไว้ในโฟลเดอร์ manual/ ข้างไฟล์ index.html (ใช้เปิดได้เมื่อโฮสต์บนเว็บ ไม่ใช่เปิดไฟล์จากเครื่องโดยตรง)</div></div>';return}
   ov.innerHTML='<div class="box"><div class="bar" style="margin-top:0"><h3 style="margin:0;flex:1">📖 คู่มือการใช้งาน (Manual)</h3><button class="b ghost sm" id="manX">ปิด ✕</button></div>'
-  +'<div class="mute" style="margin:4px 0 8px">คู่มือแยกตามแท็บ เป็นไฟล์ PDF ขนาด A4 แนวตั้ง — กด “เปิดอ่าน” เพื่ออ่านในแท็บใหม่ หรือ “ดาวน์โหลด” ไปพิมพ์วางข้างจอขณะใช้งาน · ทยอยจัดทำทีละแท็บ'+(M.ver?' · จัดทำสำหรับโปรแกรม '+M.ver:'')+'</div>'
-  +ALL.map(([t,n,nm])=>{const has=M.tabs[t],on=t===c;let act='<span class="mute">กำลังจัดทำ</span>';
-   if(has)act=miss[t]?'<span style="color:var(--warn)">ไม่พบไฟล์ '+esc(has.file)+' ในโฟลเดอร์ manual/ — ตรวจว่าอัปโหลดโฟลเดอร์ manual แล้ว</span>':'<a style="text-decoration:none;display:inline-block;padding:6px 12px;border-radius:8px;font-weight:700;border:2px solid var(--pop-ink,#111);background:var(--pop-ink,#1f4e79);color:var(--pop-bg,#fff)" href="'+url(t)+'" target="_blank" rel="noopener">👁 เปิดอ่าน</a><a style="text-decoration:none;display:inline-block;padding:6px 12px;border-radius:8px;font-weight:700;border:2px solid var(--pop-ink,#111);color:var(--pop-ink,#111);margin-left:6px" href="'+url(t)+'" download="SurveyField_Manual_'+esc(has.file)+'">⬇ ดาวน์โหลด PDF <span class="mute">('+has.kb+' KB)</span></a>';
-   return '<div class="bar" style="align-items:center;margin:4px 0;padding:6px 8px;border:1px solid var(--line);border-radius:8px;'+(on?'background:var(--soft);':'')+'"><b style="flex:1;min-width:150px">TAB '+n+' '+nm+(on?' <span class="mute">· แท็บที่เปิดอยู่</span>':'')+'</b>'+act+'</div>'}).join('')+'</div>'}
- function show(){render();ov.classList.add('on');
-  Object.keys(M.tabs).forEach(t=>{try{fetch(url(t),{method:'HEAD',cache:'no-store'}).then(r=>{if(r.status===404&&!miss[t]){miss[t]=1;if(ov.classList.contains('on'))render()}}).catch(()=>{})}catch(e){}})}
- ov.addEventListener('click',e=>{if(e.target===ov||e.target.id==='manX')ov.classList.remove('on')});
+  +'<div class="mute" style="margin:4px 0 8px">คู่มือโหลดจากไฟล์ manual/manual_data.json เมื่อกดเปิดเท่านั้น (ไม่ทำให้โปรแกรมช้าตอนเปิด) · “อ่าน” = เปิดเป็นหน้าเว็บ · “PDF” = เปิดหน้าต่างพิมพ์ แล้วเลือก “บันทึกเป็น PDF” (A4 แนวตั้ง) · ทยอยจัดทำทีละแท็บ'+(M.ver?' · จัดทำสำหรับโปรแกรม '+M.ver:'')+'</div>'
+  +ALL.map(([t,n,nm])=>{const has=DOCS[t],on=t===c;
+   const act=has?'<button style="'+bp+'" data-man="read" data-t="'+t+'">👁 อ่าน</button><button style="'+bq+'" data-man="pdf" data-t="'+t+'">🖨 PDF</button><button style="'+bq+'" data-man="html" data-t="'+t+'">⬇ HTML</button>':'<span class="mute">กำลังจัดทำ</span>';
+   return '<div class="bar" style="align-items:center;margin:4px 0;padding:6px 8px;border:1px solid var(--line);border-radius:8px;'+(on?'background:var(--soft);':'')+'"><b style="flex:1;min-width:150px">TAB '+n+' '+nm+(on?' <span class="mute">· แท็บที่เปิดอยู่</span>':'')+'</b>'+act+'</div>'}).join('')
+  +(ks.length>1?'<div class="bar" style="margin-top:8px"><button style="'+bq+';margin-left:0" data-man="pdfall">🖨 PDF รวมทุกแท็บที่มีคู่มือ ('+ks.length+' แท็บ) เป็นเล่มเดียว</button></div>':'')+'</div>'}
+ function openDoc(html,print){const bl=new Blob([html],{type:'text/html;charset=utf-8'}),u=URL.createObjectURL(bl),w=window.open(u,'_blank');if(!w){toast('เบราว์เซอร์บล็อกหน้าต่างใหม่ — อนุญาต pop-up แล้วลองใหม่',true);return}setTimeout(()=>URL.revokeObjectURL(u),120000)}
+ const withPrint=h=>h.replace('</body>','<script>onload=function(){setTimeout(function(){print()},800)}<\/script></body>');
+ function allDoc(){const ks=ALL.filter(x=>DOCS[x[0]]).map(x=>DOCS[x[0]].html);const bodies=ks.map(h=>(h.match(/<body>([\s\S]*)<\/body>/)||[0,''])[1]).map(b=>'<div style="break-after:page">'+b+'</div>');
+  const css=(ks[0].match(/<style>([\s\S]*?)<\/style>/)||[0,''])[1];return '<!doctype html><html lang="th"><head><meta charset="utf-8"><title>คู่มือ Survey Field</title><style>'+css+'</style></head><body>'+bodies.join('')+'</body></html>'}
+ async function show(){ov.innerHTML='<div class="box"><div class="mute">กำลังโหลดคู่มือ…</div></div>';ov.classList.add('on');await load();render()}
+ ov.addEventListener('click',e=>{if(e.target===ov||e.target.id==='manX'){ov.classList.remove('on');return}
+  const b=e.target.closest('[data-man]');if(!b)return;const a=b.dataset.man,t=b.dataset.t,d=DOCS[t];
+  if(a==='read'&&d)openDoc(d.html);else if(a==='pdf'&&d)openDoc(withPrint(d.html));
+  else if(a==='html'&&d){const bl=new Blob([d.html],{type:'text/html;charset=utf-8'});(typeof dl==='function'?dl:((x,n)=>{const l=document.createElement('a');l.href=URL.createObjectURL(x);l.download=n;l.click()}))(bl,'SurveyField_Manual_TAB'+(ALL.findIndex(x=>x[0]===t)+1)+'_'+d.title.replace(/[^A-Za-z0-9ก-๙]+/g,'_')+'.html')}
+  else if(a==='pdfall')openDoc(withPrint(allDoc()))});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')ov.classList.remove('on')});
- const b=document.createElement('button');b.id='manBtn';b.textContent='📖 Manual';b.title='คู่มือการใช้งาน (PDF) แยกตามแท็บ';b.onclick=show;
+ const b=document.createElement('button');b.id='manBtn';b.textContent='📖 Manual';b.title='คู่มือการใช้งาน แยกตามแท็บ (อ่านในโปรแกรม / บันทึกเป็น PDF)';b.onclick=show;
  const f=g('fsBtn'),sv=g('saved');(f&&f.parentNode?f.parentNode:document.querySelector('header')).insertBefore(b,f?f.nextSibling:sv);
  window.openManual=show;
+})();
+</script>
+<script>
+// ===== v205: ลดการวาดผัง PLAN ซ้ำในการสลับแท็บ (เดิมแท็บ ④ วาด 3 รอบ) + ไม่วาดผังตอนเปิดแท็บที่ไม่แสดงผัง =====
+(function(){const rp=renderPlan;let burst=null;
+ renderPlan=function(){if(burst){let k=null;try{k=JSON.stringify(S)+'|'+paperId()+'|'+txtMin()+'|'+(typeof LBL!=='undefined'&&LBL.on?1:0)}catch(e){}
+   const pb=$('planbox');if(k!==null&&burst.k===k&&pb&&pb.firstChild)return burst.r;const r=rp.apply(this,arguments);burst.k=k;burst.r=r;return r}
+  return rp.apply(this,arguments)};
+ const st=showTab;showTab=async function(){const mine=burst={k:null,r:undefined};try{return await st.apply(this,arguments)}finally{setTimeout(()=>{if(burst===mine)burst=null},0)}};
 })();
 </script>
 </body></html>
