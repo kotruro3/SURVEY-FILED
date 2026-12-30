@@ -1652,7 +1652,7 @@ function sheetSvg(M,idx){
 <pattern id="ea${sid}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#b9a37a" stroke-width="1.5"/></pattern></defs>
 <rect x="10" y="10" width="${W-20}" height="${H-20}" fill="none" stroke="#111" stroke-width="3"/><rect x="20" y="20" width="${W-40}" height="${H-40}" fill="none" stroke="#111"/>
 <text x="32" y="50" font-size="22" font-weight="700" fill="#1f3a5f">${M.ov?'ผังบริเวณดำเนินการ (OVERALL LAYOUT) · ตลอดโครงการ STA '+fmtSta(sta0)+' – '+fmtSta(sta0+M.total)+' · มาตราส่วน 1:'+N:'แปลนแสดงที่ตั้งและรายการงาน (PLAN) · มาตราส่วน 1:'+N}</text>
-<rect x="${area.x0}" y="${area.y0}" width="${area.x1-area.x0}" height="${area.y1-area.y0}" fill="url(#gr${sid})" stroke="#333"/><g clip-path="url(#clp${sid})">${M.ov?`<g id="ovbgg" data-p='${JSON.stringify({c:fr.c,sn:fr.sn,k,cxm,cym,acx,acy,a:[area.x0,area.y0,area.x1,area.y1]})}'></g>`:''}`);
+<rect x="${area.x0}" y="${area.y0}" width="${area.x1-area.x0}" height="${area.y1-area.y0}" fill="url(#gr${sid})" stroke="#333"/><g clip-path="url(#clp${sid})">${M.ov?`<g id="ovbgg" data-p='${JSON.stringify({c:fr.c,sn:fr.sn,k,cxm,cym,acx,acy,a:[area.x0,area.y0,area.x1,area.y1],rc:(()=>{const X=pts.map(q=>q.x),Y=pts.map(q=>q.y);return[(Math.min(...X)+Math.max(...X))/2,(Math.min(...Y)+Math.max(...Y))/2]})()})}'></g>`:''}`);
   const gi0=o.length;
   // side strips (L/R) lane stacking
   const inR=bars.filter(b=>b.b>=s0+sta0&&b.a<=s1+sta0);
@@ -11004,10 +11004,14 @@ ${n.nh} \u0E23\u0E39/\u0E1D\u0E32 @${f(k)} \u0E21. \u0E43\u0E19\u0E17\u0E49\u0E2
  window.ovBgApply=function(){const g=cfg(),ck=$('ovBgCk');if(!ck)return;ck.checked=!!g.ovBg;$('ovBgSrc').value=g.ovBgSrc;$('ovBgO').value=g.ovBgO;$('ovBgSrc').style.display=g.ovBg?'':'none';$('ovBgOw').style.display=g.ovBg?'':'none';
   const el=document.getElementById('ovbgg');if(!el)return;
   if(!g.ovBg){el.innerHTML='';st('');return}
-  const mp=g.mp;if(!mp||!isFinite(mp.lat)||!isFinite(mp.lon)){el.innerHTML='';st('⚠ ยังไม่ได้กำหนดพิกัดที่แท็บ ② LOCATION');return}
   let p;try{p=JSON.parse(el.dataset.p)}catch(e){return}
+  let mp=g.mp,fb='';
+  if(!mp||!isFinite(mp.lat)||!isFinite(mp.lon)){ // v208: ยังไม่ตั้งจุดเริ่มต้น STA -> ใช้ศูนย์กลางบริเวณจากแท็บ ② เป็นกึ่งกลางแนวทาง
+   const ma=(typeof maGet==='function')?maGet():null;
+   if(ma&&isFinite(ma.lat)&&isFinite(ma.lon)&&p.rc){mp={lat:ma.lat-p.rc[1]/110574,lon:ma.lon-p.rc[0]/(111320*Math.cos(ma.lat*DEG))};fb=' · ใช้ศูนย์กลางบริเวณแท็บ ② เป็นกึ่งกลางแนว (ตั้งจุดเริ่มต้น STA ที่แท็บ ④ การ์ดส่งออก เพื่อให้ตรงขึ้น)'}
+   else{el.innerHTML='';st('⚠ ยังไม่ได้กำหนดพิกัดที่แท็บ ② LOCATION (กำหนดบริเวณ/จุดที่ตั้ง) หรือจุดเริ่มต้น STA');return}}
   const key=keyOf(p,mp,g.ovBgSrc),a=p.a;
-  const put=c=>{const S0=MM_SRC[g.ovBgSrc];el.innerHTML='<g opacity="'+g.ovBgO+'">'+c.im+'</g><text x="'+(a[0]+5)+'" y="'+(a[3]-5)+'" font-size="9" fill="#222" stroke="#fff" stroke-width="2.5" paint-order="stroke">แผนที่พื้นหลัง: '+S0.a.replace(/&/g,'&amp;')+'</text>';st('✔ แผนที่พื้นหลัง '+c.n+'/'+c.tot+' ชิ้น')};
+  const put=c=>{const S0=MM_SRC[g.ovBgSrc];el.innerHTML='<g opacity="'+g.ovBgO+'">'+c.im+'</g><text x="'+(a[0]+5)+'" y="'+(a[3]-5)+'" font-size="9" fill="#222" stroke="#fff" stroke-width="2.5" paint-order="stroke">แผนที่พื้นหลัง: '+S0.a.replace(/&/g,'&amp;')+'</text>';st('✔ แผนที่พื้นหลัง '+c.n+'/'+c.tot+' ชิ้น'+fb)};
   if(OV.c.has(key)){const c=OV.c.get(key);if(c)put(c);else st('⚠ โหลดแผนที่ไม่สำเร็จ — ต้องต่ออินเทอร์เน็ต (กดปิดแล้วเปิดใหม่เพื่อลองอีกครั้ง)');return}
   el.innerHTML='';st('⏳ กำลังโหลดแผนที่…');if(OV.pend.has(key))return;OV.pend.add(key);
   fetchTiles(p,mp,g.ovBgSrc,key).then(c=>{OV.c.set(key,c);if(OV.c.size>6)OV.c.delete(OV.c.keys().next().value)}).catch(()=>OV.c.set(key,null)).finally(()=>{OV.pend.delete(key);try{window.ovBgApply()}catch(e){}})};
