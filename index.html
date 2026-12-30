@@ -1652,7 +1652,7 @@ function sheetSvg(M,idx){
 <pattern id="ea${sid}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#b9a37a" stroke-width="1.5"/></pattern></defs>
 <rect x="10" y="10" width="${W-20}" height="${H-20}" fill="none" stroke="#111" stroke-width="3"/><rect x="20" y="20" width="${W-40}" height="${H-40}" fill="none" stroke="#111"/>
 <text x="32" y="50" font-size="22" font-weight="700" fill="#1f3a5f">${M.ov?'ผังบริเวณดำเนินการ (OVERALL LAYOUT) · ตลอดโครงการ STA '+fmtSta(sta0)+' – '+fmtSta(sta0+M.total)+' · มาตราส่วน 1:'+N:'แปลนแสดงที่ตั้งและรายการงาน (PLAN) · มาตราส่วน 1:'+N}</text>
-<rect x="${area.x0}" y="${area.y0}" width="${area.x1-area.x0}" height="${area.y1-area.y0}" fill="url(#gr${sid})" stroke="#333"/><g clip-path="url(#clp${sid})">`);
+<rect x="${area.x0}" y="${area.y0}" width="${area.x1-area.x0}" height="${area.y1-area.y0}" fill="url(#gr${sid})" stroke="#333"/><g clip-path="url(#clp${sid})">${M.ov?`<g id="ovbgg" data-p='${JSON.stringify({c:fr.c,sn:fr.sn,k,cxm,cym,acx,acy,a:[area.x0,area.y0,area.x1,area.y1]})}'></g>`:''}`);
   const gi0=o.length;
   // side strips (L/R) lane stacking
   const inR=bars.filter(b=>b.b>=s0+sta0&&b.a<=s1+sta0);
@@ -10970,6 +10970,53 @@ ${n.nh} \u0E23\u0E39/\u0E1D\u0E32 @${f(k)} \u0E21. \u0E43\u0E19\u0E17\u0E49\u0E2
    const pb=$('planbox');if(k!==null&&burst.k===k&&pb&&pb.firstChild)return burst.r;const r=rp.apply(this,arguments);burst.k=k;burst.r=r;return r}
   return rp.apply(this,arguments)};
  const st=showTab;showTab=async function(){const mine=burst={k:null,r:undefined};try{return await st.apply(this,arguments)}finally{setTimeout(()=>{if(burst===mine)burst=null},0)}};
+})();
+</script>
+<script>
+// ===== v207: OVERALL LAYOUT — เปิด/ปิดพื้นหลังแผนที่จากผู้ให้บริการแผนที่ (ตามพิกัดที่กำหนดในแท็บ ② LOCATION) =====
+(function(){
+ const OV={c:new Map(),pend:new Set(),st:''};
+ const bar=$('zmBar');if(!bar)return;
+ const opts=Object.keys(MM_SRC).map(k=>'<option value="'+k+'">'+MM_SRC[k].n+'</option>').join('');
+ const w=document.createElement('span');w.style.cssText='display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center';
+ w.innerHTML='<label class="mck"><input type="checkbox" id="ovBgCk"><span>🗺 พื้นหลังแผนที่ (ตามพิกัดแท็บ ②)</span></label><select id="ovBgSrc" style="width:auto;max-width:230px;display:none">'+opts+'</select><span id="ovBgOw" style="display:none" class="mute">ความทึบ <input type="range" id="ovBgO" min="0.2" max="1" step="0.05" style="width:90px;vertical-align:middle"></span><span class="mute" id="ovBgSt"></span>';
+ const hint=$('zmHint');bar.insertBefore(w,hint||null);
+ const cfg=()=>{const g=G();if(g.ovBgSrc==null||!MM_SRC[g.ovBgSrc])g.ovBgSrc='osm';if(g.ovBgO==null)g.ovBgO=.85;return g};
+ const st=t=>{OV.st=t;const e=$('ovBgSt');if(e)e.textContent=t};
+ const wp=(la,lo,z)=>{const q=256*Math.pow(2,z),sn=Math.sin(la*DEG);return{x:(lo+180)/360*q,y:(.5-Math.log((1+sn)/(1-sn))/(4*Math.PI))*q}};
+ const tll=(tx,ty,n)=>({lon:tx/n*360-180,lat:Math.atan(Math.sinh(Math.PI*(1-2*ty/n)))/DEG});
+ function plan(p,mp,src){const g=cfg(),S0=MM_SRC[src];const SXi=(x,y)=>{const rx=(x-p.acx)/p.k+p.cxm,ry=(p.acy-y)/p.k+p.cym;return[p.c*rx+p.sn*ry,-p.sn*rx+p.c*ry]};
+  const SX=(x,y)=>{const rx=p.c*x-p.sn*y,ry=p.sn*x+p.c*y;return[p.acx+(rx-p.cxm)*p.k,p.acy-(ry-p.cym)*p.k]};
+  const kx=111320*Math.cos(mp.lat*DEG),ky=110574,LL=(x,y)=>({lat:mp.lat+y/ky,lon:mp.lon+x/kx}),XY=q=>[(q.lon-mp.lon)*kx,(q.lat-mp.lat)*ky];
+  const A=p.a,cs=[[A[0],A[1]],[A[2],A[1]],[A[0],A[3]],[A[2],A[3]]].map(q=>LL(...SXi(q[0],q[1])));
+  const la0=Math.min(...cs.map(q=>q.lat)),la1=Math.max(...cs.map(q=>q.lat)),lo0=Math.min(...cs.map(q=>q.lon)),lo1=Math.max(...cs.map(q=>q.lon));
+  const cl=(la0+la1)/2;let z=Math.min(S0.z,Math.max(2,Math.round(Math.log2(156543.03392*Math.cos(cl*DEG)*p.k))));let jobs;
+  for(;;z--){const a=wp(la1,lo0,z),b=wp(la0,lo1,z),n=Math.pow(2,z);jobs=[];for(let ty=Math.floor(a.y/256);ty<=Math.floor(b.y/256);ty++)for(let tx=Math.floor(a.x/256);tx<=Math.floor(b.x/256);tx++)if(ty>=0&&ty<n)jobs.push([tx,ty]);if(jobs.length<=36||z<=2)break}
+  return{z,jobs,SX,XY,tll,n:Math.pow(2,z)}}
+ const keyOf=(p,mp,src)=>[src,mp.lat.toFixed(6),mp.lon.toFixed(6),p.k.toFixed(5),p.c.toFixed(5),p.sn.toFixed(5),p.cxm.toFixed(1),p.cym.toFixed(1),p.a.join(',')].join('|');
+ async function fetchTiles(p,mp,src,key){const S0=MM_SRC[src],P=plan(p,mp,src);
+  const get=async([tx,ty])=>{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),9000);
+   try{const r=await fetch(S0.u.replace('{z}',P.z).replace('{x}',((tx%P.n)+P.n)%P.n).replace('{y}',ty),{signal:ctl.signal});if(!r.ok)throw 0;const b=await r.blob();const d=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)});return{tx,ty,d}}catch(e){return null}finally{clearTimeout(tm)}};
+  const rs=(await Promise.all(P.jobs.map(get))).filter(Boolean);if(rs.length<P.jobs.length*.6)return null;
+  const im=rs.map(t=>{const a=P.tll(t.tx,t.ty,P.n),b=P.tll(t.tx+1,t.ty,P.n),c=P.tll(t.tx,t.ty+1,P.n);const A=P.SX(...P.XY(a)),B=P.SX(...P.XY(b)),C=P.SX(...P.XY(c));
+   return '<image href="'+t.d+'" x="0" y="0" width="1" height="1" preserveAspectRatio="none" transform="matrix('+[B[0]-A[0],B[1]-A[1],C[0]-A[0],C[1]-A[1],A[0],A[1]].map(v=>v.toFixed(4)).join(' ')+')"/>'}).join('');
+  return{im,n:rs.length,tot:P.jobs.length}}
+ window.ovBgApply=function(){const g=cfg(),ck=$('ovBgCk');if(!ck)return;ck.checked=!!g.ovBg;$('ovBgSrc').value=g.ovBgSrc;$('ovBgO').value=g.ovBgO;$('ovBgSrc').style.display=g.ovBg?'':'none';$('ovBgOw').style.display=g.ovBg?'':'none';
+  const el=document.getElementById('ovbgg');if(!el)return;
+  if(!g.ovBg){el.innerHTML='';st('');return}
+  const mp=g.mp;if(!mp||!isFinite(mp.lat)||!isFinite(mp.lon)){el.innerHTML='';st('⚠ ยังไม่ได้กำหนดพิกัดที่แท็บ ② LOCATION');return}
+  let p;try{p=JSON.parse(el.dataset.p)}catch(e){return}
+  const key=keyOf(p,mp,g.ovBgSrc),a=p.a;
+  const put=c=>{const S0=MM_SRC[g.ovBgSrc];el.innerHTML='<g opacity="'+g.ovBgO+'">'+c.im+'</g><text x="'+(a[0]+5)+'" y="'+(a[3]-5)+'" font-size="9" fill="#222" stroke="#fff" stroke-width="2.5" paint-order="stroke">แผนที่พื้นหลัง: '+S0.a.replace(/&/g,'&amp;')+'</text>';st('✔ แผนที่พื้นหลัง '+c.n+'/'+c.tot+' ชิ้น')};
+  if(OV.c.has(key)){const c=OV.c.get(key);if(c)put(c);else st('⚠ โหลดแผนที่ไม่สำเร็จ — ต้องต่ออินเทอร์เน็ต (กดปิดแล้วเปิดใหม่เพื่อลองอีกครั้ง)');return}
+  el.innerHTML='';st('⏳ กำลังโหลดแผนที่…');if(OV.pend.has(key))return;OV.pend.add(key);
+  fetchTiles(p,mp,g.ovBgSrc,key).then(c=>{OV.c.set(key,c);if(OV.c.size>6)OV.c.delete(OV.c.keys().next().value)}).catch(()=>OV.c.set(key,null)).finally(()=>{OV.pend.delete(key);try{window.ovBgApply()}catch(e){}})};
+ const sv=()=>{save(true);window.ovBgApply()};
+ $('ovBgCk').onchange=e=>{cfg().ovBg=e.target.checked;if(e.target.checked){const g=cfg();for(const k of [...OV.c.keys()])if(OV.c.get(k)===null)OV.c.delete(k)}sv()};
+ $('ovBgSrc').onchange=e=>{cfg().ovBgSrc=e.target.value;sv()};
+ $('ovBgO').oninput=e=>{cfg().ovBgO=parseFloat(e.target.value);sv()};
+ const _r=renderSheets;renderSheets=function(){const r=_r.apply(this,arguments);try{window.ovBgApply()}catch(e){console.error(e)}return r};
+ try{window.ovBgApply()}catch(e){}
 })();
 </script>
 </body></html>
