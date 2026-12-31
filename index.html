@@ -26,6 +26,37 @@ main{max-width:1100px;margin:0 auto;padding:12px 14px 80px}
 
 /* v134: เมนูย่อยใต้แท็บ */
 :root{--navh:44px;--subh:40px}
+/* v209: UI แบบ B — แถบไอคอนซ้าย + แถบลำดับงาน + แผงตัวช่วยขวา (เฉพาะจอ >=1100px; สลับกลับเมนูเดิมได้) */
+nav button .sh,nav button .ni,nav button svg,#wfBar,#sfDr,#drTog{display:none}
+@media(min-width:1100px){
+html.ui2{--navh:0px!important}
+html.ui2 body{padding-left:84px}
+html.ui2.dr body{padding-right:304px}
+html.ui2 nav{position:fixed;left:0;top:0;bottom:0;width:84px;box-sizing:border-box;flex-direction:column;align-items:center;gap:3px;padding:10px 0;overflow-y:auto;overflow-x:hidden;border-right:1px solid var(--line);border-bottom:0;background:var(--card);z-index:600}
+html.ui2 nav button{position:relative;width:70px;min-height:58px;padding:6px 2px;border:0;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:calc(11px*var(--k,1));font-weight:600;line-height:1.1;white-space:normal;text-align:center;flex:none}
+html.ui2 nav button:hover{background:var(--soft)}
+html.ui2 nav button.on{background:var(--soft);color:var(--brand);border:0}
+html.ui2 nav button .full{display:none}
+html.ui2 nav button .sh,html.ui2 nav button svg{display:block}
+html.ui2 nav button .ni{display:block;position:absolute;top:3px;left:7px;font-size:10px;font-style:normal;opacity:.65}
+html.ui2 #wfBar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 14px 2px}
+#wfBar button{border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:999px;padding:4px 13px;font:inherit;font-size:calc(13px*var(--k,1));font-weight:600;cursor:pointer}
+#wfBar button.pass{color:var(--ok);border-color:transparent;background:transparent}
+#wfBar button.cur{background:var(--brand2);border-color:var(--brand2);color:var(--onbtn,#fff);font-weight:700}
+#wfBar .wfS{color:var(--mute);opacity:.6}
+html.ui2.dr #sfDr{display:flex;position:fixed;right:0;top:0;bottom:0;width:304px;box-sizing:border-box;flex-direction:column;gap:10px;padding:12px 12px 12px 14px;overflow-y:auto;background:var(--bg);border-left:1px solid var(--line);z-index:590;font-size:calc(14px*var(--k,1))}
+#sfDr .dc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+#sfDr h4{margin:0 0 6px;font-size:1em;font-weight:700}
+#sfDr .dd{color:var(--mute);line-height:1.45}
+#sfDr dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 10px}#sfDr dt{color:var(--mute)}#sfDr dd{margin:0;font-weight:700;text-align:right;word-break:break-word}
+#sfDr button{width:100%;margin-top:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px;font:inherit;font-weight:700;cursor:pointer}
+#sfDr button.pri{background:var(--brand2);border-color:var(--brand2);color:var(--onbtn,#fff)}
+html.ui2 #drTog{display:flex;align-items:center;justify-content:center;position:fixed;right:0;top:50%;width:22px;height:64px;margin-top:-32px;padding:0;border:1px solid var(--line);border-right:0;border-radius:10px 0 0 10px;background:var(--card);color:var(--mute);cursor:pointer;z-index:595;font:inherit}
+html.ui2.dr #drTog{right:304px}
+}
+@media(max-width:1099px){#uiTog{display:none!important}}
+@media print{#wfBar,#sfDr,#drTog{display:none!important}html body{padding:0!important}}
+
 #subnav{position:sticky;top:var(--navh);z-index:490;background:var(--soft);border-bottom:2px solid var(--brand2);display:flex;align-items:center;gap:6px;padding:5px 12px;overflow-x:auto;white-space:nowrap;box-shadow:0 2px 4px rgba(0,0,0,.06)}
 #subnav:empty{display:none}
 #subnav .snT{font-weight:700;color:#fff;background:var(--brand);border-radius:6px;padding:4px 10px;flex:none;font-size:calc(13px*var(--k,1))}
@@ -295,6 +326,7 @@ body.loc{padding-bottom:70px}#locBar button{padding:9px 16px;border-radius:8px;b
 </style>
 </head>
 <body>
+<script>try{var _u=localStorage.getItem('sf_ui'),_d=localStorage.getItem('sf_dr'),_h=document.documentElement.classList;if(_u!=='classic')_h.add('ui2');if(_d==='1'||(_d===null&&innerWidth>=1500))_h.add('dr')}catch(e){document.documentElement.classList.add('ui2')}</script>
 <header>
   <h1>📐 Survey Field</h1>
   <span id="curChip" title="โครงการที่เปิดอยู่">📁 <span id="curName">โครงการ</span></span>
@@ -11021,6 +11053,66 @@ ${n.nh} \u0E23\u0E39/\u0E1D\u0E32 @${f(k)} \u0E21. \u0E43\u0E19\u0E17\u0E49\u0E2
  $('ovBgO').oninput=e=>{cfg().ovBgO=parseFloat(e.target.value);sv()};
  const _r=renderSheets;renderSheets=function(){const r=_r.apply(this,arguments);try{window.ovBgApply()}catch(e){console.error(e)}return r};
  try{window.ovBgApply()}catch(e){}
+})();
+</script>
+<script>
+// ===== v209: UI แบบ B (ไอคอนซ้าย + ลำดับงาน + แผงตัวช่วยขวา) — ใช้ปุ่มเมนูเดิม ไม่แตะระบบสลับแท็บ =====
+(function(){
+ const nav=document.querySelector('nav'),H=document.documentElement,g=id=>document.getElementById(id);
+ if(!nav)return;
+ const IC={t0:'M4 6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z',
+ t5:'M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z M9.5 10a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0',
+ t10:'M4 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M16 6a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M8 18h5a3 3 0 0 0 0-6h-2a3 3 0 0 1 0-6h5',
+ t3:'M3 17 17 3l4 4L7 21z M8 12l2 2 M11 9l2 2 M14 6l2 2',
+ t1:'M9 6h11M9 12h11M9 18h11 M3.5 6l1.5 1.5L7 5 M3.5 12l1.5 1.5L7 11 M3.5 18l1.5 1.5L7 17',
+ t9:'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z',
+ t6:'M3 7a2 2 0 0 1 2-2h2l1.5-2h7L17 5h2a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M8.5 12.5a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0',
+ t2:'M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M8 8h8 M8 12h8 M8 16h5',
+ t4:'M12 3v12 M8 11l4 4 4-4 M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2',
+ t7:'M4 7h10 M18 7h2 M4 17h2 M10 17h10 M14 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M6 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
+ t8:'M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M8 7h8 M8 12h2 M14 12h2 M8 16h2 M14 16h2'};
+ const SH={t0:'ข้อมูล',t5:'ที่ตั้ง',t10:'แนวทาง',t3:'STA',t1:'งาน',t9:'ระบายน้ำ',t6:'รูปถ่าย',t2:'BOQ',t4:'ส่งออก',t7:'รายการ',t8:'ราคา'};
+ const svg=d=>'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';
+ nav.querySelectorAll('button[data-t]').forEach(b=>{const t=b.dataset.t,full=b.textContent.trim(),m=full.match(/^[①-⑳]/);
+  b.setAttribute('aria-label',full);b.innerHTML='<i class="ni">'+(m?m[0]:'')+'</i>'+svg(IC[t]||IC.t0)+'<span class="sh">'+(SH[t]||full)+'</span><span class="full">'+full+'</span>'});
+ // ปุ่มสลับรูปแบบเมนู
+ const tog=document.createElement('button');tog.id='uiTog';tog.type='button';tog.title='สลับรูปแบบเมนู: แถบไอคอนด้านข้าง ↔ เมนูแนวนอนแบบเดิม';
+ const tl=()=>{tog.innerHTML=H.classList.contains('ui2')?svg('M4 6h16M4 12h16M4 18h16')+'<span class="sh">เมนูเดิม</span>':'<span class="full" style="display:inline">🎛 เมนูแถบข้าง</span>'};
+ tog.onclick=()=>{H.classList.toggle('ui2');try{localStorage.setItem('sf_ui',H.classList.contains('ui2')?'b':'classic')}catch(e){}tl();try{if(typeof snBuild==='function')snBuild(true)}catch(e){}};
+ tl();nav.appendChild(tog);
+ // แถบลำดับงาน
+ const PH=[['ข้อมูล',['t0']],['ที่ตั้ง',['t5']],['แนวทาง',['t10']],['ผัง STA',['t3']],['งาน / BOQ',['t1','t9','t6','t2']],['ส่งออก',['t4']]];
+ const wf=document.createElement('div');wf.id='wfBar';wf.className='noprint';wf.setAttribute('role','navigation');wf.setAttribute('aria-label','ลำดับงาน');
+ nav.insertAdjacentElement('afterend',wf);
+ wf.addEventListener('click',e=>{const b=e.target.closest('button[data-go]');if(!b)return;const n=nav.querySelector('button[data-t='+b.dataset.go+']');if(n)n.click()});
+ // แผงตัวช่วยขวา
+ const dr=document.createElement('aside');dr.id='sfDr';dr.className='noprint';dr.setAttribute('aria-label','ตัวช่วย');document.body.appendChild(dr);
+ const dt=document.createElement('button');dt.id='drTog';dt.type='button';dt.className='noprint';dt.title='เปิด/ปิดแผงตัวช่วยด้านขวา';document.body.appendChild(dt);
+ const dtl=()=>{dt.textContent=H.classList.contains('dr')?'›':'‹';dt.setAttribute('aria-label',H.classList.contains('dr')?'ปิดแผงตัวช่วย':'เปิดแผงตัวช่วย')};
+ dt.onclick=()=>{H.classList.toggle('dr');try{localStorage.setItem('sf_dr',H.classList.contains('dr')?'1':'0')}catch(e){}dtl();fill()};dtl();
+ dr.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a;
+  if(a==='man'&&window.openManual)window.openManual();
+  else if(a==='save'){const x=g('hSave');if(x)x.click()}
+  else if(a==='exp'){const n=nav.querySelector('button[data-t=t4]');if(n)n.click()}});
+ const E=x=>(typeof esc==='function'?esc(x):String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])));
+ function cnt(f){try{const v=f();return v==null?'-':v}catch(e){return '-'}}
+ let busy=0;
+ function fill(){busy=0;
+  const b=nav.querySelector('button.on[data-t]'),t=b?b.dataset.t:'',lab=b?(b.getAttribute('aria-label')||''):'',desc=b?(b.title||'').replace(/^ขั้นที่\s*\d+\s*—\s*/,''):'';
+  let ci=-1;PH.forEach((p,i)=>{if(p[1].indexOf(t)>=0)ci=i});
+  wf.innerHTML=PH.map((p,i)=>(i?'<span class="wfS">›</span>':'')+'<button type="button" data-go="'+p[1][0]+'" class="'+(i===ci?'cur':i<ci?'pass':'')+'">'+(i<ci?'✓ ':'')+E(p[0])+'</button>').join('');
+  if(!H.classList.contains('dr')){dr.innerHTML='';return}
+  const nm=(g('curName')||{}).textContent||'-',sv=(g('saved')||{}).textContent||'',pp=(g('gPaper')||{}).value||'-';
+  dr.innerHTML='<div class="dc"><h4>'+E(lab)+'</h4><div class="dd">'+E(desc)+'</div><button type="button" class="pri" data-a="man">📖 เปิดคู่มือ</button></div>'
+  +'<div class="dc"><h4>สรุปโครงการ</h4><dl><dt>โครงการ</dt><dd>'+E(nm)+'</dd><dt>รายการ JOB</dt><dd>'+E(cnt(()=>S.rows.length))+'</dd><dt>งานระบายน้ำ</dt><dd>'+E(cnt(()=>drRuns().length))+' สาย</dd><dt>กระดาษ</dt><dd>'+E(pp)+'</dd><dt>สถานะ</dt><dd>'+E(sv||'-')+'</dd></dl></div>'
+  +'<div class="dc"><h4>ทางลัด</h4><button type="button" data-a="save">💾 บันทึกโครงการ</button><button type="button" data-a="exp">⬇ ไปหน้าส่งออก / สำรอง</button></div>'
+  +'<div class="dd" style="text-align:center;opacity:.6">Survey Field v209</div>'}
+ function later(){if(!busy){busy=1;requestAnimationFrame(fill)}}
+ new MutationObserver(later).observe(nav,{attributes:true,attributeFilter:['class'],subtree:true});
+ const sv=g('saved'),cn=g('curName');
+ if(sv)new MutationObserver(later).observe(sv,{childList:true,characterData:true,subtree:true,attributes:true});
+ if(cn)new MutationObserver(later).observe(cn,{childList:true,characterData:true,subtree:true});
+ fill();
 })();
 </script>
 </body></html>
