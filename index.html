@@ -30,15 +30,15 @@ main{max-width:1100px;margin:0 auto;padding:12px 14px 80px}
 nav button .sh,nav button .ni,nav button svg,#wfBar,#sfDr,#drTog{display:none}
 @media(min-width:1100px){
 html.ui2{--navh:0px!important}
-html.ui2 body{padding-left:84px}
+html.ui2 body{padding-left:118px}
 html.ui2.dr body{padding-right:304px}
-html.ui2 nav{position:fixed;left:0;top:0;bottom:0;width:84px;box-sizing:border-box;flex-direction:column;align-items:center;gap:3px;padding:10px 0;overflow-y:auto;overflow-x:hidden;border-right:1px solid var(--line);border-bottom:0;background:var(--card);z-index:600}
-html.ui2 nav button{position:relative;width:70px;min-height:58px;padding:6px 2px;border:0;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:calc(11px*var(--k,1));font-weight:600;line-height:1.1;white-space:normal;text-align:center;flex:none}
-html.ui2 nav button:hover{background:var(--soft)}
-html.ui2 nav button.on{background:var(--soft);color:var(--brand);border:0}
+html.ui2 nav{position:fixed;left:0;top:0;bottom:0;width:118px;box-sizing:border-box;flex-direction:column;align-items:center;gap:3px;padding:10px 0;overflow-y:auto;overflow-x:hidden;border-right:0;border-bottom:0;background:var(--hdr,#1f4e79);color:var(--hdrt,#fff);z-index:600}
+html.ui2 nav button{position:relative;width:106px;min-height:70px;padding:10px 2px 6px;color:var(--hdrt,#fff);border:0;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:calc(11px*var(--k,1));font-weight:600;line-height:1.1;white-space:normal;text-align:center;flex:none}
+html.ui2 nav button:hover{background:rgba(255,255,255,.16)}
+html.ui2 nav button.on{background:rgba(255,255,255,.26);color:var(--hdrt,#fff);border:0;box-shadow:inset 3px 0 0 var(--hdrt,#fff)}
 html.ui2 nav button .full{display:none}
-html.ui2 nav button .sh,html.ui2 nav button svg{display:block}
-html.ui2 nav button .ni{display:block;position:absolute;top:3px;left:7px;font-size:10px;font-style:normal;opacity:.65}
+html.ui2 nav button .sh,html.ui2 nav button svg{display:block}html.ui2 nav button svg{width:33px;height:33px}
+html.ui2 nav button .ni{display:block;position:absolute;top:4px;left:9px;font-size:calc(10.2px*var(--k,1));line-height:1;font-weight:800;font-style:normal}
 html.ui2 #wfBar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 14px 2px}
 #wfBar button{border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:999px;padding:4px 13px;font:inherit;font-size:calc(13px*var(--k,1));font-weight:600;cursor:pointer}
 #wfBar button.pass{color:var(--ok);border-color:transparent;background:transparent}
@@ -11071,13 +11071,13 @@ ${n.nh} \u0E23\u0E39/\u0E1D\u0E32 @${f(k)} \u0E21. \u0E43\u0E19\u0E17\u0E49\u0E2
  t4:'M12 3v12 M8 11l4 4 4-4 M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2',
  t7:'M4 7h10 M18 7h2 M4 17h2 M10 17h10 M14 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M6 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
  t8:'M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M8 7h8 M8 12h2 M14 12h2 M8 16h2 M14 16h2'};
- const SH={t0:'ข้อมูล',t5:'ที่ตั้ง',t10:'แนวทาง',t3:'STA',t1:'งาน',t9:'ระบายน้ำ',t6:'รูปถ่าย',t2:'BOQ',t4:'ส่งออก',t7:'รายการ',t8:'ราคา'};
+ const SH={t0:'DATA PROJECT',t5:'LOCATION',t10:'MAP ROUTE',t3:'STA',t1:'MAKE JOB',t9:'DRAINAGE',t6:'PHOTO',t2:'BOQ FIELD',t4:'EXPORT',t7:'JOB LIST',t8:'UNIT COST'};
  const svg=d=>'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';
  nav.querySelectorAll('button[data-t]').forEach(b=>{const t=b.dataset.t,full=b.textContent.trim(),m=full.match(/^[①-⑳]/);
   b.setAttribute('aria-label',full);b.innerHTML='<i class="ni">'+(m?m[0]:'')+'</i>'+svg(IC[t]||IC.t0)+'<span class="sh">'+(SH[t]||full)+'</span><span class="full">'+full+'</span>'});
  // ปุ่มสลับรูปแบบเมนู
  const tog=document.createElement('button');tog.id='uiTog';tog.type='button';tog.title='สลับรูปแบบเมนู: แถบไอคอนด้านข้าง ↔ เมนูแนวนอนแบบเดิม';
- const tl=()=>{tog.innerHTML=H.classList.contains('ui2')?svg('M4 6h16M4 12h16M4 18h16')+'<span class="sh">เมนูเดิม</span>':'<span class="full" style="display:inline">🎛 เมนูแถบข้าง</span>'};
+ const tl=()=>{tog.innerHTML=H.classList.contains('ui2')?svg('M4 6h16M4 12h16M4 18h16')+'<span class="sh">CLASSIC MENU</span>':'<span class="full" style="display:inline">🎛 เมนูแถบข้าง</span>'};
  tog.onclick=()=>{H.classList.toggle('ui2');try{localStorage.setItem('sf_ui',H.classList.contains('ui2')?'b':'classic')}catch(e){}tl();try{if(typeof snBuild==='function')snBuild(true)}catch(e){}};
  tl();nav.appendChild(tog);
  // แถบลำดับงาน
@@ -11106,7 +11106,7 @@ ${n.nh} \u0E23\u0E39/\u0E1D\u0E32 @${f(k)} \u0E21. \u0E43\u0E19\u0E17\u0E49\u0E2
   dr.innerHTML='<div class="dc"><h4>'+E(lab)+'</h4><div class="dd">'+E(desc)+'</div><button type="button" class="pri" data-a="man">📖 เปิดคู่มือ</button></div>'
   +'<div class="dc"><h4>สรุปโครงการ</h4><dl><dt>โครงการ</dt><dd>'+E(nm)+'</dd><dt>รายการ JOB</dt><dd>'+E(cnt(()=>S.rows.length))+'</dd><dt>งานระบายน้ำ</dt><dd>'+E(cnt(()=>drRuns().length))+' สาย</dd><dt>กระดาษ</dt><dd>'+E(pp)+'</dd><dt>สถานะ</dt><dd>'+E(sv||'-')+'</dd></dl></div>'
   +'<div class="dc"><h4>ทางลัด</h4><button type="button" data-a="save">💾 บันทึกโครงการ</button><button type="button" data-a="exp">⬇ ไปหน้าส่งออก / สำรอง</button></div>'
-  +'<div class="dd" style="text-align:center;opacity:.6">Survey Field v209</div>'}
+  +'<div class="dd" style="text-align:center;opacity:.6">Survey Field v211</div>'}
  function later(){if(!busy){busy=1;requestAnimationFrame(fill)}}
  new MutationObserver(later).observe(nav,{attributes:true,attributeFilter:['class'],subtree:true});
  const sv=g('saved'),cn=g('curName');
