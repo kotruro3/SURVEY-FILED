@@ -472,13 +472,13 @@ body.loc{padding-bottom:70px}#locBar button{padding:9px 16px;border-radius:8px;b
 
 <section class="tab" id="t5">
   <div class="bar">
-    <button class="b amber" id="mkMapBtn" title="กำหนดบริเวณสถานที่ก่อสร้างโดยสังเขป (ศูนย์กลาง + รัศมี) แล้วสร้างแผนที่สังเขป">🗺 กำหนดบริเวณก่อสร้าง</button>
+    <button class="b amber" id="mkMapBtn" title="กำหนดบริเวณสถานที่ก่อสร้างโดยสังเขป (ศูนย์กลาง + รัศมี) แล้วสร้างแผนที่สังเขป">🗺 SET SITE AREA</button>
     <button class="b ghost" id="ggOpen" title="เปิด Google Maps ที่บริเวณก่อสร้าง (หรือตำแหน่งปัจจุบัน)">🌐 Google Maps</button>
-    <span class="mute">เลือกพิกัดและกำหนดบริเวณ/จุดที่ตั้งก่อสร้างที่ปุ่ม "กำหนดบริเวณก่อสร้าง" · แผนที่ต้องมีอินเทอร์เน็ต (การจับพิกัดไม่ต้อง)</span>
+    <span class="mute">เลือกพิกัดและกำหนดบริเวณ/จุดที่ตั้งก่อสร้างที่ปุ่ม "SET SITE AREA" · แผนที่ต้องมีอินเทอร์เน็ต (การจับพิกัดไม่ต้อง)</span>
   </div>
   <div class="card" style="margin-top:12px"><h3 style="margin:0 0 6px">🗺 แผนที่สังเขปบริเวณก่อสร้าง (A4) — วาดเส้นทาง/หมุด/ข้อความเองได้</h3>
    <div class="mute">กำหนดบริเวณก่อสร้างโดยสังเขป (พิกัดศูนย์กลาง + รัศมี) → ดึงสภาพแวดล้อมจาก OpenStreetMap → <b>ลากเส้นทางก่อสร้าง วางหมุดจุดเริ่ม/สิ้นสุด ข้อความ สัญลักษณ์ รูปทรง ด้วยตนเอง</b> ระบบไม่คำนวณเส้นทางหรือจุดสิ้นสุดให้</div>
-   <div class="bar"><button class="b" id="mmFetch">🌐 ดึงข้อมูลสภาพแวดล้อมจาก OSM</button><button class="b ghost" id="mmRe">↻ อัปเดตแผ่น</button><button class="b ghost" id="mmClrSitesB" style="color:#b3261e">🗑 ล้างจุดที่ตั้ง</button><button class="b ghost" id="mmClrAreaB" style="color:#b3261e">↺ ล้างบริเวณ</button><span id="mmExp" style="display:none"><button class="b ghost sm" id="mmPng">⬇ PNG</button> <button class="b ghost sm" id="mmSvgB">⬇ SVG</button> <button class="b ghost sm" id="mmPdf">📄 พิมพ์/PDF (A4)</button></span></div>
+   <div class="bar"><button class="b" id="mmFetch">🌐 FETCH OSM DATA</button><button class="b ghost" id="mmRe">↻ UPDATE SHEET</button><button class="b ghost" id="mmClrSitesB" style="color:#b3261e">🗑 CLEAR SITE POINTS</button><button class="b ghost" id="mmClrAreaB" style="color:#b3261e">↺ CLEAR AREA</button><span id="mmExp" style="display:none"><button class="b ghost sm" id="mmPng">⬇ PNG</button> <button class="b ghost sm" id="mmSvgB">⬇ SVG</button> <button class="b ghost sm" id="mmPdf">📄 PRINT / PDF (A4)</button></span></div>
    <div class="mute" id="mmNote"></div>
    <div id="mmCtl" style="display:none">
     <div class="bar"><label style="margin:0">มาตราส่วนแผนที่ขยาย</label><select id="mmScale" style="width:auto"></select></div>
@@ -498,13 +498,13 @@ body.loc{padding-bottom:70px}#locBar button{padding:9px 16px;border-radius:8px;b
    <div class="grid g2" style="margin-top:4px"><div><label>ขนาดกระดาษ / สไลด์</label><select id="xpPaper"></select></div><div><label>ความละเอียด</label><select id="xpRes"></select></div>
     <div><label>ส่วนที่ใช้</label><select id="xpFrame"><option value="full">ทั้งแผ่น (รวมแผงข้อมูล/Title block)</option><option value="frame">เฉพาะกรอบแผนที่ (เหมาะกับสไลด์)</option></select></div><div><label>ชนิดไฟล์</label><select id="xpFmt"><option value="png">PNG (คมชัด)</option><option value="jpg">JPG (ไฟล์เล็ก)</option></select></div></div>
    <div class="mute" id="xpInfo" style="margin:4px 0"></div>
-   <div class="bar"><button class="b" id="xpImg">⬇ ดาวน์โหลดรูปภาพ</button></div>
+   <div class="bar"><button class="b" id="xpImg">⬇ DOWNLOAD IMAGE</button></div>
    <div style="font-weight:700;margin-top:10px">📐 2) ไฟล์ DXF (เปิดใน AutoCAD / BricsCAD / DraftSight / QGIS / SketchUp Pro)</div>
    <div class="grid g2" style="margin-top:4px"><div><label>ระบบพิกัด</label><select id="xpCoord"><option value="utm">UTM จริง (WGS84 หน่วยเมตร)</option><option value="loc">พิกัดท้องถิ่น (ศูนย์กลางบริเวณ = 0,0)</option></select></div><div><label>ขนาดตัวอักษรตามมาตราส่วนพิมพ์ 1: (เว้นว่าง = ตามแผ่น)</label><input id="xpN" type="number" min="100" step="100" placeholder="เช่น 5000"></div></div>
    <div class="bar" style="gap:6px 18px;margin:6px 0"><label class="mck"><input type="checkbox" id="xpOsm" checked><span>รวมข้อมูลสภาพแวดล้อมจาก OSM (ถนน แม่น้ำ พื้นที่ สถานที่)</span></label><label class="mck"><input type="checkbox" id="xpAnn" checked><span>รวมสิ่งที่วาดเอง (เส้น รูปทรง ข้อความ หมุด)</span></label></div>
-   <div class="bar"><button class="b" id="xpDxf">⬇ ดาวน์โหลด .dxf</button></div>
+   <div class="bar"><button class="b" id="xpDxf">⬇ DOWNLOAD .dxf</button></div>
    <div class="mute">ไฟล์เป็น 2 มิติ แยกเลเยอร์ (บริเวณ, จุดที่ตั้ง, แนวทาง PL_*, OSM_*, ANN_*) · พื้นหลังภาพถ่าย/แผนที่ในรูปเป็นภาพ ไม่ใช่เส้น จึงไม่อยู่ใน DXF (ข้อมูลเส้นมาจาก OSM) · SketchUp ฟรีรุ่นเว็บนำเข้า DXF ไม่ได้ ต้องเป็น SketchUp Pro หรือเปิดใน AutoCAD แล้วบันทึกเป็น DWG</div></div>
-  <div class="bar" style="margin:14px 0"><button class="b" id="xpNext">ขั้นตอนถัดไป → ③ MAP ROUTE</button></div>
+  <div class="bar" style="margin:14px 0"><button class="b" id="xpNext">NEXT STEP → ③ MAP ROUTE</button></div>
 </section>
 
 <section class="tab" id="t6">
@@ -2709,17 +2709,17 @@ let mmMap=null,mmLay=null,mmMk=null,mmCir=null,mmCur=null,mmRad=400,mmSites=[],m
 (function(){const o=document.createElement('div');o.id='mm';o.className='ov';
  o.innerHTML=`<div class="box" style="max-width:980px"><h3 style="margin:0 0 4px">🗺 กำหนดบริเวณและจุดที่ตั้งสถานที่ก่อสร้าง</h3>
  <div class="mute"><b>1)</b> กำหนด<b>ศูนย์กลางบริเวณ</b> + <b>รัศมี</b> (กรอบแผนที่สังเขป) · <b>2)</b> เพิ่ม<b>จุดที่ตั้งก่อสร้าง</b>ได้กี่จุดก็ได้ (แสดงหมายเลข+พิกัดบนแผนที่สังเขป) · <b>3)</b> ผิดพลาดกดล้าง/ลบแล้วเลือกใหม่ได้</div>
- <div class="bar" style="margin-top:6px"><label style="margin:0">แตะแผนที่/วางพิกัด เพื่อ</label><select id="mmMode" style="width:auto"><option value="area">กำหนดศูนย์กลางบริเวณ</option><option value="site">เพิ่มจุดที่ตั้งก่อสร้าง</option></select><button class="b amber sm" id="mmGps">📍 ใช้ตำแหน่งฉัน</button></div>
- <div class="bar"><input id="mmTxt" placeholder="วางพิกัด/ลิงก์จาก Google Maps เช่น 13.7563, 100.5018" style="max-width:340px"><button class="b ghost sm" id="mmGo">ตั้งตามโหมดที่เลือก</button><button class="b sm" id="mmGg">🌐 เปิด Google Maps</button><button class="b ghost sm" id="mmGgS">🛰 ดาวเทียม</button>
+ <div class="bar" style="margin-top:6px"><label style="margin:0">แตะแผนที่/วางพิกัด เพื่อ</label><select id="mmMode" style="width:auto"><option value="area">กำหนดศูนย์กลางบริเวณ</option><option value="site">เพิ่มจุดที่ตั้งก่อสร้าง</option></select><button class="b amber sm" id="mmGps">📍 USE MY LOCATION</button></div>
+ <div class="bar"><input id="mmTxt" placeholder="วางพิกัด/ลิงก์จาก Google Maps เช่น 13.7563, 100.5018" style="max-width:340px"><button class="b ghost sm" id="mmGo">SET BY SELECTED MODE</button><button class="b sm" id="mmGg">🌐 OPEN GOOGLE MAPS</button><button class="b ghost sm" id="mmGgS">🛰 SATELLITE</button>
   <label style="margin:0 0 0 6px">รัศมีบริเวณ (ม.)</label><input id="mmR" type="number" min="50" step="50" style="width:100px"></div>
- <div class="mute" style="margin:6px 0;padding:8px 10px;border:1px dashed var(--line);border-radius:8px"><b>เลือกจุดด้วย Google Maps (ไม่ต้องใช้ key):</b> กด <b>🌐 เปิด Google Maps</b> → กดค้างที่ตำแหน่งจนมีหมุดแดง → แตะตัวเลขพิกัดเพื่อคัดลอก → กลับมา<b>วางในช่องพิกัด</b> (วางแล้วตั้งจุดให้อัตโนมัติตามโหมดที่เลือก)</div>
+ <div class="mute" style="margin:6px 0;padding:8px 10px;border:1px dashed var(--line);border-radius:8px"><b>เลือกจุดด้วย Google Maps (ไม่ต้องใช้ key):</b> กด <b>🌐 OPEN GOOGLE MAPS</b> → กดค้างที่ตำแหน่งจนมีหมุดแดง → แตะตัวเลขพิกัดเพื่อคัดลอก → กลับมา<b>วางในช่องพิกัด</b> (วางแล้วตั้งจุดให้อัตโนมัติตามโหมดที่เลือก)</div>
  <div id="mmNoMap" class="mute" style="display:none;padding:12px;border:1px solid var(--line);border-radius:8px;margin:6px 0">แผนที่ในแอปโหลดไม่ได้ในขณะนี้ — ใช้ Google Maps เลือกพิกัดแล้ววางในช่องด้านบนได้ตามปกติ</div>
  <div id="mmMapEl" style="height:44vh;min-height:280px;border-radius:8px;border:1px solid var(--line)"></div>
  <div id="mmInfo" style="margin:8px 0;font-size:14px"></div>
- <div class="bar"><button class="b ghost sm" id="mmClrArea" style="color:#b3261e">↺ ล้างศูนย์กลางบริเวณ (เลือกใหม่)</button></div>
+ <div class="bar"><button class="b ghost sm" id="mmClrArea" style="color:#b3261e">↺ CLEAR AREA CENTER (RESELECT)</button></div>
  <div style="font-weight:700;margin-top:6px">จุดที่ตั้งสถานที่ก่อสร้าง (<span id="mmSn">0</span> จุด)</div><div id="mmSites" style="margin:4px 0"></div>
- <div class="bar"><button class="b ghost sm" id="mmClrSites" style="color:#b3261e">🗑 ล้างจุดที่ตั้งทั้งหมด</button></div>
- <div class="bar"><button class="b" id="mmOk">✔ บันทึกและสร้างแผ่นแผนที่สังเขป</button><button class="b ghost" id="mmCancel">ยกเลิก</button></div></div>`;
+ <div class="bar"><button class="b ghost sm" id="mmClrSites" style="color:#b3261e">🗑 CLEAR ALL SITE POINTS</button></div>
+ <div class="bar"><button class="b" id="mmOk">✔ SAVE &amp; BUILD SKETCH MAP SHEET</button><button class="b ghost" id="mmCancel">CANCEL</button></div></div>`;
  document.body.appendChild(o);
  const close=()=>o.classList.remove('on');
  function listSites(){$('mmSn').textContent=mmSites.length;$('mmSites').innerHTML=mmSites.length?mmSites.map((s,i)=>`<div class="bar" style="margin:3px 0;flex-wrap:nowrap"><b style="min-width:26px">${i+1}.</b><input data-sn="${i}" value="${esc(s.name||'')}" placeholder="ชื่อจุด (เช่น จุดก่อสร้างที่ ${i+1})" style="flex:1;min-width:120px"><span class="mute" style="white-space:nowrap">${s.lat.toFixed(6)}, ${s.lon.toFixed(6)}</span><button class="b ghost sm" data-sd="${i}" style="color:#b3261e" title="ลบจุดนี้">✕</button></div>`).join(''):'<span class="mute">ยังไม่มีจุดที่ตั้ง — เลือกโหมด "เพิ่มจุดที่ตั้งก่อสร้าง" แล้วแตะแผนที่/วางพิกัด</span>'}
@@ -3217,7 +3217,7 @@ function mmFullSvg0(B){const{W,H,FX,FY,FW,FH}=A4,V=B.V,g=G();
   return`<svg xmlns="http://www.w3.org/2000/svg" id="mmSvg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Sarabun,Tahoma,sans-serif"><rect width="${W}" height="${H}" fill="#fff"/><rect x="6" y="6" width="${W-12}" height="${H-12}" fill="none" stroke="#000" stroke-width="1.5"/><defs><clipPath id="mmc"><rect x="${FX}" y="${FY}" width="${FW}" height="${FH}"/></clipPath></defs><g clip-path="url(#mmc)"><g id="mmBase">${B.html}</g><g id="mmAnn"></g></g><rect x="${FX}" y="${FY}" width="${FW}" height="${FH}" fill="none" stroke="#000" stroke-width="1.5"/>${sb}${cr}<g id="mmOv">${B.ov||''}</g><g id="mmObj">${mmObjSvg()}</g><g id="mmPanel"></g><g id="mmEdit"></g></svg>`}
 function mmSvgStr(){const sv=$('mmSheet')&&$('mmSheet').querySelector('svg');if(!sv)return null;const c=sv.cloneNode(true);const e=c.querySelector('#mmEdit');if(e)e.remove();c.removeAttribute('style');c.setAttribute('width',A4.W);c.setAttribute('height',A4.H);return new XMLSerializer().serializeToString(c)}
 // ===== v35: ตัวแก้ไขวัตถุ (pointer) + แผงคุณสมบัติ + render + ส่งออก =====
-const MM_TOOLS=[['sel','👆 เลือก/ย้าย'],['line','➖ เส้น'],['poly','⬠ หลายเหลี่ยม'],['rect','▭ สี่เหลี่ยม'],['circle','◯ วงกลม'],['ell','⬭ วงรี'],['text','🅣 ข้อความ'],['pin','📍 หมุด/สัญลักษณ์']];
+const MM_TOOLS=[['sel','👆 SELECT / MOVE'],['line','➖ LINE'],['poly','⬠ POLYGON'],['rect','▭ RECTANGLE'],['circle','◯ CIRCLE'],['ell','⬭ ELLIPSE'],['text','🅣 TEXT'],['pin','📍 PIN / SYMBOL']];
 const MM_TNAME={line:'เส้น',poly:'หลายเหลี่ยม',rect:'สี่เหลี่ยม',circle:'วงกลม',ell:'วงรี',text:'ข้อความ',pin:'หมุด/สัญลักษณ์'};
 let MMBUSY=false,MMKEY='',MMPEND=false;
 const mmSvgEl=()=>{const b=$('mmSheet');return b&&b.querySelector('svg')};
@@ -3226,7 +3226,7 @@ const mmInFrame=(x,y)=>x>=A4.FX&&x<=A4.FX+A4.FW&&y>=A4.FY&&y<=A4.FY+A4.FH;
 const mmDist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 function mmSetTool(t){ED.tool=t;ED.draft=null;if(t!=='sel')ED.sel=null;document.querySelectorAll('#mmTools [data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===t));
   const sv=mmSvgEl();if(sv)sv.style.cursor=t==='sel'?'default':'crosshair';mmDrawEdit();mmProp();
-  const h={sel:'แตะวัตถุเพื่อเลือก · ลากเพื่อย้าย · ลากจุดวงกลมขาวเพื่อปรับขนาด/รูปร่าง',line:'แตะทีละจุดตามแนวสายทาง · กด "✔ เสร็จ" หรือแตะสองครั้งที่จุดสุดท้าย',poly:'แตะทีละมุม · กด "✔ เสร็จ" หรือแตะสองครั้งที่มุมสุดท้าย',rect:'ลากเฉียงจากมุมหนึ่งไปอีกมุม',circle:'ลากจากจุดศูนย์กลางออกไปตามรัศมี',ell:'ลากจากจุดศูนย์กลางออกไป (กว้าง×สูง)',text:'แตะตำแหน่งที่ต้องการวางข้อความ แล้วพิมพ์ในช่อง "ข้อความ" ด้านล่าง',pin:'แตะตำแหน่งที่ต้องการวางหมุด (เลือกชนิดสัญลักษณ์ในแผงด้านล่างได้ภายหลัง)'};
+  const h={sel:'แตะวัตถุเพื่อเลือก · ลากเพื่อย้าย · ลากจุดวงกลมขาวเพื่อปรับขนาด/รูปร่าง',line:'แตะทีละจุดตามแนวสายทาง · กด "✔ DONE" หรือแตะสองครั้งที่จุดสุดท้าย',poly:'แตะทีละมุม · กด "✔ DONE" หรือแตะสองครั้งที่มุมสุดท้าย',rect:'ลากเฉียงจากมุมหนึ่งไปอีกมุม',circle:'ลากจากจุดศูนย์กลางออกไปตามรัศมี',ell:'ลากจากจุดศูนย์กลางออกไป (กว้าง×สูง)',text:'แตะตำแหน่งที่ต้องการวางข้อความ แล้วพิมพ์ในช่อง "ข้อความ" ด้านล่าง',pin:'แตะตำแหน่งที่ต้องการวางหมุด (เลือกชนิดสัญลักษณ์ในแผงด้านล่างได้ภายหลัง)'};
   const e=$('mmHint');if(e)e.textContent=h[t]||''}
 function mmNew(t,pts,ex){const a=Object.assign({id:mmUid(),t,pts},JSON.parse(JSON.stringify(ED.def[t]||{})),ex||{});mmPush();mmA().push(a);ED.sel=a.id;mmSaveA();return a}
 function mmFinish(){const d=ED.draft;if(!d)return;if(d.pts.length>=(d.t==='poly'?3:2)){const a=mmNew(d.t,d.pts);ED.draft=null;mmSetTool('sel');ED.sel=a.id;mmRefreshAll();mmProp()}else{toast('ต้องมีอย่างน้อย '+(d.t==='poly'?3:2)+' จุด',true)}}
@@ -3299,14 +3299,14 @@ function mmColorUI(){const g=G(),box=$('mmColors');if(!box)return;
   box.querySelectorAll('[data-mc]').forEach(i=>{if(document.activeElement!==i)i.value=mc(i.dataset.mc)})}
 // ---- render ----
 function mmToolbarInit(){const b=$('mmTools');if(b.dataset.ok)return;b.dataset.ok=1;
-  b.innerHTML=MM_TOOLS.map(([k,l])=>`<button class="b ghost sm" data-tool="${k}">${l}</button>`).join('')+'<button class="b ghost sm" id="mmFin" style="display:none">✔ เสร็จ</button><button class="b ghost sm" id="mmUn">↶ ย้อนกลับ</button><button class="b ghost sm" id="mmClr" style="color:#b3261e">ล้างที่วาดทั้งหมด</button>';
+  b.innerHTML=MM_TOOLS.map(([k,l])=>`<button class="b ghost sm" data-tool="${k}">${l}</button>`).join('')+'<button class="b ghost sm" id="mmFin" style="display:none">✔ DONE</button><button class="b ghost sm" id="mmUn">↶ UNDO</button><button class="b ghost sm" id="mmClr" style="color:#b3261e">CLEAR ALL DRAWINGS</button>';
   b.addEventListener('click',e=>{const t=e.target.closest('[data-tool]');if(t){mmSetTool(t.dataset.tool);return}if(e.target.id==='mmFin')mmFinish();else if(e.target.id==='mmUn')mmUndo();else if(e.target.id==='mmClr')mmClearAll()});
   mmPropBind();
   document.addEventListener('keydown',e=>{if(!$('mmSheet')||!$('mmSheet').offsetParent)return;const tg=e.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT')return;
     if((e.key==='Delete'||e.key==='Backspace')&&ED.sel){e.preventDefault();mmDel()}else if(e.key==='Escape'){ED.draft=null;mmSetTool('sel')}else if(e.key==='Enter'&&ED.draft)mmFinish();else if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();mmUndo()}})}
 async function renderMapSheet(){const box=$('mmSheet');if(!box)return;if(MMBUSY){MMPEND=true;return}MMBUSY=true;
  try{const ma=maGet();
-  if(!ma){box.innerHTML='<div class="mute" style="padding:14px">ยังไม่ได้กำหนดบริเวณสถานที่ก่อสร้าง — กดปุ่ม "🗺 กำหนดบริเวณก่อสร้าง"</div>';MMB=null;MMKEY='';$('mmExp').style.display='none';$('mmCtl').style.display='none';return}
+  if(!ma){box.innerHTML='<div class="mute" style="padding:14px">ยังไม่ได้กำหนดบริเวณสถานที่ก่อสร้าง — กดปุ่ม "🗺 SET SITE AREA"</div>';MMB=null;MMKEY='';$('mmExp').style.display='none';$('mmCtl').style.display='none';return}
   $('mmCtl').style.display='';const g=G();mmToolbarInit();
   if(!$('mmLayers').dataset.ok){$('mmLayers').innerHTML=MM_LAY.map(([k,t])=>`<label class="mch"><input type="checkbox" data-ml="${k}" style="width:auto"> ${t}</label>`).join('');$('mmLayers').dataset.ok=1;
     $('mmScale').innerHTML='<option value="">อัตโนมัติ (พอดีกระดาษ A4)</option>'+MM_SCALES.map(s=>`<option value="${s}">1:${s.toLocaleString()}</option>`).join('')}
@@ -3320,7 +3320,7 @@ async function renderMapSheet(){const box=$('mmSheet');if(!box)return;if(MMBUSY)
   if(MMKEY!==B.key||!mmSvgEl()){box.innerHTML=mmFullSvg(B);MMKEY=B.key;const sv=mmSvgEl();sv.removeAttribute('width');sv.removeAttribute('height');sv.style.cssText='width:100%;height:auto;border:1px solid var(--line);background:#fff;touch-action:none';mmBind();mmSetTool(ED.tool)}
   mmRefreshAll();$('mmExp').style.display='';
   const o=g.osm,V=B.V;let note='มาตราส่วน 1:'+V.N+' บนกระดาษ A4 แนวนอน';if(g.mpIll!==false&&!(g.mpBg&&MMT.tiles))note+=' · ภาพวาดสังเขป: ลายแปลงเกษตรเป็นภาพประกอบ ไม่ใช่ขอบเขตที่ดินจริง';if(g.mpBg&&!MMT.tiles)note+=' · ⚠ โหลดภาพพื้นหลังไม่สำเร็จ ใช้พื้นสีสังเขปแทน';
-  if(!o)note+=' · ยังไม่ได้ดึงข้อมูลสภาพแวดล้อม — กด "🌐 ดึงข้อมูลสภาพแวดล้อมจาก OSM"';
+  if(!o)note+=' · ยังไม่ได้ดึงข้อมูลสภาพแวดล้อม — กด "🌐 FETCH OSM DATA"';
   else{const b=o.bb,vv=V.view;if(vv.s<b[0]-1e-4||vv.n>b[2]+1e-4||vv.w<b[1]-1e-4||vv.e>b[3]+1e-4)note+=' · ⚠ พื้นที่ขยายเกินข้อมูลที่ดึงไว้ — กดดึงข้อมูลใหม่'}
   {const ms=mmDpMissing();if(ms.length)note+=' · ⚠ ข้อมูลโครงการยังไม่ครบ (กรอกที่แท็บ ①): '+ms.join(', ')}
   $('mmNote').textContent=note;
@@ -3344,7 +3344,7 @@ async function mmPngBlob(){if(!maGet())return null;await renderMapSheet();const 
 $('mkMapBtn').onclick=()=>openMakeMap();
 $('ggOpen').onclick=()=>{const m=maGet();window.open(m?`https://www.google.com/maps/search/?api=1&query=${m.lat.toFixed(6)},${m.lon.toFixed(6)}`:'https://www.google.com/maps','_blank')};
 $('mmClrSitesB').onclick=()=>{const s=sitesGet();if(!s.length){toast('ยังไม่มีจุดที่ตั้ง');return}if(!confirm('ล้างจุดที่ตั้งก่อสร้างทั้งหมด '+s.length+' จุด?'))return;G().mpSites=[];save(true);MMB=null;renderMapSheet();toast('ล้างจุดที่ตั้งแล้ว')};
-$('mmClrAreaB').onclick=()=>{if(!maGet()){toast('ยังไม่ได้กำหนดบริเวณ');return}if(!confirm('ล้างบริเวณก่อสร้าง (ศูนย์กลาง/รัศมี) เพื่อเลือกใหม่?\nจุดที่ตั้งและวัตถุที่วาดไว้ไม่ถูกลบ'))return;const g=G();g.ma=null;g.mp=null;save(true);MMB=null;MMKEY='';renderMapSheet();toast('ล้างบริเวณแล้ว — กด "กำหนดบริเวณก่อสร้าง" เพื่อเลือกใหม่')};
+$('mmClrAreaB').onclick=()=>{if(!maGet()){toast('ยังไม่ได้กำหนดบริเวณ');return}if(!confirm('ล้างบริเวณก่อสร้าง (ศูนย์กลาง/รัศมี) เพื่อเลือกใหม่?\nจุดที่ตั้งและวัตถุที่วาดไว้ไม่ถูกลบ'))return;const g=G();g.ma=null;g.mp=null;save(true);MMB=null;MMKEY='';renderMapSheet();toast('ล้างบริเวณแล้ว — กด "SET SITE AREA" เพื่อเลือกใหม่')};
 $('mmRe').onclick=()=>{MMB=null;renderMapSheet()};
 $('mmPng').onclick=async()=>{const b=await mmPngBlob();if(!b){toast('ยังไม่มีแผนที่สังเขป — กำหนดบริเวณก่อน',true);return}dl(b,fname()+'_MAP.png')};
 $('mmSvgB').onclick=()=>{const s=mmSvgStr();if(!s){toast('ยังไม่มีแผนที่สังเขป — กำหนดบริเวณก่อน',true);return}dl(new Blob([s],{type:'image/svg+xml'}),fname()+'_MAP.svg')};
@@ -10959,7 +10959,7 @@ ${n.nh} \u0E23\u0E39/\u0E1D\u0E32 @${f(k)} \u0E21. \u0E43\u0E19\u0E17\u0E49\u0E2
 </body>
 </html>
 </script>
-<script id="sfManualData">window.SF_MANUAL={"ver": "v205", "date": "2026-12-30T07:44:20.210Z", "tabs": {"t0": {"no": "①", "title": "DATA PROJECT"}, "t5": {"no": "②", "title": "LOCATION"}, "t10": {"no": "③", "title": "MAP ROUTE"}}};</script>
+<script id="sfManualData">window.SF_MANUAL={"ver": "v212", "date": "2027-01-01T04:53:09.958Z", "tabs": {"t0": {"no": "①", "title": "DATA PROJECT"}, "t5": {"no": "②", "title": "LOCATION"}, "t10": {"no": "③", "title": "MAP ROUTE"}}};</script>
 <script>
 // ===== v204: คู่มืออยู่ในแอป (HTML) อ่านได้ตลอด/ออฟไลน์ + ปุ่มบันทึกเป็น PDF แยกแท็บ (ไม่ต้องใช้ไฟล์ในโฟลเดอร์ manual/) =====
 (function(){
@@ -11106,7 +11106,7 @@ ${n.nh} \u0E23\u0E39/\u0E1D\u0E32 @${f(k)} \u0E21. \u0E43\u0E19\u0E17\u0E49\u0E2
   dr.innerHTML='<div class="dc"><h4>'+E(lab)+'</h4><div class="dd">'+E(desc)+'</div><button type="button" class="pri" data-a="man">📖 เปิดคู่มือ</button></div>'
   +'<div class="dc"><h4>สรุปโครงการ</h4><dl><dt>โครงการ</dt><dd>'+E(nm)+'</dd><dt>รายการ JOB</dt><dd>'+E(cnt(()=>S.rows.length))+'</dd><dt>งานระบายน้ำ</dt><dd>'+E(cnt(()=>drRuns().length))+' สาย</dd><dt>กระดาษ</dt><dd>'+E(pp)+'</dd><dt>สถานะ</dt><dd>'+E(sv||'-')+'</dd></dl></div>'
   +'<div class="dc"><h4>ทางลัด</h4><button type="button" data-a="save">💾 บันทึกโครงการ</button><button type="button" data-a="exp">⬇ ไปหน้าส่งออก / สำรอง</button></div>'
-  +'<div class="dd" style="text-align:center;opacity:.6">Survey Field v211</div>'}
+  +'<div class="dd" style="text-align:center;opacity:.6">Survey Field v212</div>'}
  function later(){if(!busy){busy=1;requestAnimationFrame(fill)}}
  new MutationObserver(later).observe(nav,{attributes:true,attributeFilter:['class'],subtree:true});
  const sv=g('saved'),cn=g('curName');
