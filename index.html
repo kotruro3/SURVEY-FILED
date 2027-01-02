@@ -572,6 +572,7 @@ body.loc{padding-bottom:70px}#locBar button{padding:9px 16px;border-radius:8px;b
  <div class="mute">แตะบนแผนที่เพื่อวางจุดตามแนวถนน (จุดแรก = เริ่มต้น STA) · ลากหมุดเพื่อปรับตำแหน่ง · ตัวเลขระยะ (ม.) และ STA แสดงบนแผนที่ทันที (ต้องต่ออินเทอร์เน็ตเพื่อโหลดภาพแผนที่)</div>
  <div class="bar" style="flex-wrap:wrap"><button class="b amber sm" data-mr="mode" id="mrMode">✋ STOP PLACING (PAN MAP)</button><button class="b ghost sm" data-mr="undo">↶ UNDO LAST POINT</button><button class="b ghost sm" data-mr="clear">🗑 CLEAR ALL POINTS</button><button class="b ghost sm" data-mr="gps">📍 GO TO MY LOCATION</button><button class="b ghost sm" data-mr="gpsadd">＋ ADD POINT AT MY LOCATION</button><button class="b ghost sm" data-mr="fit">⤢ FIT ROUTE</button><button class="b ghost sm" data-mr="copyxl" title="คัดลอกตารางจุด (lat, lon, STA) ไปวางในชีต MAP ของ Excel ที่เซลล์ C8">📋 COPY POINTS TO EXCEL</button></div>
  <div class="bar" style="flex-wrap:wrap"><input id="mrGo" placeholder="วางพิกัดจาก Google Maps เช่น 13.7563, 100.5018" style="max-width:340px"><button class="b ghost sm" data-mr="go">GO TO COORDINATES</button><span class="mute">รัศมีโค้งตั้งต้น (ม.)</span><input id="mrR" type="number" min="0" step="1" style="width:80px"></div>
+ <div class="bar" style="flex-wrap:wrap"><label style="margin:0" for="mrBase">ภาพพื้นหลังแผนที่</label><select id="mrBase" style="width:auto;max-width:100%"></select></div>
  <div id="mrMap" style="height:62vh;min-height:340px;border-radius:8px;border:1px solid var(--line);margin-top:6px"></div>
  <div id="mrInfo" style="font-weight:700;margin-top:6px"></div><div id="mrAct" style="margin-top:6px"></div></div>
 <div class="card" id="mrTbl" style="margin-top:12px"></div>
@@ -4104,9 +4105,11 @@ function mrTable(){const box=$('mrTbl');if(!box)return;const rows=mrCalc(),g=G()
 function mrInit(){if(MR.map)return true;if(!window.L){problem('MAP_LIB');return false}
   MR.map=L.map('mrMap');
   // v116: แหล่งแผนที่ฟรีชุดเดียวกับแท็บ ② LOCATION (OSM, Esri ดาวเทียม/ถนน/ภูมิประเทศ, OpenTopoMap, CARTO ...) จำตัวที่เลือกไว้ล่าสุด
-  const base={};Object.keys(MM_SRC).forEach(k=>base[MM_SRC[k].n]=mmLf(k));let key='esrisat';try{const v=localStorage.getItem('sf.mr.base');if(MM_SRC[v])key=v}catch(e){}
-  base[MM_SRC[key].n].addTo(MR.map);L.control.layers(base).addTo(MR.map);
-  MR.map.on('baselayerchange',e=>{const k=Object.keys(MM_SRC).find(k=>MM_SRC[k].n===e.name);if(k)try{localStorage.setItem('sf.mr.base',k)}catch(_){}});
+  // v215: เอาปุ่มเลือกชั้นแผนที่มุมขวาบนออก -> ใช้ drop down "ภาพพื้นหลังแผนที่" (เหมือนแท็บ ②)
+  const bases={};Object.keys(MM_SRC).forEach(k=>bases[k]=mmLf(k));let key='esrisat';try{const v=localStorage.getItem('sf.mr.base');if(MM_SRC[v])key=v}catch(e){}
+  bases[key].addTo(MR.map);MR.bases=bases;MR.baseK=key;
+  const bs=$('mrBase');if(bs){bs.innerHTML=Object.keys(MM_SRC).map(k=>`<option value="${k}">${esc(MM_SRC[k].n)}</option>`).join('');bs.value=key;
+   bs.onchange=()=>{const k=bs.value;if(!MR.bases[k])return;MR.map.removeLayer(MR.bases[MR.baseK]);MR.baseK=k;MR.bases[k].addTo(MR.map);try{MR.bases[k].bringToBack()}catch(_){}try{localStorage.setItem('sf.mr.base',k)}catch(_){}}}
   MR.lay=L.layerGroup().addTo(MR.map);
   MR.map.on('click',e=>{const d=mrData();
     if(MR.cur){const b=d.br.find(x=>x.id===MR.cur);if(b){b.pts.push({lat:e.latlng.lat,lon:e.latlng.lng});save(true);mrDraw();mrTable();mrAct()}return}
@@ -10959,7 +10962,7 @@ ${n.nh} \u0E23\u0E39/\u0E1D\u0E32 @${f(k)} \u0E21. \u0E43\u0E19\u0E17\u0E49\u0E2
 </body>
 </html>
 </script>
-<script id="sfManualData">window.SF_MANUAL={"ver": "v214", "date": "2027-01-02T05:05:29.963Z", "tabs": {"t0": {"no": "①", "title": "DATA PROJECT"}, "t5": {"no": "②", "title": "LOCATION"}, "t10": {"no": "③", "title": "MAP ROUTE"}}};</script>
+<script id="sfManualData">window.SF_MANUAL={"ver": "v215", "date": "2027-01-02T05:33:05.940Z", "tabs": {"t0": {"no": "①", "title": "DATA PROJECT"}, "t5": {"no": "②", "title": "LOCATION"}, "t10": {"no": "③", "title": "MAP ROUTE"}}};</script>
 <script>
 // ===== v204: คู่มืออยู่ในแอป (HTML) อ่านได้ตลอด/ออฟไลน์ + ปุ่มบันทึกเป็น PDF แยกแท็บ (ไม่ต้องใช้ไฟล์ในโฟลเดอร์ manual/) =====
 (function(){
@@ -11106,7 +11109,7 @@ ${n.nh} \u0E23\u0E39/\u0E1D\u0E32 @${f(k)} \u0E21. \u0E43\u0E19\u0E17\u0E49\u0E2
   dr.innerHTML='<div class="dc"><h4>'+E(lab)+'</h4><div class="dd">'+E(desc)+'</div><button type="button" class="pri" data-a="man">📖 เปิดคู่มือ</button></div>'
   +'<div class="dc"><h4>สรุปโครงการ</h4><dl><dt>โครงการ</dt><dd>'+E(nm)+'</dd><dt>รายการ JOB</dt><dd>'+E(cnt(()=>S.rows.length))+'</dd><dt>งานระบายน้ำ</dt><dd>'+E(cnt(()=>drRuns().length))+' สาย</dd><dt>กระดาษ</dt><dd>'+E(pp)+'</dd><dt>สถานะ</dt><dd>'+E(sv||'-')+'</dd></dl></div>'
   +'<div class="dc"><h4>ทางลัด</h4><button type="button" data-a="save">💾 บันทึกโครงการ</button><button type="button" data-a="exp">⬇ ไปหน้าส่งออก / สำรอง</button></div>'
-  +'<div class="dd" style="text-align:center;opacity:.6">Survey Field v214</div>'}
+  +'<div class="dd" style="text-align:center;opacity:.6">Survey Field v215</div>'}
  function later(){if(!busy){busy=1;requestAnimationFrame(fill)}}
  new MutationObserver(later).observe(nav,{attributes:true,attributeFilter:['class'],subtree:true});
  const sv=g('saved'),cn=g('curName');
