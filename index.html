@@ -570,8 +570,8 @@ body.loc{padding-bottom:70px}#locBar button{padding:9px 16px;border-radius:8px;b
 <section class="tab" id="t10"><div class="card" id="mrBox"></div>
 <div class="card" id="mrMapCard" style="margin-top:12px"><h3 style="margin:0 0 6px">🗺 วางจุดบนแผนที่ → ได้ระยะทางและ STA</h3>
  <div class="mute">แตะบนแผนที่เพื่อวางจุดตามแนวถนน (จุดแรก = เริ่มต้น STA) · ลากหมุดเพื่อปรับตำแหน่ง · ตัวเลขระยะ (ม.) และ STA แสดงบนแผนที่ทันที (ต้องต่ออินเทอร์เน็ตเพื่อโหลดภาพแผนที่)</div>
- <div class="bar" style="flex-wrap:wrap"><button class="b amber sm" data-mr="mode" id="mrMode">✋ หยุดวางจุด (เลื่อนแผนที่)</button><button class="b ghost sm" data-mr="undo">↶ ลบจุดล่าสุด</button><button class="b ghost sm" data-mr="clear">🗑 ล้างจุดทั้งหมด</button><button class="b ghost sm" data-mr="gps">📍 ไปตำแหน่งปัจจุบัน</button><button class="b ghost sm" data-mr="gpsadd">＋ วางจุดที่ตำแหน่งปัจจุบัน</button><button class="b ghost sm" data-mr="fit">⤢ ดูทั้งแนว</button><button class="b ghost sm" data-mr="copyxl" title="คัดลอกตารางจุด (lat, lon, STA) ไปวางในชีต MAP ของ Excel ที่เซลล์ C8">📋 คัดลอกจุดไป Excel</button></div>
- <div class="bar" style="flex-wrap:wrap"><input id="mrGo" placeholder="วางพิกัดจาก Google Maps เช่น 13.7563, 100.5018" style="max-width:340px"><button class="b ghost sm" data-mr="go">ไปที่พิกัดนี้</button><span class="mute">รัศมีโค้งตั้งต้น (ม.)</span><input id="mrR" type="number" min="0" step="1" style="width:80px"></div>
+ <div class="bar" style="flex-wrap:wrap"><button class="b amber sm" data-mr="mode" id="mrMode">✋ STOP PLACING (PAN MAP)</button><button class="b ghost sm" data-mr="undo">↶ UNDO LAST POINT</button><button class="b ghost sm" data-mr="clear">🗑 CLEAR ALL POINTS</button><button class="b ghost sm" data-mr="gps">📍 GO TO MY LOCATION</button><button class="b ghost sm" data-mr="gpsadd">＋ ADD POINT AT MY LOCATION</button><button class="b ghost sm" data-mr="fit">⤢ FIT ROUTE</button><button class="b ghost sm" data-mr="copyxl" title="คัดลอกตารางจุด (lat, lon, STA) ไปวางในชีต MAP ของ Excel ที่เซลล์ C8">📋 COPY POINTS TO EXCEL</button></div>
+ <div class="bar" style="flex-wrap:wrap"><input id="mrGo" placeholder="วางพิกัดจาก Google Maps เช่น 13.7563, 100.5018" style="max-width:340px"><button class="b ghost sm" data-mr="go">GO TO COORDINATES</button><span class="mute">รัศมีโค้งตั้งต้น (ม.)</span><input id="mrR" type="number" min="0" step="1" style="width:80px"></div>
  <div id="mrMap" style="height:62vh;min-height:340px;border-radius:8px;border:1px solid var(--line);margin-top:6px"></div>
  <div id="mrInfo" style="font-weight:700;margin-top:6px"></div><div id="mrAct" style="margin-top:6px"></div></div>
 <div class="card" id="mrTbl" style="margin-top:12px"></div>
@@ -4057,7 +4057,7 @@ function shMode(on){SH.on=on;if(on&&typeof LBL!=='undefined'&&LBL.on)lblMode(fal
 
 
 // ===== v113: ③ MAP ROUTE — แนวทาง/STA จากแผนที่ออนไลน์ (ขั้นประมาณการ) แยกจากขั้นสำรวจจริง =====
-const MR_ST={map:['MAP','ประมาณการจากแผนที่ (ยังไม่ได้ลงสำรวจ)','#b36b00'],field:['FIELD','สำรวจจริงภาคสนาม','#1e7a3c']};
+const MR_EN={map:'ESTIMATE FROM MAP (NOT SURVEYED)',field:'FIELD SURVEY'};const MR_ST={map:['MAP','ประมาณการจากแผนที่ (ยังไม่ได้ลงสำรวจ)','#b36b00'],field:['FIELD','สำรวจจริงภาคสนาม','#1e7a3c']};
 function mrData(){const g=G();if(!g.mr)g.mr={pts:[],R:''};if(!g.mr.pts)g.mr.pts=[];if(!g.mr.br)g.mr.br=[];return g.mr}
 let MR={map:null,lay:null,add:true,sel:null,cur:null};
 const MR_COL=['#8e44ad','#16a085','#2980b9','#c0392b','#7f8c8d','#d4ac0d'];
@@ -4090,17 +4090,17 @@ function mrDraw(){if(!MR.map||!MR.lay)return;MR.lay.clearLayers();const rows=mrC
 function mrAct(){const box=$('mrAct');if(!box)return;const d=mrData(),rows=mrCalc();
   if(MR.cur){const B=mrBr(rows).find(x=>x.b.id===MR.cur);if(!B||!B.jr){MR.cur=null;return mrAct()}
     box.innerHTML=`<div style="border:2px solid ${B.col};border-radius:8px;padding:6px 8px"><b style="color:${B.col}">กำลังวางแขนง ${esc(B.b.name)}</b> · แตะแผนที่เพื่อเพิ่มจุดต่อออกจากจุดแยก (STA สายหลัก ${fmtSta(B.jr.sta)}) · ยาว ${nf(B.len,1)} ม.
-      <div class="bar" style="margin-top:4px"><button class="b ghost sm" data-mr="bundo">↶ ลบจุดล่าสุดของแขนง</button><button class="b sm" data-mr="bdone">✔ จบแขนง (กลับไปวางสายหลัก)</button></div></div>`;return}
+      <div class="bar" style="margin-top:4px"><button class="b ghost sm" data-mr="bundo">↶ UNDO LAST BRANCH POINT</button><button class="b sm" data-mr="bdone">✔ END BRANCH (BACK TO MAIN LINE)</button></div></div>`;return}
   const r=rows.find(x=>x.q.id===MR.sel);
   if(r){const n=d.br.filter(b=>b.ref===r.q.id).length;
     box.innerHTML=`<div style="border:2px solid #f1c40f;border-radius:8px;padding:6px 8px">จุดที่ <b>${r.i+1}</b> บนสายหลัก · STA <b>${fmtSta(r.sta)}</b>${n?` · มีแขนงอยู่แล้ว ${n} สาย`:''}
-      <div class="bar" style="margin-top:4px"><button class="b amber sm" data-mr="mkbr">⑂ สร้างทางแยกที่จุดนี้</button><button class="b ghost sm" data-mr="unsel">ยกเลิกการเลือก</button></div></div>`}
-  else box.innerHTML=d.pts.length?'<div class="mute">แตะหมุดบนสายหลักเพื่อเลือก แล้วกด "สร้างทางแยกที่จุดนี้" เพื่อวางแนวแขนง</div>':''}
+      <div class="bar" style="margin-top:4px"><button class="b amber sm" data-mr="mkbr">⑂ CREATE BRANCH HERE</button><button class="b ghost sm" data-mr="unsel">DESELECT</button></div></div>`}
+  else box.innerHTML=d.pts.length?'<div class="mute">แตะหมุดบนสายหลักเพื่อเลือก แล้วกด "CREATE BRANCH HERE" เพื่อวางแนวแขนง</div>':''}
 function mrTable(){const box=$('mrTbl');if(!box)return;const rows=mrCalc(),g=G(),d=mrData(),brs=mrBr(rows);
   box.innerHTML=`<h3 style="margin:0 0 6px">รายการจุดและระยะ — สายหลัก</h3>`+(rows.length?`<div style="overflow:auto"><table><thead><tr><th>จุด</th><th>ละติจูด, ลองจิจูด</th><th>ระยะช่วง (ม.)</th><th>ระยะสะสม (ม.)</th><th>STA</th><th></th></tr></thead><tbody>${rows.map(r=>{const bs=d.br.filter(b=>b.ref===r.q.id).map(b=>b.name);return`<tr><td>${r.i+1}${bs.length?` <span style="color:#8e44ad;font-weight:700">⑂ ${esc(bs.join(', '))}</span>`:''}</td><td>${r.q.lat.toFixed(6)}, ${r.q.lon.toFixed(6)}</td><td>${r.i?nf(r.seg,1):'-'}</td><td>${nf(r.cum,1)}</td><td>${fmtSta(r.sta)}</td><td style="white-space:nowrap"><button class="b ghost sm" data-mr="goto" data-i="${r.i}" title="เลื่อนแผนที่ไปที่จุดนี้">🔍</button><button class="b ghost sm" data-mr="sel" data-i="${r.i}" title="เลือกจุดนี้ (เพื่อสร้างทางแยก)">⑂</button>${r.i<rows.length-1?`<button class="b ghost sm" data-mr="ins" data-i="${r.i}" title="แทรกจุดตรงกลางระหว่างจุดนี้กับจุดถัดไป">＋</button>`:''}<button class="b ghost sm" data-mr="del" data-i="${r.i}" style="color:#b3261e" title="ลบจุดนี้">✕</button></td></tr>`}).join('')}</tbody></table></div>`:'<div class="mute">ยังไม่มีจุด</div>')+
-  `<h3 style="margin:14px 0 6px">แขนง / ทางแยก</h3>`+(d.br.length?`<div style="overflow:auto"><table><thead><tr><th>แขนง</th><th>จุดแยกที่ STA (สายหลัก)</th><th>จำนวนจุด</th><th>ความยาว (ม.)</th><th>STA ของแขนง</th><th>STA ปลายแขนง</th><th></th></tr></thead><tbody>${brs.map(B=>{const b=B.b,end=B.rows[B.rows.length-1];return`<tr><td><span style="color:${B.col};font-weight:700">●</span> <input data-mrbn="${b.id}" value="${esc(b.name)}" style="width:110px"></td><td>${B.jr?'<b>'+fmtSta(B.jr.sta)+'</b> (จุดที่ '+(B.jr.i+1)+')':'<span style="color:#b3261e">ไม่พบจุดแยก</span>'}</td><td>${b.pts.length}</td><td><b>${nf(B.len,1)}</b></td><td><select data-mrbm="${b.id}"><option value="sep"${b.mode==='cont'?'':' selected'}>เริ่ม 0+000 ที่จุดแยก</option><option value="cont"${b.mode==='cont'?' selected':''}>สืบต่อจาก STA จุดแยก</option></select></td><td>${end?fmtSta(end.sta):'-'}</td><td style="white-space:nowrap"><button class="b ghost sm" data-mr="bcont" data-id="${b.id}" title="วางจุดต่อของแขนงนี้">✏ วางจุดต่อ</button><button class="b ghost sm" data-mr="bgoto" data-id="${b.id}">🔍</button><button class="b ghost sm" data-mr="bdel" data-id="${b.id}" style="color:#b3261e">✕</button></td></tr>`}).join('')}</tbody></table></div><div class="mute">ปุ่ม "สร้างผัง STA ในแท็บ ④" ใช้เฉพาะสายหลัก แขนงเก็บไว้เป็นแนวและระยะบนแผนที่ (ยังไม่แปลงเป็นผังแปลน)</div>`:'<div class="mute">ยังไม่มีแขนง — แตะหมุดบนแผนที่แล้วกด "สร้างทางแยกที่จุดนี้"</div>')+
+  `<h3 style="margin:14px 0 6px">แขนง / ทางแยก</h3>`+(d.br.length?`<div style="overflow:auto"><table><thead><tr><th>แขนง</th><th>จุดแยกที่ STA (สายหลัก)</th><th>จำนวนจุด</th><th>ความยาว (ม.)</th><th>STA ของแขนง</th><th>STA ปลายแขนง</th><th></th></tr></thead><tbody>${brs.map(B=>{const b=B.b,end=B.rows[B.rows.length-1];return`<tr><td><span style="color:${B.col};font-weight:700">●</span> <input data-mrbn="${b.id}" value="${esc(b.name)}" style="width:110px"></td><td>${B.jr?'<b>'+fmtSta(B.jr.sta)+'</b> (จุดที่ '+(B.jr.i+1)+')':'<span style="color:#b3261e">ไม่พบจุดแยก</span>'}</td><td>${b.pts.length}</td><td><b>${nf(B.len,1)}</b></td><td><select data-mrbm="${b.id}"><option value="sep"${b.mode==='cont'?'':' selected'}>เริ่ม 0+000 ที่จุดแยก</option><option value="cont"${b.mode==='cont'?' selected':''}>สืบต่อจาก STA จุดแยก</option></select></td><td>${end?fmtSta(end.sta):'-'}</td><td style="white-space:nowrap"><button class="b ghost sm" data-mr="bcont" data-id="${b.id}" title="วางจุดต่อของแขนงนี้">✏ CONTINUE PLACING</button><button class="b ghost sm" data-mr="bgoto" data-id="${b.id}">🔍</button><button class="b ghost sm" data-mr="bdel" data-id="${b.id}" style="color:#b3261e">✕</button></td></tr>`}).join('')}</tbody></table></div><div class="mute">ปุ่ม "สร้างผัง STA ในแท็บ ④" ใช้เฉพาะสายหลัก แขนงเก็บไว้เป็นแนวและระยะบนแผนที่ (ยังไม่แปลงเป็นผังแปลน)</div>`:'<div class="mute">ยังไม่มีแขนง — แตะหมุดบนแผนที่แล้วกด "CREATE BRANCH HERE"</div>')+
   `<div class="mute" style="margin-top:6px">STA เริ่มต้น = ${esc(g.sta0||'0+000')} (ตั้งค่าได้ที่แท็บ ④ STA) · ระยะที่แสดงเป็นระยะตรงระหว่างจุด เมื่อสร้างผังจะใส่โค้งตามรัศมีที่ตั้ง ความยาวรวมจึงต่างเล็กน้อย</div>
-  <div class="bar" style="flex-wrap:wrap;margin-top:8px"><button class="b" data-mr="apply"${rows.length>1?'':' disabled'}>✔ สร้างผัง STA ในแท็บ ④ จากสายหลัก</button></div>`}
+  <div class="bar" style="flex-wrap:wrap;margin-top:8px"><button class="b" data-mr="apply"${rows.length>1?'':' disabled'}>✔ BUILD STA PLAN IN TAB ④ FROM MAIN LINE</button></div>`}
 function mrInit(){if(MR.map)return true;if(!window.L){problem('MAP_LIB');return false}
   MR.map=L.map('mrMap');
   // v116: แหล่งแผนที่ฟรีชุดเดียวกับแท็บ ② LOCATION (OSM, Esri ดาวเทียม/ถนน/ภูมิประเทศ, OpenTopoMap, CARTO ...) จำตัวที่เลือกไว้ล่าสุด
@@ -4114,11 +4114,11 @@ function mrInit(){if(MR.map)return true;if(!window.L){problem('MAP_LIB');return 
 function mrFit(){if(!MR.map)return;const p=mrData().pts;if(p.length>1)MR.map.fitBounds(p.map(q=>[q.lat,q.lon]),{padding:[30,30],maxZoom:19});
   else if(p.length===1)MR.map.setView([p[0].lat,p[0].lon],18);else{const c=[];S.rows.forEach(r=>{const a=parseLL(r.g1),b=parseLL(r.g2);if(a)c.push(a);if(b)c.push(b)});if(c.length)MR.map.setView([c[0].lat,c[0].lon],17);else MR.map.setView([13.75,100.5],6)}}
 function mrRender(){const box=$('mrBox');if(!box)return;const st=S.stage||'';
-  const chip=k=>`<button class="b ${st===k?'':'ghost'}" data-mr="stage" data-v="${k}" style="${st===k?'background:'+MR_ST[k][2]+';border-color:'+MR_ST[k][2]+';color:#fff':''}">${MR_ST[k][0]} · ${MR_ST[k][1]}</button>`;
+  const chip=k=>`<button class="b ${st===k?'':'ghost'}" data-mr="stage" data-v="${k}" style="${st===k?'background:'+MR_ST[k][2]+';border-color:'+MR_ST[k][2]+';color:#fff':''}">${MR_ST[k][0]} · ${MR_EN[k]}</button>`;
   box.innerHTML=`<h3 style="margin:0 0 6px">③ MAP ROUTE — วัดแนวทางและสร้าง STA จากแผนที่ออนไลน์</h3>
   <div class="mute">ใช้ตอนยังไม่ได้ลงพื้นที่ เพื่อทำแผน/เสนอของบประมาณ · เมื่อได้งบและต้องลงสำรวจจริง ให้ทำสำเนาโครงการเป็นชุด FIELD (ปุ่มด้านล่าง) ชุด MAP ยังอยู่เป็นหลักฐานเดิม</div>
-  <div class="bar" style="flex-wrap:wrap;margin-top:8px"><b>ขั้นตอนของโครงการนี้:</b>${chip('map')}${chip('field')}${st?'<button class="b ghost sm" data-mr="stage" data-v="">ไม่ระบุ</button>':''}<button class="b ghost" data-mr="tofield">⧉ ทำสำเนาเป็นโครงการสำรวจจริง (FIELD)</button><button class="b ghost" data-mr="gostasta">ไปแท็บ ④ STA</button></div>`;
-  const ok=mrInit();$('mrR').value=mrData().R||G().rcurve||15;$('mrMode').textContent=MR.add?'✋ หยุดวางจุด (เลื่อนแผนที่)':'📍 กลับไปวางจุด';
+  <div class="bar" style="flex-wrap:wrap;margin-top:8px"><b>ขั้นตอนของโครงการนี้:</b>${chip('map')}${chip('field')}${st?'<button class="b ghost sm" data-mr="stage" data-v="">NOT SET</button>':''}<button class="b ghost" data-mr="tofield">⧉ COPY AS FIELD SURVEY PROJECT</button><button class="b ghost" data-mr="gostasta">GO TO TAB ④ STA</button></div>`;
+  const ok=mrInit();$('mrR').value=mrData().R||G().rcurve||15;$('mrMode').textContent=MR.add?'✋ STOP PLACING (PAN MAP)':'📍 RESUME PLACING';
   mrTable();mrAct();mrlUI();if(ok){mrDraw();setTimeout(()=>{MR.map.invalidateSize();mrFit()},80)}else{$('mrInfo').textContent=''}}
 async function mrToField(){const p=S;if(!confirm('ทำสำเนา "'+(p.proj.name||'โครงการ')+'" เป็นโครงการสำรวจจริง (FIELD)?\n\nชุดนี้จะไม่ถูกแก้ไข'))return;
   save(true);const c=JSON.parse(JSON.stringify(p));c.id=uid();c.created=c.updated=Date.now();c.proj.name=((c.proj.name||'โครงการ').replace(/\s*\((MAP|FIELD)[^)]*\)\s*$/i,''))+' (FIELD)';c.code=nextCode();c.stage='field';
@@ -4127,7 +4127,7 @@ async function mrToField(){const p=S;if(!confirm('ทำสำเนา "'+(p.pr
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mr]');if(!b)return;const a=b.dataset.mr,d=mrData(),i=+b.dataset.i;
   if(a==='stage'){S.stage=b.dataset.v||'';save(true);curLabel();mrRender()}
   else if(a==='gostasta')showTab('t3');else if(a==='tofield')mrToField();
-  else if(a==='mode'){MR.add=!MR.add;b.textContent=MR.add?'✋ หยุดวางจุด (เลื่อนแผนที่)':'📍 กลับไปวางจุด';b.classList.toggle('amber',MR.add);b.classList.toggle('ghost',!MR.add);if(MR.map)MR.map.getContainer().style.cursor=MR.add?'crosshair':''}
+  else if(a==='mode'){MR.add=!MR.add;b.textContent=MR.add?'✋ STOP PLACING (PAN MAP)':'📍 RESUME PLACING';b.classList.toggle('amber',MR.add);b.classList.toggle('ghost',!MR.add);if(MR.map)MR.map.getContainer().style.cursor=MR.add?'crosshair':''}
   else if(a==='undo'){if(MR.cur){const bb=d.br.find(x=>x.id===MR.cur);if(bb)bb.pts.pop()}else{const q=d.pts[d.pts.length-1];if(q&&d.br.some(x=>x.ref===q.id)){if(!confirm('จุดนี้มีแขนง จะลบแขนงที่ต่อจากจุดนี้ด้วย?'))return;d.br=d.br.filter(x=>x.ref!==q.id)}d.pts.pop()}save(true);mrDraw();mrTable();mrAct()}
   else if(a==='sel'){const q=d.pts[i];if(q){MR.sel=q.id;MR.cur=null;mrDraw();mrAct();if(MR.map)MR.map.setView([q.lat,q.lon],Math.max(MR.map.getZoom?MR.map.getZoom():18,17));window.scrollTo({top:$('mrMap').getBoundingClientRect().top+scrollY-80,behavior:'smooth'})}}
   else if(a==='copyxl'){const rows=mrCalc();if(!rows.length){toast('ยังไม่มีจุดบนแผนที่',true);return}
@@ -4261,8 +4261,8 @@ function mrlUI(){const box=$('mrLay');if(!box||box.dataset.ok)return;box.dataset
    <div><label>ป้าย STA บนเส้น</label><select data-mrlc="sta">${opt('0','ตามจุดที่วาง',c.sta)}${opt('50','ทุก 50 ม.',c.sta)}${opt('100','ทุก 100 ม.',c.sta)}${opt('200','ทุก 200 ม.',c.sta)}${opt('500','ทุก 500 ม.',c.sta)}${opt('1000','ทุก 1 กม.',c.sta)}</select></div></div>
   <div class="bar" style="flex-wrap:wrap"><label class="mck"><input type="checkbox" data-mrlc="seg"${c.seg?' checked':''}><span>แสดงความยาวแต่ละช่วง</span></label><label class="mck"><input type="checkbox" data-mrlc="br"${c.br?' checked':''}><span>แสดงแขนง/ทางแยก</span></label><label class="mck"><input type="checkbox" data-mrlc="split"${c.split?' checked':''}><span>แบ่งหลายแผ่นเมื่อแนวยาวเกินกรอบ</span></label><label class="mck"><input type="checkbox" data-mrlc="pnum"${c.pnum?' checked':''}><span>เลขจุด (เมื่อใช้ขีด STA)</span></label>
    <span class="mute">ความทึบภาพพื้นหลัง</span><input type="range" data-mrlc="bgO" min="0.2" max="1" step="0.05" value="${c.bgO}" style="width:120px"></div>
-  <div class="bar" style="flex-wrap:wrap"><button class="b" data-mrl="run">🔄 สร้าง / อัปเดตหน้าพิมพ์</button><span id="mrlNav" style="display:none"><button class="b ghost sm" data-mrl="prev">◀</button> <select id="mrlSel" style="width:auto;max-width:260px"></select> <button class="b ghost sm" data-mrl="next">▶</button></span>
-   <button class="b ghost" data-mrl="pdf">🖨 พิมพ์ / PDF ทุกแผ่น</button><button class="b ghost" data-mrl="png">🖼 PNG (แผ่นนี้)</button><button class="b ghost" data-mrl="pngall">🖼 PNG ทุกแผ่น (ZIP)</button><button class="b ghost" data-mrl="svg">SVG (แผ่นนี้)</button><button class="b ghost" data-mrl="tb">🪪 ไปแก้ Title block</button></div>
+  <div class="bar" style="flex-wrap:wrap"><button class="b" data-mrl="run">🔄 BUILD / UPDATE PRINT SHEETS</button><span id="mrlNav" style="display:none"><button class="b ghost sm" data-mrl="prev">◀</button> <select id="mrlSel" style="width:auto;max-width:260px"></select> <button class="b ghost sm" data-mrl="next">▶</button></span>
+   <button class="b ghost" data-mrl="pdf">🖨 PRINT / PDF ALL SHEETS</button><button class="b ghost" data-mrl="png">🖼 PNG (THIS SHEET)</button><button class="b ghost" data-mrl="pngall">🖼 PNG ALL SHEETS (ZIP)</button><button class="b ghost" data-mrl="svg">SVG (THIS SHEET)</button><button class="b ghost" data-mrl="tb">🪪 EDIT TITLE BLOCK</button></div>
   <div class="mute" id="mrlNote"></div><div id="mrlView" style="margin-top:6px"></div>`}
 function mrlSvgStr(i){const s=MRL.sheets[i==null?MRL.idx:i];return s?s.svg:null}
 function mrlPng(str,sc){return new Promise(res=>{const img=new Image();img.onload=()=>{const cv=document.createElement('canvas');cv.width=A4.W*sc;cv.height=A4.H*sc;const g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(img,0,0,cv.width,cv.height);cv.toBlob(b=>res(b))};img.onerror=()=>res(null);img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(str)})}
@@ -6241,7 +6241,7 @@ const SN_CFG={
  t5:[['🗺 กำหนดบริเวณ',{kid:0}],['🗺 แผนที่สังเขป',{kid:1}],['📍 จุดสำคัญ',{id:'ptsCard'}],['📤 ส่งออกแผนที่',{txt:'ส่งออกแผนที่สังเขป'}]],
  t3:[['① ผังช่วง (STA)',{step:'1'}],['② สำรวจสภาพเดิม',{step:'s'}],['③ ระดับ PROFILE',{step:'p'}],['④ รูปตัด SECTION',{step:'3'}],['⚙ มาตราส่วน/แผ่น',{step:'4'}],'|',
    ['🖼 แผ่นแปลน PLAN',{sel:'#planbox'}],['▼ SECTION',{id:'secSheets'}],['▼ PLAN+PROFILE ระบายน้ำ',{id:'drCombSheets'}],['▼ แบบขยาย (นำเข้า)',{id:'ixSheets'}],['📤 ส่งออก PLAN/PROFILE/SECTION',{txt:'ส่งออกแบบ PLAN'}]],
- t10:[['วิธีใช้',{id:'mrBox'}],['🗺 วางจุดบนแผนที่',{id:'mrMapCard'}],['รายการจุด/ระยะ',{id:'mrTbl'}],['🖨 จัดหน้าพิมพ์',{id:'mrLay'}]],
+ t10:[['HOW TO USE',{id:'mrBox'}],['🗺 PLACE POINTS ON MAP',{id:'mrMapCard'}],['POINTS / DISTANCES',{id:'mrTbl'}],['🖨 PRINT LAYOUT',{id:'mrLay'}]],
  t1:[['🗺 PLAN คู่',{act:'dock'}],'|',['📐 ฐานข้อมูลสำรวจ',{id:'mjBase'}],['JOB ทั้งหมด',{id:'rows'}],'|','@jobs'],
  t9:[['ภาพรวม / เปิด-ปิดบนแปลน',{kid:0}],['ช่วงในผัง STA',{sel:'#drBody table.mjT'}],['ระบุ STA เอง',{txt:'รายการที่ระบุ STA เอง',in:'#drBody',own:1}],['⚠ ตรวจท่อซ้อนทับ',{id:'drOv'}],['สรุปงานระบายน้ำ',{txt:'สรุปงานระบายน้ำตาม STA'}]],
  t6:[['ดาวน์โหลด / PDF',{kid:0}],['รายงานรูปถ่าย',{id:'photoRep'}]],
@@ -10959,7 +10959,7 @@ ${n.nh} \u0E23\u0E39/\u0E1D\u0E32 @${f(k)} \u0E21. \u0E43\u0E19\u0E17\u0E49\u0E2
 </body>
 </html>
 </script>
-<script id="sfManualData">window.SF_MANUAL={"ver": "v212", "date": "2027-01-01T04:53:09.958Z", "tabs": {"t0": {"no": "①", "title": "DATA PROJECT"}, "t5": {"no": "②", "title": "LOCATION"}, "t10": {"no": "③", "title": "MAP ROUTE"}}};</script>
+<script id="sfManualData">window.SF_MANUAL={"ver": "v214", "date": "2027-01-02T05:05:29.963Z", "tabs": {"t0": {"no": "①", "title": "DATA PROJECT"}, "t5": {"no": "②", "title": "LOCATION"}, "t10": {"no": "③", "title": "MAP ROUTE"}}};</script>
 <script>
 // ===== v204: คู่มืออยู่ในแอป (HTML) อ่านได้ตลอด/ออฟไลน์ + ปุ่มบันทึกเป็น PDF แยกแท็บ (ไม่ต้องใช้ไฟล์ในโฟลเดอร์ manual/) =====
 (function(){
@@ -11106,7 +11106,7 @@ ${n.nh} \u0E23\u0E39/\u0E1D\u0E32 @${f(k)} \u0E21. \u0E43\u0E19\u0E17\u0E49\u0E2
   dr.innerHTML='<div class="dc"><h4>'+E(lab)+'</h4><div class="dd">'+E(desc)+'</div><button type="button" class="pri" data-a="man">📖 เปิดคู่มือ</button></div>'
   +'<div class="dc"><h4>สรุปโครงการ</h4><dl><dt>โครงการ</dt><dd>'+E(nm)+'</dd><dt>รายการ JOB</dt><dd>'+E(cnt(()=>S.rows.length))+'</dd><dt>งานระบายน้ำ</dt><dd>'+E(cnt(()=>drRuns().length))+' สาย</dd><dt>กระดาษ</dt><dd>'+E(pp)+'</dd><dt>สถานะ</dt><dd>'+E(sv||'-')+'</dd></dl></div>'
   +'<div class="dc"><h4>ทางลัด</h4><button type="button" data-a="save">💾 บันทึกโครงการ</button><button type="button" data-a="exp">⬇ ไปหน้าส่งออก / สำรอง</button></div>'
-  +'<div class="dd" style="text-align:center;opacity:.6">Survey Field v212</div>'}
+  +'<div class="dd" style="text-align:center;opacity:.6">Survey Field v214</div>'}
  function later(){if(!busy){busy=1;requestAnimationFrame(fill)}}
  new MutationObserver(later).observe(nav,{attributes:true,attributeFilter:['class'],subtree:true});
  const sv=g('saved'),cn=g('curName');
