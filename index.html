@@ -4153,7 +4153,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   else if(a==='apply'){if(d.pts.length<2){problem('TR_FEW');return}d.R=gnum($('mrR').value,15);
     const o=d.pts[0],xy=d.pts.map(p=>llToXY(p,o)),r=polyToSegs(xy,d.R);if(!r){problem('TR_DUP');return}
     const g=G();if(g.segs&&g.segs.length&&!confirm('แทนที่แนวทางเดิมในแท็บ ④ STA ด้วยแนวจากจุดบนแผนที่นี้?'))return;
-    g.hd=r.hd;plFromSegs(g,r.segs);if(parseSta(g.sta0)==null)g.sta0='0+000';g.rcurve=d.R;save(true);toast('✔ สร้างผัง STA จากแผนที่แล้ว ('+r.segs.length+' ช่วง)');showTab('t3')}});
+    g.hd=r.hd;plFromSegs(g,r.segs);if(parseSta(g.sta0)==null)g.sta0='0+000';g.rcurve=d.R;g.mp={lat:o.lat,lon:o.lon}; /* v216: ผังสร้างจากจุดแรกของ MAP ROUTE -> ใช้เป็นพิกัดจุดเริ่มต้น STA (พื้นหลังแผนที่/DXF/แผนที่สังเขปจะตรงแนว) */save(true);toast('✔ สร้างผัง STA จากแผนที่แล้ว ('+r.segs.length+' ช่วง)');showTab('t3')}});
 document.addEventListener('change',e=>{const t=e.target;if(!t)return;if(t.id==='mrR'){mrData().R=gnum(t.value,15);save(true)}
   else if(t.dataset&&t.dataset.mrbn){const b=mrData().br.find(x=>x.id===t.dataset.mrbn);if(b){b.name=t.value.trim()||b.name;save(true);mrDraw();mrTable();mrAct()}}
   else if(t.dataset&&t.dataset.mrbm){const b=mrData().br.find(x=>x.id===t.dataset.mrbm);if(b){b.mode=t.value;save(true);mrDraw();mrTable()}}});
@@ -11041,6 +11041,9 @@ ${n.nh} \u0E23\u0E39/\u0E1D\u0E32 @${f(k)} \u0E21. \u0E43\u0E19\u0E17\u0E49\u0E2
   if(!g.ovBg){el.innerHTML='';st('');return}
   let p;try{p=JSON.parse(el.dataset.p)}catch(e){return}
   let mp=g.mp,fb='';
+  if(!mp||!isFinite(mp.lat)||!isFinite(mp.lon)){ // v216: ผังมาจาก MAP ROUTE (ทิศเริ่มต้นตรงกับแนวที่วาดไว้) -> ใช้จุดแรกของ MAP ROUTE เป็นจุดเริ่มต้น
+   try{const d=g.mr;if(d&&d.pts&&d.pts.length>=2){const o=d.pts[0],r=polyToSegs(d.pts.map(q=>llToXY(q,o)),gnum(d.R,15)||15);
+    if(r&&isFinite(o.lat)&&isFinite(o.lon)&&Math.abs(r.hd-gnum(g.hd))<0.15){mp={lat:o.lat,lon:o.lon};fb=' · ใช้จุดแรกของ MAP ROUTE เป็นจุดเริ่มต้น'}}}catch(e){}}
   if(!mp||!isFinite(mp.lat)||!isFinite(mp.lon)){ // v208: ยังไม่ตั้งจุดเริ่มต้น STA -> ใช้ศูนย์กลางบริเวณจากแท็บ ② เป็นกึ่งกลางแนวทาง
    const ma=(typeof maGet==='function')?maGet():null;
    if(ma&&isFinite(ma.lat)&&isFinite(ma.lon)&&p.rc){mp={lat:ma.lat-p.rc[1]/110574,lon:ma.lon-p.rc[0]/(111320*Math.cos(ma.lat*DEG))};fb=' · ใช้ศูนย์กลางบริเวณแท็บ ② เป็นกึ่งกลางแนว (ตั้งจุดเริ่มต้น STA ที่แท็บ ④ การ์ดส่งออก เพื่อให้ตรงขึ้น)'}
@@ -11109,7 +11112,7 @@ ${n.nh} \u0E23\u0E39/\u0E1D\u0E32 @${f(k)} \u0E21. \u0E43\u0E19\u0E17\u0E49\u0E2
   dr.innerHTML='<div class="dc"><h4>'+E(lab)+'</h4><div class="dd">'+E(desc)+'</div><button type="button" class="pri" data-a="man">📖 เปิดคู่มือ</button></div>'
   +'<div class="dc"><h4>สรุปโครงการ</h4><dl><dt>โครงการ</dt><dd>'+E(nm)+'</dd><dt>รายการ JOB</dt><dd>'+E(cnt(()=>S.rows.length))+'</dd><dt>งานระบายน้ำ</dt><dd>'+E(cnt(()=>drRuns().length))+' สาย</dd><dt>กระดาษ</dt><dd>'+E(pp)+'</dd><dt>สถานะ</dt><dd>'+E(sv||'-')+'</dd></dl></div>'
   +'<div class="dc"><h4>ทางลัด</h4><button type="button" data-a="save">💾 บันทึกโครงการ</button><button type="button" data-a="exp">⬇ ไปหน้าส่งออก / สำรอง</button></div>'
-  +'<div class="dd" style="text-align:center;opacity:.6">Survey Field v215</div>'}
+  +'<div class="dd" style="text-align:center;opacity:.6">Survey Field v216</div>'}
  function later(){if(!busy){busy=1;requestAnimationFrame(fill)}}
  new MutationObserver(later).observe(nav,{attributes:true,attributeFilter:['class'],subtree:true});
  const sv=g('saved'),cn=g('curName');
