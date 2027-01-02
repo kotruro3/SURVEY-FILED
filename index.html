@@ -26,6 +26,22 @@ main{max-width:1100px;margin:0 auto;padding:12px 14px 80px}
 
 /* v134: เมนูย่อยใต้แท็บ */
 :root{--navh:44px;--subh:40px}
+/* v217: โหมดเต็มจอ — แถบเครื่องมือแนวตั้งซ้าย + แผงปรับข้อความ/สัญลักษณ์แนวตั้งขวา (จอกว้าง >= 900px) ให้พื้นที่ผังกว้าง/สูงขึ้น */
+@media(min-width:900px){
+body.zfsOn .card.zfs{display:grid;grid-template-columns:150px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:6px;padding:6px 268px 6px 6px}
+body.zfsOn .card.zfs #zmBar{grid-column:1;grid-row:1;position:static;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:5px;margin:0!important;padding:0 2px 0 0;overflow-y:auto;overflow-x:hidden;font-size:12.5px;min-height:0}
+body.zfsOn .card.zfs #zmBar .b{width:100%;box-sizing:border-box;white-space:normal;text-align:left;padding:5px 8px;min-height:0;font-size:12.5px;line-height:1.25}
+body.zfsOn .card.zfs #zmBar .pz{display:flex;align-items:center;gap:3px;margin:0}
+body.zfsOn .card.zfs #zmBar .pz .b{width:auto;flex:1 1 0;text-align:center;padding:5px 2px}
+body.zfsOn .card.zfs #zmBar .pz b{flex:none;font-size:12.5px;min-width:38px;text-align:center}
+body.zfsOn .card.zfs #zmBar>span:not(.pz):not(#zmHint){display:flex;flex-direction:column;align-items:stretch;gap:4px;white-space:normal;font-size:12px;line-height:1.3;border-top:1px solid var(--line);padding-top:6px}
+body.zfsOn .card.zfs #zmBar select,body.zfsOn .card.zfs #zmBar input[type=range]{width:100%;max-width:100%;box-sizing:border-box;font-size:12.5px;min-height:0;padding:3px 4px}
+body.zfsOn .card.zfs #planbox{grid-column:2;grid-row:1}
+body.zfsOn #lblPanel,body.zfsOn #shPanel{left:auto!important;right:8px!important;top:8px!important;bottom:8px!important;width:254px!important;max-height:none!important;box-sizing:border-box;font-size:13px}
+body.zfsOn #lblTxt{flex:1 1 100%!important}
+body.zfsOn #lblPanel .b.sm,body.zfsOn #shPanel .b.sm{padding:4px 7px;font-size:12.5px}
+}
+
 /* v209: UI แบบ B — แถบไอคอนซ้าย + แถบลำดับงาน + แผงตัวช่วยขวา (เฉพาะจอ >=1100px; สลับกลับเมนูเดิมได้) */
 nav button .sh,nav button .ni,nav button svg,#wfBar,#sfDr,#drTog{display:none}
 @media(min-width:1100px){
@@ -3885,7 +3901,7 @@ function lblMode(on){LBL.on=on;if(on&&typeof SH!=='undefined'&&SH.on)shMode(fals
   bar.id='zmBar';bar.innerHTML='<button class="b sm" id="zmFull">⛶ เต็มจอ</button><span class="pz" style="margin:0"><button class="b ghost sm" id="zmO">−</button><b id="zmv">100%</b><button class="b ghost sm" id="zmI">＋</button><button class="b ghost sm" id="zmF">พอดี</button></span><button class="b ghost sm" id="lblTog">✏ ปรับข้อความบนแผ่น (ย้าย / ขนาด / หมุน / แก้ข้อความ)</button><button class="b ghost sm" id="tbAdd">🅣 ＋ กล่องข้อความ</button><span class="mute" id="zmHint">ปรับแล้วบันทึกกับโครงการ และติดไปกับรูป/PDF/DXF ที่ส่งออก</span>';
   card.insertBefore(bar,box);$('lblTog').onclick=()=>{lblMode(!LBL.on);if(!LBL.on&&window.zmExitFull)window.zmExitFull()};
   $('zmI').onclick=()=>pzSet(pzGet()*1.25);$('zmO').onclick=()=>pzSet(pzGet()/1.25);$('zmF').onclick=()=>pzSet(100);
-  const full=on=>{if(on&&!card._ph){card._ph=document.createComment('zfs');card.parentNode.insertBefore(card._ph,card);document.body.appendChild(card)}else if(!on&&card._ph){card._ph.parentNode.insertBefore(card,card._ph);card._ph.remove();card._ph=null}card.classList.toggle('zfs',on);document.body.style.overflow=on?'hidden':'';$('zmFull').textContent=on?'✕ ออกจากเต็มจอ':'⛶ เต็มจอ';if(on&&!LBL.on)lblMode(true);try{pzSet(pzGet())}catch(_){}
+  const full=on=>{if(on&&!card._ph){card._ph=document.createComment('zfs');card.parentNode.insertBefore(card._ph,card);document.body.appendChild(card)}else if(!on&&card._ph){card._ph.parentNode.insertBefore(card,card._ph);card._ph.remove();card._ph=null}card.classList.toggle('zfs',on);document.body.classList.toggle('zfsOn',on);document.body.style.overflow=on?'hidden':'';$('zmFull').textContent=on?'✕ ออกจากเต็มจอ':'⛶ เต็มจอ';if(on&&!LBL.on)lblMode(true);try{pzSet(pzGet())}catch(_){}
     if(!on){if(LBL.on)lblMode(false);try{if(typeof SH!=='undefined'&&SH.on)shMode(false)}catch(_){}}};
   window.zmExitFull=()=>{if(card.classList.contains('zfs'))full(false)}; // v206: ปุ่มเสร็จ/ปิดโหมด ในเต็มจอ = ออกจากเต็มจอด้วย (กดปุ่มเดียว)
   $('zmFull').onclick=()=>full(!card.classList.contains('zfs'));
@@ -11112,7 +11128,7 @@ ${n.nh} \u0E23\u0E39/\u0E1D\u0E32 @${f(k)} \u0E21. \u0E43\u0E19\u0E17\u0E49\u0E2
   dr.innerHTML='<div class="dc"><h4>'+E(lab)+'</h4><div class="dd">'+E(desc)+'</div><button type="button" class="pri" data-a="man">📖 เปิดคู่มือ</button></div>'
   +'<div class="dc"><h4>สรุปโครงการ</h4><dl><dt>โครงการ</dt><dd>'+E(nm)+'</dd><dt>รายการ JOB</dt><dd>'+E(cnt(()=>S.rows.length))+'</dd><dt>งานระบายน้ำ</dt><dd>'+E(cnt(()=>drRuns().length))+' สาย</dd><dt>กระดาษ</dt><dd>'+E(pp)+'</dd><dt>สถานะ</dt><dd>'+E(sv||'-')+'</dd></dl></div>'
   +'<div class="dc"><h4>ทางลัด</h4><button type="button" data-a="save">💾 บันทึกโครงการ</button><button type="button" data-a="exp">⬇ ไปหน้าส่งออก / สำรอง</button></div>'
-  +'<div class="dd" style="text-align:center;opacity:.6">Survey Field v216</div>'}
+  +'<div class="dd" style="text-align:center;opacity:.6">Survey Field v217</div>'}
  function later(){if(!busy){busy=1;requestAnimationFrame(fill)}}
  new MutationObserver(later).observe(nav,{attributes:true,attributeFilter:['class'],subtree:true});
  const sv=g('saved'),cn=g('curName');
